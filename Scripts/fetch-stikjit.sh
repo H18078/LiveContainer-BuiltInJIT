@@ -22,7 +22,7 @@ set -euo pipefail
 VERSION=2.0.1
 # The suffix names the patch set; change it whenever stikjit-address.patch changes
 # (the GitHub Actions cache key includes the patch file's hash as well).
-PATCHED="$VERSION-p2"
+PATCHED="$VERSION-p3"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$REPO/Frameworks"
 if [ "$(cat "$DEST/StikJIT.version" 2>/dev/null)" = "$PATCHED" ] && [ -d "$DEST/StikJIT.xcframework" ]; then
@@ -55,10 +55,16 @@ xcodebuild archive -project StikJIT.xcodeproj -scheme StikJIT -configuration Rel
     || { echo "xcodebuild failed:" >&2; tail -n 80 "$WORK/xcodebuild.log" >&2; exit 1; }
 FRAMEWORK="$WORK/build/StikJIT.xcarchive/Products/Library/Frameworks/StikJIT.framework"
 [ -d "$FRAMEWORK" ] || { echo "no StikJIT.framework in the archive" >&2; exit 1; }
-xcodebuild -create-xcframework -framework "$FRAMEWORK" -output "$WORK/StikJIT.xcframework" > /dev/null
 
-mkdir -p "$DEST"
+# Placed by hand where the project looks for it, instead of through
+# `xcodebuild -create-xcframework`: that refuses a framework whose .swiftmodule
+# has no .swiftinterface ("No 'swiftinterface' files found within ..."), which
+# is what a framework built without library evolution has. Only ios-arm64 is
+# needed (the helper links it with -F .../ios-arm64 and copies the framework in
+# its Embed StikJIT phase), and Xcode never reads the xcframework wrapper.
+mkdir -p "$DEST/StikJIT.xcframework/ios-arm64"
 rm -rf "$DEST/StikJIT.xcframework"
-mv "$WORK/StikJIT.xcframework" "$DEST/"
+mkdir -p "$DEST/StikJIT.xcframework/ios-arm64"
+ditto "$FRAMEWORK" "$DEST/StikJIT.xcframework/ios-arm64/StikJIT.framework"
 echo "$PATCHED" > "$DEST/StikJIT.version"
 echo "StikJIT $PATCHED in Frameworks/"
