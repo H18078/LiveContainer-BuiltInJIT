@@ -35,8 +35,15 @@ jobs:
         with:
           xcode-version: '26.6'
 
-      - name: Fetch StikJIT (built-in JIT helper)
+      - name: Cache StikJIT build
+        uses: actions/cache@v4
+        with:
+          path: Frameworks
+          key: stikjit-${{ hashFiles('Scripts/stikjit-address.patch') }}
+
+      - name: Build StikJIT (built-in JIT helper)
         run: |
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
           chmod +x Scripts/fetch-stikjit.sh
           ./Scripts/fetch-stikjit.sh
 

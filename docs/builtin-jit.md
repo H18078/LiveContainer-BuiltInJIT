@@ -39,8 +39,9 @@ No StikDebug app is needed for this path.
 
 ## Setup
 
-1. Build LiveContainer with StikJIT present (`./Scripts/fetch-stikjit.sh`,
-   see the README) and install it with its extensions.
+1. Build LiveContainer with StikJIT present (`./Scripts/fetch-stikjit.sh`
+   builds it from source with `Scripts/stikjit-address.patch`; needs Xcode and
+   `xcodegen`) and install it with its extensions.
 2. Settings > JIT > **JIT Enabler**: *Built-in StikJIT (beta)*.
 3. **Import Pairing File…** and pick the pairing file. It is kept in
    LiveContainer's container at `Library/StikJIT/pairingFile.plist`.
@@ -123,7 +124,8 @@ Multitask: runApp → LCBuiltInJIT.prepareMultitask (pairing, tunnel; sets the
 | `LiveContainerSwiftUI/Views/Settings/LCBuiltInJITSettingsView.swift` | The page for the built-in enabler: pairing file, LocalDevVPN, developer disk image, default script (each section with a status icon) |
 | `LiveContainerSwiftUI/Models/LCAppModel.swift`, `Views/AppList/LCAppListView.swift` | Multitask: shared flags, then the helper attaches to the LiveProcess pid |
 | `LiveContainerSwiftUI/Views/AppList/AppSettings/LCAppSettingsView.swift` | Per-app JIT script picker shown from iOS 17.4 |
-| `Scripts/fetch-stikjit.sh` | Downloads StikJIT 2.0.1 into `Frameworks/` (not committed) |
+| `Scripts/fetch-stikjit.sh` | Clones StikJIT 2.0.1 and builds it into `Frameworks/` (not committed): Xcode + `xcodegen` |
+| `Scripts/stikjit-address.patch` | The one change to StikJIT 2.0.1: full-width addresses in the blessing `M` packets (see below) |
 | `xcconfigs/LCJITHelper.xcconfig` | Bundle id: the app's, `.LCJITHelper` |
 
 ## Notes and known limits
@@ -148,6 +150,31 @@ Multitask: runApp → LCBuiltInJIT.prepareMultitask (pairing, tunnel; sets the
   rejects legacy `brk #0x69` with an error code (crate then reports "The
   debugger refused…", set Default JIT script to Legacy or pick legacy.js for
   it); `legacy.js` ignores `brk #0xf00d` and the universal app hangs waiting.
+
+## Apps that ask for more: Henge and the address patch
+
+Unchanged StikJIT 2.0.1 writes the address of each page it blesses as **9 hex
+digits** (`ScriptRunner.swift`). A region at or above 64 GiB (`0x1000000000`)
+is therefore truncated to a different address: the debugger writes `0x69` to
+the wrong pages and the region is not executable. Most apps are fine — crate
+even checks its mapping is below 64 GiB — but an app that asks debugserver to
+allocate a big executable region with `brk #0xf00d`, x16=1, x0=0 (`_M<size>,rx`)
+gets it above 64 GiB on some devices (an iPad), accepts it, and then fails its
+own execute self-test.
+
+Henge (github.com/Leviidev/Henge) is one: it asks for 512 MB-1.5 GB this way
+(1-1.5 GB when the memory limit is 6 GB), and its own builds of StikJIT carry
+the same fix (`ci/stikjit-high-address.patch`, on 1.9.0). Its JIT script,
+`henge-jit.js`, is a slightly trimmed copy of `universal.js` and speaks the
+same `brk #0xf00d` protocol, so nothing else is needed for it: with the patch
+built in, the default **Universal** script works — no per-app script.
+`Scripts/fetch-stikjit.sh` applies our version of that fix (16 digits) to
+2.0.1 when it builds the framework; upstream has no fix yet.
+
+Other protocols are not covered by the bundled scripts: Geode's
+`brk #0x70/#0x71` and anything else an app invents needs its own script — put
+that `.js` in App settings › **JIT Launch Script** (or ask the app's author
+for their script, as Henge ships its own).
 - `LCJITHelperAttach` times out after 600 s (first DDI download included).
   `Prepare JIT` in Settings does the download with the UI up.
 - Multitask: LiveProcess waits up to 600 s for the debugger, and stops early

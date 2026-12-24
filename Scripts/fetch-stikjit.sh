@@ -2,34 +2,55 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
-
-# Fetch StikJIT (MPL-2.0, github.com/StikDebug/StikJIT) as Frameworks/StikJIT.xcframework,
-# which only the JIT helper extension links. Pinned to one release and checked against
-# the SHA-256 GitHub publishes for it, so a changed file fails here instead of shipping.
+#
+# Builds StikJIT (MPL-2.0, github.com/StikDebug/StikJIT) as
+# Frameworks/StikJIT.xcframework, which only the JIT helper extension links.
+#
+# Built from the pinned release's source with Scripts/stikjit-address.patch:
+# 2.0.1 sends the address of each page it blesses as 9 hex digits, which cuts a
+# region above 64 GiB -- where debugserver's `_M` puts a 1-1.5 GiB one on some
+# devices (iPads) -- down to another address. Its pages are never blessed, and
+# an app that asks for one (Henge) fails the self-test on the region. Upstream
+# has no fix (main and 2.0.1, checked 2026-12-25); the patch is a few lines of
+# Sources/ScriptRunner.swift.
 #
 #     ./Scripts/fetch-stikjit.sh
+#
+# Needs macOS with Xcode and xcodegen (brew install xcodegen).
 set -euo pipefail
 
 VERSION=2.0.1
-SHA256=c376687326a785f5ed1da8caca08adc709b56919019dd751bca059b92b175d95
-URL="https://github.com/StikDebug/StikJIT/releases/download/$VERSION/StikJIT.xcframework.zip"
-
+# The suffix names the patch set; change it whenever stikjit-address.patch changes
+# (the GitHub Actions cache key includes the patch file's hash as well).
+PATCHED="$VERSION-p1"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$REPO/Frameworks"
-if [ "$(cat "$DEST/StikJIT.version" 2>/dev/null)" = "$VERSION" ] && [ -d "$DEST/StikJIT.xcframework" ]; then
-    echo "StikJIT $VERSION already in Frameworks/"
+if [ "$(cat "$DEST/StikJIT.version" 2>/dev/null)" = "$PATCHED" ] && [ -d "$DEST/StikJIT.xcframework" ]; then
+    echo "StikJIT $PATCHED already in Frameworks/"
     exit 0
 fi
 
+command -v xcodegen >/dev/null 2>&1 || { echo "xcodegen is needed to build StikJIT from source: brew install xcodegen" >&2; exit 1; }
+
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-curl --fail --location --silent --show-error --output "$WORK/StikJIT.zip" "$URL"
-echo "$SHA256  $WORK/StikJIT.zip" | shasum -a 256 --check --quiet
-mkdir "$WORK/out"
-ditto -x -k "$WORK/StikJIT.zip" "$WORK/out"
-[ -d "$WORK/out/StikJIT.xcframework" ] || { echo "no StikJIT.xcframework in the zip" >&2; exit 1; }
+
+git clone --quiet --depth 1 --branch "$VERSION" https://github.com/StikDebug/StikJIT.git "$WORK/StikJIT"
+git -C "$WORK/StikJIT" apply "$REPO/Scripts/stikjit-address.patch"
+
+cd "$WORK/StikJIT"
+xcodegen generate > "$WORK/xcodegen.log" 2>&1 || { cat "$WORK/xcodegen.log" >&2; exit 1; }
+xcodebuild archive -project StikJIT.xcodeproj -scheme StikJIT -configuration Release \
+    -sdk iphoneos -destination 'generic/platform=iOS' \
+    -archivePath "$WORK/build/StikJIT" \
+    BUILD_LIBRARY_FOR_DISTRIBUTION=YES CODE_SIGNING_ALLOWED=NO -quiet > "$WORK/xcodebuild.log" 2>&1 \
+    || { echo "xcodebuild failed:" >&2; tail -n 80 "$WORK/xcodebuild.log" >&2; exit 1; }
+FRAMEWORK="$WORK/build/StikJIT.xcarchive/Products/Library/Frameworks/StikJIT.framework"
+[ -d "$FRAMEWORK" ] || { echo "no StikJIT.framework in the archive" >&2; exit 1; }
+xcodebuild -create-xcframework -framework "$FRAMEWORK" -output "$WORK/StikJIT.xcframework" > /dev/null
+
 mkdir -p "$DEST"
 rm -rf "$DEST/StikJIT.xcframework"
-mv "$WORK/out/StikJIT.xcframework" "$DEST/"
-echo "$VERSION" > "$DEST/StikJIT.version"
-echo "StikJIT $VERSION in Frameworks/"
+mv "$WORK/StikJIT.xcframework" "$DEST/"
+echo "$PATCHED" > "$DEST/StikJIT.version"
+echo "StikJIT $PATCHED in Frameworks/"
