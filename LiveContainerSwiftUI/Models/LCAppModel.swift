@@ -352,10 +352,12 @@ class LCAppModel: ObservableObject, Hashable {
         jitNeeded = false
 #endif
         if jitNeeded {
-            if multitask, JITEnablerType(rawValue: LCUtils.appGroupUserDefault.integer(forKey: "LCJITEnablerType")) == .builtInStikJIT {
-                // Phase 1's helper attaches to LiveContainer itself; a multitask guest
-                // runs in LiveProcess.appex, which cannot start the helper.
-                throw "Built-in StikJIT doesn't support multitasking yet. Turn multitasking off for this app, or choose StikDebug."
+            if multitask, #available(iOS 17.4, *),
+               JITEnablerType(rawValue: LCUtils.appGroupUserDefault.integer(forKey: "LCJITEnablerType")) == .builtInStikJIT {
+                // Multitask: the guest runs in LiveProcess.appex. Checks the setup and
+                // sets the app group flags LiveProcess waits on; the helper then attaches
+                // to its pid below (jitLaunch(withPID:)).
+                try await LCBuiltInJIT.prepareMultitask(script: jitLaunchScriptJs)
             }
             if multitask, #available(iOS 17.4, *) {
                 try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in

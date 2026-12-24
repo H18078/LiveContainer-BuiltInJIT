@@ -2,14 +2,19 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //
-// Built-in StikJIT, phase 1: the Settings-side glue.
+// Built-in StikJIT: the Settings-side glue.
 //
-// The helper (LCJITHelper.appex) attaches a debugger to LiveContainer through
-// StikJIT, which reaches this iPhone's own Remote Pairing service through
-// LocalDevVPN's loopback tunnel (10.7.0.1:49152). It needs a pairing file: the
-// one imported here (StikDebug's, or one made with idevice_pair) is kept in
-// LiveContainer's own container at LCJITPairingPath() and handed to the helper
-// with each request.
+// The helper (LCJITHelper.appex) attaches a debugger through StikJIT, which
+// reaches this iPhone's own Remote Pairing service through LocalDevVPN's
+// loopback tunnel (10.7.0.1:49152). It needs a pairing file: the one imported
+// here (StikDebug's, or one made with idevice_pair) is kept in LiveContainer's
+// own container at LCJITPairingPath() and handed to the helper with each
+// request.
+//
+// The script for an app: its own jitLaunchScriptJs (base64, the .js picked in
+// the app's settings) as "js:<base64>"; else the default picked in Settings >
+// JIT, "universal" (StikJIT's universal.js, brk #0xf00d) or "legacy" (legacy.js,
+// brk #0x69, for crate and the other legacy-script apps).
 
 import Foundation
 import Network
@@ -19,6 +24,15 @@ enum LCBuiltInJIT {
     /// Set in Settings before LiveContainer restarts into the guest; read and
     /// cleared by LiveContainerMain (LCBootstrap.m) just before invokeAppMain.
     static let pendingKey = "LCBuiltInJIT"
+    /// The script for the next classic launch ("universal", "legacy", "js:<base64>").
+    static let scriptKey = "LCBuiltInJITScript"
+    /// Settings > JIT: the default script for apps without one of their own, in
+    /// the app group defaults ("universal" or "legacy").
+    static let scriptKindKey = "LCBuiltInJITScriptKind"
+    /// Multitask: the app group defaults LiveProcess.appex waits on (LCBootstrap.m)
+    /// and that LiveContainer (the UI) clears when the helper failed to start.
+    static let sharedPendingKey = "LCBuiltInJITShared"
+    static let sharedScriptKey = "LCBuiltInJITSharedScript"
     /// Optional: the Remote Pairing port, when 49152 isn't it. The helper sends
     /// it to StikJIT; unset, StikJIT looks for the port itself.
     static let portKey = "LCBuiltInJITPort"
@@ -125,5 +139,42 @@ enum LCBuiltInJIT {
         let summary = (reply["summary"] as? String) ?? ""
         let log = (reply["log"] as? [String]) ?? []
         return (ok, summary, log)
+    }
+
+    /// The "script" string the helper takes: the app's own script (base64 of
+    /// its text, as jitLaunchScriptJs keeps it) when there is one, else the
+    /// default picked in Settings > JIT ("universal", or "legacy").
+    static func scriptPayload(perAppBase64: String?) -> String {
+        if let base64 = perAppBase64, !base64.isEmpty { return "js:" + base64 }
+        let kind = LCUtils.appGroupUserDefault.string(forKey: scriptKindKey) ?? "universal"
+        return kind == "legacy" ? "legacy" : "universal"
+    }
+
+    /// Multitask: the guest runs in LiveProcess.appex. Checks what the helper
+    /// needs, then sets the app group flags LiveProcess waits on (LCBootstrap.m)
+    /// while LiveContainer (this process) starts the helper to attach to its
+    /// pid (`jitLaunch(withPID:)`). Throws a String (Error) on what's missing.
+    static func prepareMultitask(script: String?) async throws {
+        guard hasPairing else {
+            throw "Built-in StikJIT has no pairing file. Import one in Settings > JIT."
+        }
+        switch await probeTunnel() {
+        case .up:
+            break
+        case .localNetworkDenied:
+            throw "Local Network access is off for LiveContainer. Allow it in Settings and connect LocalDevVPN."
+        case .down:
+            throw "LocalDevVPN isn't connected. Open it and connect, then try again."
+        }
+        let defaults = LCUtils.appGroupUserDefault
+        defaults.set(scriptPayload(perAppBase64: script), forKey: sharedScriptKey)
+        defaults.set(true, forKey: sharedPendingKey)
+    }
+
+    /// LiveProcess is no longer waited for: the helper failed to start.
+    static func cancelMultitask() {
+        let defaults = LCUtils.appGroupUserDefault
+        defaults.removeObject(forKey: sharedPendingKey)
+        defaults.removeObject(forKey: sharedScriptKey)
     }
 }

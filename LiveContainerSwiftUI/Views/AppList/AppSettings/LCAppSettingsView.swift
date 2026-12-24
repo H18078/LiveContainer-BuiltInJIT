@@ -152,7 +152,7 @@ struct LCAppSettingsView: View {
                     Text("lc.appSettings.launchWithJit".loc)
                 }
                 .disabled(model.uiIs32bit)
-                if #available(iOS 26.0, *), model.uiIsJITNeeded, !model.uiIs32bit {
+                if #available(iOS 17.4, *), model.uiIsJITNeeded, !model.uiIs32bit {
                     HStack {
                         Text("lc.appSettings.jit26.script".loc)
                         Spacer()
@@ -210,7 +210,7 @@ struct LCAppSettingsView: View {
                     }
                 }
             } footer: {
-                    if #available(iOS 26.0, *), model.uiIsJITNeeded {
+                    if #available(iOS 17.4, *), model.uiIsJITNeeded {
                         Text("lc.appSettings.launchWithJitDesc".loc + "\n" + "lc.appSettings.jit26.scriptDesc".loc)
 
                     } else {

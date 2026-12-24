@@ -1083,10 +1083,16 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     func jitLaunch(withPID pid: Int, withScript script: String? = nil, appName: String) async {
         await MainActor.run {
             if JITEnablerType(rawValue: LCUtils.appGroupUserDefault.integer(forKey: "LCJITEnablerType")) == .builtInStikJIT {
-                // Phase 1's helper attaches to LiveContainer itself; a multitask guest
-                // runs in LiveProcess.appex, which cannot start the helper.
-                errorInfo = "Built-in StikJIT doesn't support multitasking yet. Turn multitasking off for this app, or choose StikDebug."
-                errorShow = true
+                // Built-in StikJIT (multitask): the guest is in LiveProcess.appex, which
+                // waits for the debugger (LCBootstrap.m). The helper attaches to its pid
+                // from this process and runs the app's script.
+                let payload = LCBuiltInJIT.scriptPayload(perAppBase64: script)
+                var helperError: NSString?
+                if !LCJITHelperAttachInBackground(Int32(pid), payload, &helperError) {
+                    LCBuiltInJIT.cancelMultitask()
+                    errorInfo = helperError.map { $0 as String } ?? "Built-in StikJIT couldn't start its helper."
+                    errorShow = true
+                }
                 return
             }
             let encodedData = script?.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)

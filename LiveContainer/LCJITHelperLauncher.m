@@ -10,6 +10,7 @@
 
 #import "LCJITHelperLauncher.h"
 #import "FoundationPrivate.h"
+#import "LCSharedUtils.h"
 #import "utils.h"
 
 #import <dlfcn.h>
@@ -19,6 +20,10 @@
 // CS_DEBUGGED: the code-signing flag iOS sets on a process a debugger has attached
 // to (csops, as checkJITEnabled in LCBootstrap.m reads it).
 #define LC_CS_DEBUGGED 0x10000000u
+
+// App group defaults: LiveContainer (the UI) asks LiveProcess.appex to wait for
+// the debugger, and tells it when the helper could not be started.
+#define LC_SHARED_PENDING_KEY @"LCBuiltInJITShared"
 
 // NSExtension's private completion block; FoundationPrivate.h declares the others.
 @interface NSExtension (LCJITHelperCompletion)
@@ -49,6 +54,19 @@ static NSBundle *LCJITHelperBundle(void) {
 
 BOOL LCJITHelperAvailable(void) {
     return LCJITHelperBundle().bundleIdentifier != nil;
+}
+
+static NSUserDefaults *LCJITSharedDefaults(void) {
+    NSString *group = [LCSharedUtils appGroupID];
+    return group.length ? [[NSUserDefaults alloc] initWithSuiteName:group] : nil;
+}
+
+/// Lets LiveProcess stop waiting for a debugger that will not come.
+static void LCJITCancelMultitask(void) {
+    NSUserDefaults *shared = LCJITSharedDefaults();
+    [shared removeObjectForKey:LC_SHARED_PENDING_KEY];
+    [shared removeObjectForKey:@"LCBuiltInJITSharedScript"];
+    [shared synchronize];
 }
 
 /// Begins one request; `done` is called once, from any thread.
@@ -143,26 +161,52 @@ NSDictionary *LCJITHelperRun(NSDictionary *request, NSTimeInterval timeout, NSEr
     return reply;
 }
 
-static BOOL LCJITIsDebugged(void) {
+static BOOL LCJITProcessIsDebugged(pid_t pid) {
     uint32_t flags = 0;
-    if (csops(getpid(), 0, &flags, sizeof flags) != 0) return NO;
+    if (csops(pid, 0, &flags, sizeof flags) != 0) return NO;
     return (flags & LC_CS_DEBUGGED) != 0;
 }
 
-BOOL LCJITHelperAttach(pid_t pid, NSTimeInterval timeout, NSString **errorMessage) {
+/// Logs the helper's reply and keeps it for Settings ("Last result").
+static void LCJITStoreResult(NSDictionary *reply, NSString *failure) {
+    NSString *summary = [reply[@"summary"] isKindOfClass:NSString.class] ? reply[@"summary"] : nil;
+    if (!summary.length) summary = failure ?: @"no reply";
+    BOOL ok = [reply[@"ok"] boolValue];
+    NSLog(@"[LCJITHelper] enable reply: %@%@%@", ok ? @"ok" : @"FAILED", summary.length ? @": " : @"", summary ?: @"");
+    NSDictionary *result = @{@"ok": @(ok), @"summary": summary ?: @"", @"at": @([[NSDate date] timeIntervalSince1970])};
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    [defaults setObject:result forKey:@"LCBuiltInJITLastResult"];
+    [defaults synchronize];
+}
+
+/// The "enable" request for `pid`: pairing bytes from LCJITPairingPath() and
+/// the script ("universal", "legacy" or "js:<base64>"). Nil and `message` set
+/// when there is no pairing file or no helper.
+static NSMutableDictionary *LCJITEnableRequest(pid_t pid, NSString *_Nullable script, NSString *_Nullable *_Nullable message) {
     NSData *pairing = [NSData dataWithContentsOfFile:LCJITPairingPath()];
     if (pairing.length == 0) {
-        if (errorMessage) *errorMessage = @"No pairing file. Import one in LiveContainer Settings > JIT.";
-        return NO;
+        if (message) *message = @"No pairing file. Import one in LiveContainer Settings > JIT.";
+        return nil;
+    }
+    if (!LCJITHelperBundle().bundleIdentifier) {
+        if (message) *message = @"LiveContainer's JIT helper (LCJITHelper.appex) is missing from the app. Install LiveContainer with its extensions kept.";
+        return nil;
     }
     NSMutableDictionary *request = [@{
         @"op": @"enable",
         @"pid": @(pid),
         @"pairing": pairing,
-        @"script": @"legacy",
+        @"script": script.length ? script : @"universal",
     } mutableCopy];
     NSInteger port = [[NSUserDefaults standardUserDefaults] integerForKey:@"LCBuiltInJITPort"];
     if (port > 0 && port <= 65535) request[@"port"] = @(port);
+    return request;
+}
+
+BOOL LCJITHelperAttach(pid_t pid, NSString *_Nullable script, NSTimeInterval timeout,
+                       NSString *_Nullable *_Nullable errorMessage) {
+    NSMutableDictionary *request = LCJITEnableRequest(pid, script, errorMessage);
+    if (!request) return NO;
 
     NSObject *token = [NSObject new];
     __block BOOL answered = NO;
@@ -176,11 +220,7 @@ BOOL LCJITHelperAttach(pid_t pid, NSTimeInterval timeout, NSString **errorMessag
             helperOK = ok;
             helperSummary = summary;
         }
-        NSLog(@"[LCJITHelper] enable reply: %@%@%@", ok ? @"ok" : @"FAILED", summary.length ? @": " : @"", summary ?: @"");
-        NSDictionary *result = @{@"ok": @(ok), @"summary": summary ?: @"", @"at": @([[NSDate date] timeIntervalSince1970])};
-        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-        [defaults setObject:result forKey:@"LCBuiltInJITLastResult"];
-        [defaults synchronize];
+        LCJITStoreResult(reply, failure);
     });
 
     // This runs before the guest loads (LiveContainerMain, before
@@ -191,7 +231,7 @@ BOOL LCJITHelperAttach(pid_t pid, NSTimeInterval timeout, NSString **errorMessag
     // goes on when the script continues it.
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:timeout];
     while ([deadline timeIntervalSinceNow] > 0) {
-        if (LCJITIsDebugged()) return YES;
+        if (LCJITProcessIsDebugged(pid)) return YES;
         @synchronized (token) {
             if (answered && !helperOK) {
                 if (errorMessage) *errorMessage = helperSummary ?: @"The JIT helper failed.";
@@ -200,7 +240,7 @@ BOOL LCJITHelperAttach(pid_t pid, NSTimeInterval timeout, NSString **errorMessag
         }
         [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
     }
-    if (LCJITIsDebugged()) return YES;
+    if (LCJITProcessIsDebugged(pid)) return YES;
     NSString *detail = nil;
     @synchronized (token) {
         detail = helperSummary;
@@ -212,5 +252,50 @@ BOOL LCJITHelperAttach(pid_t pid, NSTimeInterval timeout, NSString **errorMessag
             *errorMessage = @"Timed out waiting for the debugger. Check that LocalDevVPN is connected and a pairing file is imported, then try again.";
         }
     }
+    return NO;
+}
+
+BOOL LCJITHelperAttachInBackground(pid_t pid, NSString *_Nullable script,
+                                   NSString *_Nullable *_Nullable errorMessage) {
+    NSMutableDictionary *request = LCJITEnableRequest(pid, script, errorMessage);
+    if (!request) return NO;
+
+    NSObject *token = [NSObject new];
+    __block BOOL finished = NO;
+    __block BOOL ok = NO;
+    __block NSString *message = nil;
+    LCJITBegin(request, ^(NSDictionary *reply, NSString *failure) {
+        @synchronized (token) {
+            finished = YES;
+            ok = reply[@"ok"] != nil && [reply[@"ok"] boolValue];
+            message = reply ? nil : (failure ?: @"The JIT helper failed.");
+        }
+        LCJITStoreResult(reply, failure);
+        // A helper that answered with a failure before attaching leaves
+        // LiveProcess.appex waiting for a debugger that will not come: stop it.
+        if (!reply || !ok) LCJITCancelMultitask();
+    });
+    @synchronized (token) {
+        if (finished && !ok) {
+            if (errorMessage) *errorMessage = message ?: @"The JIT helper failed.";
+            return NO;
+        }
+    }
+    return YES;
+}
+
+BOOL LCJITWaitForDebugger(NSTimeInterval timeout, NSString *_Nullable *_Nullable errorMessage) {
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:timeout];
+    while ([deadline timeIntervalSinceNow] > 0) {
+        if (LCJITProcessIsDebugged(getpid())) return YES;
+        NSUserDefaults *shared = LCJITSharedDefaults();
+        if (![shared boolForKey:LC_SHARED_PENDING_KEY]) {
+            if (errorMessage) *errorMessage = @"The JIT helper could not be started.";
+            return NO;
+        }
+        [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
+    }
+    if (LCJITProcessIsDebugged(getpid())) return YES;
+    if (errorMessage) *errorMessage = @"Timed out waiting for the debugger.";
     return NO;
 }

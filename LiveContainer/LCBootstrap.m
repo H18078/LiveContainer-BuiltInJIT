@@ -890,26 +890,39 @@ int LiveContainerMain(int argc, char *argv[]) {
             lcLaunchURL = launchUrl;
             [lcUserDefaults removeObjectForKey:@"launchAppUrlScheme"];
         }
-        // Built-in StikJIT, phase 1: Settings (LCUtils.askForJIT) set this when the
-        // app was started with the built-in enabler. LCJITHelper.appex attaches a
-        // debugger (through StikJIT and LocalDevVPN's tunnel) and runs StikJIT's
-        // legacy.js; this waits until the debugger is there, before the guest
-        // loads, so the guest's first `brk #0x69` finds someone to answer it.
-        // Only classic mode: multitask guests run in LiveProcess, which cannot
-        // start the helper (LCUtils.jitLaunch(withPID:) refuses the built-in
-        // enabler for now).
-        if ([lcUserDefaults boolForKey:@"LCBuiltInJIT"]) {
+        // Built-in StikJIT: Settings (LCUtils.askForJIT) set LCBuiltInJIT and the
+        // script ("universal", "legacy" or "js:<base64>") when the app was started
+        // with the built-in enabler. Classic mode: LCJITHelper.appex attaches to
+        // this process and runs the script, and this waits until the debugger is
+        // there, before the guest loads, so the guest's first `brk` finds someone
+        // to answer it. Multitask mode: the guest loads in LiveProcess.appex; the
+        // UI process starts the helper to attach to it and sets LCBuiltInJITShared
+        // in the app group defaults, which LiveProcess waits on here.
+        if (!isLiveProcess && [lcUserDefaults boolForKey:@"LCBuiltInJIT"]) {
+            NSString *jitScript = [lcUserDefaults stringForKey:@"LCBuiltInJITScript"];
+            if (jitScript.length == 0) jitScript = @"universal";
             [lcUserDefaults removeObjectForKey:@"LCBuiltInJIT"];
-            if (!isLiveProcess) {
-                NSString *jitError = nil;
-                NSLog(@"[LCBootstrap] built-in StikJIT: attaching to pid %d", getpid());
-                if (!LCJITHelperAttach(getpid(), 600, &jitError)) {
-                    NSString *jitMessage = [NSString stringWithFormat:@"Built-in StikJIT couldn't attach: %@", jitError ?: @"unknown error"];
-                    NSLog(@"[LCBootstrap] %@", jitMessage);
-                    [lcUserDefaults setObject:jitMessage forKey:@"error"];
-                    return 1;
-                }
-                NSLog(@"[LCBootstrap] built-in StikJIT: debugger attached");
+            [lcUserDefaults removeObjectForKey:@"LCBuiltInJITScript"];
+            NSString *jitError = nil;
+            NSLog(@"[LCBootstrap] built-in StikJIT: attaching to pid %d with %@", getpid(), jitScript.length > 64 ? @"the app's own script" : jitScript);
+            if (!LCJITHelperAttach(getpid(), jitScript, 600, &jitError)) {
+                NSString *jitMessage = [NSString stringWithFormat:@"Built-in StikJIT couldn't attach: %@", jitError ?: @"unknown error"];
+                NSLog(@"[LCBootstrap] %@", jitMessage);
+                [lcUserDefaults setObject:jitMessage forKey:@"error"];
+                return 1;
+            }
+            NSLog(@"[LCBootstrap] built-in StikJIT: debugger attached");
+        } else if (isLiveProcess && [lcSharedDefaults boolForKey:@"LCBuiltInJITShared"]) {
+            NSString *waitError = nil;
+            NSLog(@"[LCBootstrap] built-in StikJIT: waiting for the debugger (multitask)");
+            BOOL waited = LCJITWaitForDebugger(600, &waitError);
+            [lcSharedDefaults removeObjectForKey:@"LCBuiltInJITShared"];
+            [lcSharedDefaults removeObjectForKey:@"LCBuiltInJITSharedScript"];
+            [lcSharedDefaults synchronize];
+            if (waited) {
+                NSLog(@"[LCBootstrap] built-in StikJIT: debugger attached (multitask)");
+            } else {
+                NSLog(@"[LCBootstrap] built-in StikJIT: %@ (multitask)", waitError ?: @"no debugger");
             }
         }
         NSString *appError = invokeAppMain(selectedApp, selectedContainer, argc, argv);

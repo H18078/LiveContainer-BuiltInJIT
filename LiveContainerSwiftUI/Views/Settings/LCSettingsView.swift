@@ -69,6 +69,7 @@ struct LCSettingsView: View {
     @AppStorage("LCSideJITServerAddress", store: LCUtils.appGroupUserDefault) var sideJITServerAddress : String = ""
     @AppStorage("LCDeviceUDID", store: LCUtils.appGroupUserDefault) var deviceUDID: String = ""
     @AppStorage("LCJITEnablerType", store: LCUtils.appGroupUserDefault) var JITEnabler: JITEnablerType = .SideJITServer
+    @AppStorage("LCBuiltInJITScriptKind", store: LCUtils.appGroupUserDefault) var builtInJITScriptKind = "universal"
     
     // Built-in StikJIT (phase 1): pairing file, LocalDevVPN and preparation state for the settings rows.
     @State private var builtInJITPairingExists = false
@@ -261,13 +262,17 @@ struct LCSettingsView: View {
                             }
                         }
                         .disabled(builtInJITPreparing || !builtInJITPairingExists)
+                        Picker("Default JIT script", selection: $builtInJITScriptKind) {
+                            Text("Universal — brk #0xf00d").tag("universal")
+                            Text("Legacy — brk #0x69").tag("legacy")
+                        }
                     }
 
                 } header: {
                     Text("JIT")
                 } footer: {
                     if JITEnabler == .builtInStikJIT {
-                        Text("Built-in StikJIT (beta, phase 1) attaches a debugger to LiveContainer itself and serves StikJIT's legacy.js: for apps that request JIT with brk #0x69 (such as crate). Multitasking and universal.js apps aren't supported yet. Import a pairing file (StikDebug's, or one made with idevice_pair), connect LocalDevVPN, and Prepare JIT once for Apple's developer disk image.")
+                        Text("Built-in StikJIT (beta) attaches a debugger to the app you launch and runs a JIT script: the app's own .js (App settings › JIT script) when it has one, else the Default JIT script above. Universal (brk #0xf00d) is for most emulators and games; Legacy (brk #0x69) is for crate and the other legacy-script apps. It needs a pairing file (StikDebug's, or idevice_pair's), LocalDevVPN connected, and Prepare JIT once for Apple's developer disk image. Universal scripts stay attached for the whole run: keep LiveContainer in the foreground.")
                     } else {
                         Text("lc.settings.JitDesc".loc)
                     }

@@ -241,8 +241,11 @@ extension LCUtils {
                     : "LocalDevVPN isn't connected. Open it and connect, then try again.")
                 return false
             }
+            let payload = LCBuiltInJIT.scriptPayload(perAppBase64: script)
+            UserDefaults.standard.set(payload, forKey: LCBuiltInJIT.scriptKey)
             UserDefaults.standard.set(true, forKey: LCBuiltInJIT.pendingKey)
-            onServerMessage?("Built-in StikJIT: legacy.js will attach when LiveContainer restarts. Tap \"JIT Launch Now\".")
+            let scriptNote = payload.hasPrefix("js:") ? "the app's own script" : payload + ".js"
+            onServerMessage?("Built-in StikJIT: \(scriptNote) will attach when LiveContainer restarts. Tap \"JIT Launch Now\".")
             return true
         } else if(jitEnabler == .SideJITServer){
             guard

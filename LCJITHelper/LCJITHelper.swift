@@ -2,10 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //
-// LiveContainer's built-in StikJIT enabler, phase 1 (see LCJITHelperLauncher.m
-// in LiveContainer/ and LCBuiltInJIT.swift in LiveContainerSwiftUI/).
+// LiveContainer's built-in StikJIT enabler (see LCJITHelperLauncher.m in
+// LiveContainer/ and LCBuiltInJIT.swift in LiveContainerSwiftUI/).
 //
-// The helper is a second process that attaches a debugger to LiveContainer.
+// The helper is a second process that attaches a debugger to the guest's
+// process: LiveContainer's own (classic mode) or LiveProcess.appex (multitask).
 // LiveContainer cannot do it itself: attaching stops every thread of the
 // process being attached to, the one talking to the debugger included.
 //
@@ -17,16 +18,19 @@
 //   in:  "op": "enable" (the default) or "prepare"; "pairing", the pairing
 //        file's bytes; "port", the Remote Pairing service's port, when
 //        LiveContainer has found it (otherwise StikJIT looks for it itself);
-//        for enable, "pid", the process to attach to; "script", "legacy"
-//        (phase 1 knows only StikJIT's legacy.js: `brk #0x69`)
+//        for enable, "pid", the process to attach to, and "script":
+//          "universal"  StikJIT's universal.js (`brk #0xf00d`; stays attached
+//                       until the app detaches or quits, answering every
+//                       region it asks for)
+//          "legacy"     StikJIT's legacy.js (`brk #0x69`; one region, detaches)
+//          "js:<base64>" the app's own script (its jitLaunchScriptJs)
 //   out: "ok", "summary", and "log", this helper's lines
 //
 // "prepare" only readies the device (reaches it through LocalDevVPN's tunnel,
 // mounts Apple's developer disk image), for the Set Up rows in Settings;
-// "enable" does that too, then attaches and runs legacy.js, which answers the
-// guest's `brk #0x69` (an app's request to have a code region made executable,
-// e.g. crate's), prepares the pages and detaches. The reply comes once the
-// script has ended (or with what went wrong).
+// "enable" does that too, then attaches and runs the script. The reply comes
+// once the script has ended (or with what went wrong): for universal.js only
+// when the app detaches or quits, so the request stays open meanwhile.
 //
 // StikJIT (MPL-2.0, Frameworks/StikJIT.xcframework, device builds only, iOS
 // 17.4+) does the work: through LocalDevVPN's tunnel it mounts the developer
@@ -67,28 +71,45 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
 
     private static func enable(_ request: [AnyHashable: Any], log: @escaping (String) -> Void) throws -> String {
         guard let pid = request["pid"] as? Int, pid > 0 else { throw LCJITHelperError("no pid to attach to") }
-        let scriptName = request["script"] as? String ?? "legacy"
-        guard scriptName == "legacy" else {
-            throw LCJITHelperError("phase 1 only knows legacy.js (brk #0x69), not \"\(scriptName)\"")
-        }
+        let scriptName = request["script"] as? String ?? "universal"
         #if canImport(StikJIT)
+        let chosen = try script(named: scriptName)
         return try withPairingFile(request) { pairingURL in
             let started = Date.now
-            log("attaching to \(pid) with legacy.js")
+            log("attaching to \(pid) with \(scriptName)")
             try StikJIT.enableJIT(
                 targetPID: Int32(pid),
                 pairingFile: pairingURL,
                 ddiPaths: ddiPaths,
                 configuration: configuration(request, log: log),
-                script: .legacy,
+                script: chosen,
                 preparationProgress: { stage in log("prepare: \(stage)") },
                 progress: { line in log(line) })
-            return String(format: "attached, authorized and detached in %.1f s", Date.now.timeIntervalSince(started))
+            return String(format: "attached, script ended after %.1f s", Date.now.timeIntervalSince(started))
         }
         #else
         throw LCJITHelperError("this helper was built without StikJIT (Simulator builds have none)")
         #endif
     }
+
+    #if canImport(StikJIT)
+    /// "universal" and "legacy" name StikJIT's bundled scripts; "js:<base64>"
+    /// is the app's own script, base64 of its text (LiveContainer keeps it as
+    /// jitLaunchScriptJs, the file picked in the app's settings).
+    private static func script(named name: String) throws -> StikJIT.Script {
+        switch name {
+        case "universal": return .universal
+        case "legacy": return .legacy
+        default:
+            if name.hasPrefix("js:") {
+                let encoded = String(name.dropFirst(3))
+                guard !encoded.isEmpty else { throw LCJITHelperError("the app's JIT script is empty") }
+                return .customBase64(encoded)
+            }
+            throw LCJITHelperError("unknown script \"\(name)\"")
+        }
+    }
+    #endif
 
     private static func prepare(_ request: [AnyHashable: Any], log: @escaping (String) -> Void) throws -> String {
         #if canImport(StikJIT)
