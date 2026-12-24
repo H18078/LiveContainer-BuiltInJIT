@@ -18,6 +18,7 @@ enum JITEnablerType : Int, CaseIterable, Identifiable {
     case SideStore = 4
     case StosDebug = 5
     case StosDebugLC = 6
+    case builtInStikJIT = 7
     
     var displayName: String {
         switch self {
@@ -28,7 +29,18 @@ enum JITEnablerType : Int, CaseIterable, Identifiable {
         case .SideStore: "SideStore"
         case .JITStreamerEBLegacy: "JitStreamer-EB (Relaunch)"
         case .SideJITServer: "SideJITServer/JITStreamer 2.0"
+        case .builtInStikJIT: "Built-in StikJIT (beta)"
         }
+    }
+    
+    /// Built-in StikJIT links StikJIT, which needs iOS 17.4 or later; the other
+    /// enablers are other apps and work wherever LiveContainer does.
+    var isAvailable: Bool {
+        if self == .builtInStikJIT {
+            if #available(iOS 17.4, *) { return true }
+            return false
+        }
+        return true
     }
 }
 
@@ -57,6 +69,14 @@ struct LCSettingsView: View {
     @AppStorage("LCSideJITServerAddress", store: LCUtils.appGroupUserDefault) var sideJITServerAddress : String = ""
     @AppStorage("LCDeviceUDID", store: LCUtils.appGroupUserDefault) var deviceUDID: String = ""
     @AppStorage("LCJITEnablerType", store: LCUtils.appGroupUserDefault) var JITEnabler: JITEnablerType = .SideJITServer
+    
+    // Built-in StikJIT (phase 1): pairing file, LocalDevVPN and preparation state for the settings rows.
+    @State private var builtInJITPairingExists = false
+    @State private var builtInJITImporting = false
+    @State private var builtInJITTunnel = "Not checked"
+    @State private var builtInJITPreparing = false
+    @State private var builtInJITPrepareResult = ""
+    @State private var builtInJITResultText = ""
     
     @State var store : Store = .Unknown
     
@@ -177,17 +197,80 @@ struct LCSettingsView: View {
                         }
                     }
                     Picker(selection: $JITEnabler) {
-                        ForEach(JITEnablerType.allCases) { enablerType in
+                        ForEach(JITEnablerType.allCases.filter { $0.isAvailable }) { enablerType in
                             Text(enablerType.displayName).tag(enablerType)
                         }
                     } label: {
                         Text("lc.settings.jitEnabler".loc)
                     }
+                    if JITEnabler == .builtInStikJIT {
+                        HStack {
+                            Text("Pairing file")
+                            Spacer()
+                            Text(builtInJITPairingExists ? "Imported" : "Not imported")
+                                .foregroundColor(builtInJITPairingExists ? Color.secondary : Color.red)
+                        }
+                        Button(builtInJITPairingExists ? "Replace Pairing File…" : "Import Pairing File…") {
+                            builtInJITImporting = true
+                        }
+                        if builtInJITPairingExists {
+                            Button(role: .destructive) {
+                                LCBuiltInJIT.removePairing()
+                                builtInJITPairingExists = false
+                            } label: {
+                                Text("Remove Pairing File")
+                            }
+                        }
+                        HStack {
+                            Text("LocalDevVPN")
+                            Spacer()
+                            Text(builtInJITTunnel)
+                                .foregroundColor(.secondary)
+                        }
+                        Button("Check LocalDevVPN") {
+                            Task { builtInJITTunnel = await LCBuiltInJIT.tunnelDescription() }
+                        }
+                        Button("Open LocalDevVPN") {
+                            LCBuiltInJIT.connectLocalDevVPN()
+                        }
+                        HStack {
+                            Text("Developer disk image")
+                            Spacer()
+                            if builtInJITPreparing {
+                                ProgressView()
+                            } else {
+                                Text(builtInJITPrepareResult.isEmpty ? "Not prepared" : builtInJITPrepareResult)
+                                    .foregroundColor(.secondary)
+                                    .lineLimit(3)
+                                    .multilineTextAlignment(.trailing)
+                            }
+                        }
+                        Button(builtInJITPreparing ? "Preparing…" : "Prepare JIT") {
+                            builtInJITPreparing = true
+                            builtInJITPrepareResult = ""
+                            DispatchQueue.global(qos: .userInitiated).async {
+                                let result = LCBuiltInJIT.prepareBlocking(timeout: 600)
+                                DispatchQueue.main.async {
+                                    builtInJITPreparing = false
+                                    builtInJITPrepareResult = result.summary
+                                    if !result.ok {
+                                        errorInfo = result.summary
+                                        errorShow = true
+                                    }
+                                }
+                            }
+                        }
+                        .disabled(builtInJITPreparing || !builtInJITPairingExists)
+                    }
 
                 } header: {
                     Text("JIT")
                 } footer: {
-                    Text("lc.settings.JitDesc".loc)
+                    if JITEnabler == .builtInStikJIT {
+                        Text("Built-in StikJIT (beta, phase 1) attaches a debugger to LiveContainer itself and serves StikJIT's legacy.js: for apps that request JIT with brk #0x69 (such as crate). Multitasking and universal.js apps aren't supported yet. Import a pairing file (StikDebug's, or one made with idevice_pair), connect LocalDevVPN, and Prepare JIT once for Apple's developer disk image.")
+                    } else {
+                        Text("lc.settings.JitDesc".loc)
+                    }
                 }
                 
                 Section {
@@ -429,6 +512,19 @@ struct LCSettingsView: View {
             }, onDismiss: {
                 certificateImportFileAlert.close(result: nil)
             })
+            .betterFileImporter(isPresented: $builtInJITImporting, types: [.data], multiple: false, callback: { fileUrls in
+                if let url = fileUrls.first {
+                    do {
+                        try LCBuiltInJIT.importPairing(from: url)
+                        builtInJITPairingExists = true
+                    } catch {
+                        errorInfo = error.localizedDescription
+                        errorShow = true
+                    }
+                }
+            }, onDismiss: {
+                builtInJITImporting = false
+            })
             .textFieldAlert(
                 isPresented: $certificateImportPasswordAlert.show,
                 title: "lc.settings.importCertificateInputPassword".loc,
@@ -445,6 +541,7 @@ struct LCSettingsView: View {
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .onAppear() {
+            builtInJITPairingExists = LCBuiltInJIT.hasPairing
             if !isViewAppeared {
                 guard sharedModel.selectedTab == .settings, let link = sharedModel.deepLink else { return }
                 sharedModel.deepLink = nil

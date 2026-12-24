@@ -220,7 +220,31 @@ extension LCUtils {
             return false
         }
         
-        if(jitEnabler == .SideJITServer){
+        if(jitEnabler == .builtInStikJIT) {
+            // Built-in StikJIT, phase 1: LiveContainer has its own helper extension
+            // (LCJITHelper.appex, which links StikJIT) attach a debugger to
+            // LiveContainer itself. The helper is started when LiveContainer
+            // restarts into the guest (LCBootstrap.m reads LCBuiltInJIT), so all
+            // this does is check the setup and leave the request for that launch.
+            guard #available(iOS 17.4, *) else {
+                onServerMessage?("Built-in StikJIT needs iOS 17.4 or later.")
+                return false
+            }
+            guard LCBuiltInJIT.hasPairing else {
+                onServerMessage?("Built-in StikJIT has no pairing file. Import one in Settings > JIT.")
+                return false
+            }
+            let tunnel = await LCBuiltInJIT.probeTunnel()
+            guard tunnel == .up else {
+                onServerMessage?(tunnel == .localNetworkDenied
+                    ? "Local Network access is off for LiveContainer. Allow it in Settings, connect LocalDevVPN, then try again."
+                    : "LocalDevVPN isn't connected. Open it and connect, then try again.")
+                return false
+            }
+            UserDefaults.standard.set(true, forKey: LCBuiltInJIT.pendingKey)
+            onServerMessage?("Built-in StikJIT: legacy.js will attach when LiveContainer restarts. Tap \"JIT Launch Now\".")
+            return true
+        } else if(jitEnabler == .SideJITServer){
             guard
                   let sideJITServerAddress = groupUserDefaults.string(forKey: "LCSideJITServerAddress"),
                   let deviceUDID = groupUserDefaults.string(forKey: "LCDeviceUDID"),

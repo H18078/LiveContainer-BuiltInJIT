@@ -1,0 +1,11 @@
+//
+//  LCJITHelper.xcconfig
+//  LiveContainer
+//
+//  Built-in StikJIT's helper extension (phase 1). The bundle is the app's own
+//  with ".LCJITHelper" appended, as LiveProcess and ShareExtension are.
+//
+
+#include "Global.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(LIVECONTAINER_BUNDLE_IDENTIFIER).LCJITHelper

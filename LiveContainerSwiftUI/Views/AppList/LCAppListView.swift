@@ -1072,6 +1072,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         }
         guard let result = await jitAlert.open(), result else {
             UserDefaults.standard.removeObject(forKey: "selected")
+            UserDefaults.standard.removeObject(forKey: LCBuiltInJIT.pendingKey)
             enableJITTask.cancel()
             return
         }
@@ -1081,6 +1082,13 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     
     func jitLaunch(withPID pid: Int, withScript script: String? = nil, appName: String) async {
         await MainActor.run {
+            if JITEnablerType(rawValue: LCUtils.appGroupUserDefault.integer(forKey: "LCJITEnablerType")) == .builtInStikJIT {
+                // Phase 1's helper attaches to LiveContainer itself; a multitask guest
+                // runs in LiveProcess.appex, which cannot start the helper.
+                errorInfo = "Built-in StikJIT doesn't support multitasking yet. Turn multitasking off for this app, or choose StikDebug."
+                errorShow = true
+                return
+            }
             let encodedData = script?.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
                 
             

@@ -116,6 +116,13 @@ Unfortunately, not all apps work in LiveContainer, so we have a [compatibility l
 ## Building
 Open Xcode, edit `DEVELOPMENT_TEAM[config=Debug]` in `xcconfigs/Global.xcconfig` to your team id and compile.
 
+The built-in StikJIT enabler (`LCJITHelper.appex`, Settings › JIT › Built-in StikJIT) links StikJIT, which is not
+committed: fetch it once before building (device builds only; the Simulator builds the helper without it):
+
+    ./Scripts/fetch-stikjit.sh
+
+See [docs/builtin-jit.md](docs/builtin-jit.md) for phase 1's scope, setup on the device and how it works.
+
 ## Project structure
 ### Main executable
 - Core of LiveContainer

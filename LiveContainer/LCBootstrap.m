@@ -1,5 +1,6 @@
 #import "FoundationPrivate.h"
 #import "LCMachOUtils.h"
+#import "LCJITHelperLauncher.h"
 #import "LCSharedUtils.h"
 #import "UIKitPrivate.h"
 #import "utils.h"
@@ -888,6 +889,28 @@ int LiveContainerMain(int argc, char *argv[]) {
         if(launchUrl) {
             lcLaunchURL = launchUrl;
             [lcUserDefaults removeObjectForKey:@"launchAppUrlScheme"];
+        }
+        // Built-in StikJIT, phase 1: Settings (LCUtils.askForJIT) set this when the
+        // app was started with the built-in enabler. LCJITHelper.appex attaches a
+        // debugger (through StikJIT and LocalDevVPN's tunnel) and runs StikJIT's
+        // legacy.js; this waits until the debugger is there, before the guest
+        // loads, so the guest's first `brk #0x69` finds someone to answer it.
+        // Only classic mode: multitask guests run in LiveProcess, which cannot
+        // start the helper (LCUtils.jitLaunch(withPID:) refuses the built-in
+        // enabler for now).
+        if ([lcUserDefaults boolForKey:@"LCBuiltInJIT"]) {
+            [lcUserDefaults removeObjectForKey:@"LCBuiltInJIT"];
+            if (!isLiveProcess) {
+                NSString *jitError = nil;
+                NSLog(@"[LCBootstrap] built-in StikJIT: attaching to pid %d", getpid());
+                if (!LCJITHelperAttach(getpid(), 600, &jitError)) {
+                    NSString *jitMessage = [NSString stringWithFormat:@"Built-in StikJIT couldn't attach: %@", jitError ?: @"unknown error"];
+                    NSLog(@"[LCBootstrap] %@", jitMessage);
+                    [lcUserDefaults setObject:jitMessage forKey:@"error"];
+                    return 1;
+                }
+                NSLog(@"[LCBootstrap] built-in StikJIT: debugger attached");
+            }
         }
         NSString *appError = invokeAppMain(selectedApp, selectedContainer, argc, argv);
         if (appError) {

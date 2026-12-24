@@ -8,3 +8,5 @@ xcuserdata
 Resources/Frameworks/OpenSSL.framework
 apps_nightly.json
 Dependencies/OpenSSL.xcframework
+# StikJIT for LCJITHelper.appex: ./Scripts/fetch-stikjit.sh
+/Frameworks/
