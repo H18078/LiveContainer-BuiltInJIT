@@ -1056,6 +1056,13 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     }
 
     func jitLaunch(withScript script: String, appName: String, classicMode: UInt) async {
+        if JITEnablerType(rawValue: LCUtils.appGroupUserDefault.integer(forKey: "LCJITEnablerType")) == .builtInStikJIT {
+            // Built-in StikJIT needs nothing outside LiveContainer: the flags ask the
+            // helper to attach when LiveContainer restarts into the guest. Check what
+            // it needs and relaunch at once — no waiting dialog to confirm.
+            await builtInClassicJIT(script: script, classicMode: classicMode)
+            return
+        }
         await MainActor.run {
             jitLog = ""
         }
@@ -1080,6 +1087,41 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
 
     }
     
+    /// Classic launch with the built-in enabler: checks the setup (pairing file,
+    /// LocalDevVPN), leaves the script for the restart, and relaunches; the helper
+    /// attaches before the guest loads there.
+    private func builtInClassicJIT(script: String, classicMode: UInt) async {
+        guard #available(iOS 17.4, *) else {
+            await MainActor.run { showError("Built-in StikJIT needs iOS 17.4 or later.") }
+            return
+        }
+        guard LCBuiltInJIT.hasPairing else {
+            await MainActor.run { showError("Built-in StikJIT has no pairing file. Import one in Settings › JIT.") }
+            return
+        }
+        let tunnel = await LCBuiltInJIT.probeTunnel()
+        switch tunnel {
+        case .up:
+            break
+        case .localNetworkDenied:
+            await MainActor.run { showError("Local Network access is off for LiveContainer. Allow it in Settings and connect LocalDevVPN, then try again.") }
+            return
+        case .down:
+            await MainActor.run { showError("LocalDevVPN isn't connected. Open it and connect, then try again.") }
+            return
+        }
+        UserDefaults.standard.set(LCBuiltInJIT.scriptPayload(perAppBase64: script), forKey: LCBuiltInJIT.scriptKey)
+        UserDefaults.standard.set(true, forKey: LCBuiltInJIT.pendingKey)
+        await MainActor.run {
+            LCSharedUtils.launchToGuestApp(withClassicMode: classicMode)
+        }
+    }
+
+    private func showError(_ message: String) {
+        errorInfo = message
+        errorShow = true
+    }
+
     func jitLaunch(withPID pid: Int, withScript script: String? = nil, appName: String) async {
         await MainActor.run {
             if JITEnablerType(rawValue: LCUtils.appGroupUserDefault.integer(forKey: "LCJITEnablerType")) == .builtInStikJIT {

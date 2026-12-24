@@ -56,8 +56,9 @@ No StikDebug app is needed for this path.
    App settings › **JIT Launch Script** (a `.js` file, e.g. the app's StikDebug
    script) uses that instead.
 7. In the app's settings turn on **Launch with JIT** (or use *Run with JIT*),
-   then run it. Classic mode: LiveContainer shows its JIT dialog; tap the
-   right-hand button to continue.
+   then run it: with the built-in enabler LiveContainer restarts straight into
+   the guest (no waiting dialog: the helper attaches during the restart). If
+   the pairing file or LocalDevVPN is missing, an alert says so instead.
 
 ## How it runs
 
@@ -118,7 +119,8 @@ Multitask: runApp → LCBuiltInJIT.prepareMultitask (pairing, tunnel; sets the
 | `LiveContainer/LCBootstrap.m` | In `LiveContainerMain`, before `invokeAppMain`: classic attach, or LiveProcess's wait |
 | `LiveContainerSwiftUI/Utilities/LCBuiltInJIT.swift` | Settings-side glue: pairing file, tunnel probe, `prepareBlocking`, `scriptPayload`, `prepareMultitask` |
 | `LiveContainerSwiftUI/Utilities/LCUtilsExtensions.swift` | `askForJIT` branch for `.builtInStikJIT` |
-| `LiveContainerSwiftUI/Views/Settings/LCSettingsView.swift` | The enabler entry, pairing / LocalDevVPN / disk image / default script rows |
+| `LiveContainerSwiftUI/Views/Settings/LCSettingsView.swift` | The enabler picker and the link to Built-in StikJIT Settings |
+| `LiveContainerSwiftUI/Views/Settings/LCBuiltInJITSettingsView.swift` | The page for the built-in enabler: pairing file, LocalDevVPN, developer disk image, default script (each section with a status icon) |
 | `LiveContainerSwiftUI/Models/LCAppModel.swift`, `Views/AppList/LCAppListView.swift` | Multitask: shared flags, then the helper attaches to the LiveProcess pid |
 | `LiveContainerSwiftUI/Views/AppList/AppSettings/LCAppSettingsView.swift` | Per-app JIT script picker shown from iOS 17.4 |
 | `Scripts/fetch-stikjit.sh` | Downloads StikJIT 2.0.1 into `Frameworks/` (not committed) |
