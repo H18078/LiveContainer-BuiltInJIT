@@ -144,7 +144,7 @@ struct LCBuiltInJITSettingsView: View {
 
     // MARK: - Rows
 
-    private func statusRow(_ ok: Bool, unknown: Bool = false, title: String, value: String) -> some View {
+    private func statusRow(ok: Bool, unknown: Bool = false, title: String, value: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: unknown ? "circle" : (ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill"))
                 .foregroundColor(unknown ? Color.secondary : (ok ? Color.green : Color.orange))
