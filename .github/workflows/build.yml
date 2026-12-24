@@ -39,7 +39,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Frameworks
-          key: stikjit-${{ hashFiles('Scripts/stikjit-address.patch') }}
+          key: stikjit-${{ hashFiles('Scripts/stikjit-address.patch', 'Scripts/fetch-stikjit.sh') }}
 
       - name: Build StikJIT (built-in JIT helper)
         run: |
