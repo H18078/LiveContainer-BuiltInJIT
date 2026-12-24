@@ -98,7 +98,7 @@ enum LCBuiltInJIT {
     /// Opens LocalDevVPN to connect it, coming back to LiveContainer's URL
     /// scheme; the App Store page when it isn't installed.
     static func connectLocalDevVPN() {
-        let scheme = LCUtils.appUrlScheme()
+        let scheme = LCUtils.appUrlScheme() ?? "livecontainer"
         guard let url = URL(string: "localdevvpn://enable?scheme=\(scheme)") else { return }
         UIApplication.shared.open(url, options: [:]) { opened in
             if !opened, let store = URL(string: "https://apps.apple.com/app/localdevvpn/id6755608044") {
