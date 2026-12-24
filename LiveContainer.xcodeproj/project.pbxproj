@@ -939,7 +939,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "[ \"$PLATFORM_NAME\" = iphoneos ] || exit 0\nSRC=\"$PROJECT_DIR/Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework\"\n[ -d \"$SRC\" ] || { echo \"error: no StikJIT: run Scripts/fetch-stikjit.sh\"; exit 1; }\nDEST=\"$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH\"\nmkdir -p \"$DEST\"\nrsync -a --delete \"$SRC\" \"$DEST/\"\n[ -z \"$EXPANDED_CODE_SIGN_IDENTITY\" ] || codesign --force --sign \"$EXPANDED_CODE_SIGN_IDENTITY\" --timestamp=none \"$DEST/StikJIT.framework\"";
+			shellScript = "[ \"$PLATFORM_NAME\" = iphoneos ] || exit 0\nSRC=\"$PROJECT_DIR/Frameworks/StikJIT.xcframework/ios-arm64/StikJIT.framework\"\n[ -d \"$SRC\" ] || { echo \"error: no StikJIT: run Scripts/fetch-stikjit.sh\"; exit 1; }\nDEST=\"$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH\"\nmkdir -p \"$DEST\"\nrsync -a --delete \"$SRC\" \"$DEST/\"\nSIGN=\"${EXPANDED_CODE_SIGN_IDENTITY:--}\"\ncodesign --force --sign \"$SIGN\" --timestamp=none \"$DEST/StikJIT.framework\"";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -1922,6 +1922,7 @@
 			baseConfigurationReferenceRelativePath = LCJITHelper.xcconfig;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = LCJITHelper/LCJITHelper.entitlements;
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "$(inherited)";
@@ -1964,6 +1965,7 @@
 			baseConfigurationReferenceRelativePath = LCJITHelper.xcconfig;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = LCJITHelper/LCJITHelper.entitlements;
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
 				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_IDENTITY = "$(inherited)";
