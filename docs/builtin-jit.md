@@ -11,6 +11,8 @@ itself. No StikDebug app is needed for this path.
 > (most emulators and games), multitasking, and on-device pairing are not
 > supported yet — use StikDebug for those.
 
+> **Tested on a device (2026-12-25):** with the standalone IPA from this repository's Actions build, crate opened with JIT through the built-in helper (classic mode, legacy.js): the helper attached before the guest loaded, legacy.js answered crate's `brk #0x69` and detached, and crate reported JIT on.
+
 ## Requirements
 
 - iOS 17.4 or later for the built-in enabler (StikJIT's minimum). On older
