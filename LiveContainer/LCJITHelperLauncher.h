@@ -26,6 +26,13 @@ FOUNDATION_EXPORT NSString *LCJITPairingPath(void);
 /// Whether LCJITHelper.appex is in this app's bundle.
 FOUNDATION_EXPORT BOOL LCJITHelperAvailable(void);
 
+/// Where LiveContainer's "low hole probe flag" is (LCBootstrap.m, classic
+/// launch): the helper's universal script writes 1 there, through the debugger,
+/// when the app makes its brk #0x69 attach probe, so LiveContainer lets the low
+/// hole go just before the app asks debugserver for its region. 0, the default,
+/// sends nothing.
+FOUNDATION_EXPORT void LCJITHelperSetLowHoleFlag(uintptr_t flagAddress);
+
 /// Sends one request to LCJITHelper.appex and waits (blocking) for its reply.
 /// `request` carries "op" ("prepare"), "pairing" (NSData) and optionally "port".
 /// Returns the reply ({"ok", "summary", "log"}), or nil with `error` set.

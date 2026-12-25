@@ -34,6 +34,11 @@
 // drops it.
 static NSMutableArray *liveExtensions;
 static NSObject *liveLock;
+static uintptr_t lcJITLowHoleFlagAddress;
+
+void LCJITHelperSetLowHoleFlag(uintptr_t flagAddress) {
+    lcJITLowHoleFlagAddress = flagAddress;
+}
 
 static void LCJITEnsure(void) {
     static dispatch_once_t onceToken;
@@ -200,6 +205,7 @@ static NSMutableDictionary *LCJITEnableRequest(pid_t pid, NSString *_Nullable sc
     } mutableCopy];
     NSInteger port = [[NSUserDefaults standardUserDefaults] integerForKey:@"LCBuiltInJITPort"];
     if (port > 0 && port <= 65535) request[@"port"] = @(port);
+    if (lcJITLowHoleFlagAddress) request[@"flag"] = @(lcJITLowHoleFlagAddress);
     return request;
 }
 

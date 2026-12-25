@@ -73,7 +73,7 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
         guard let pid = request["pid"] as? Int, pid > 0 else { throw LCJITHelperError("no pid to attach to") }
         let scriptName = request["script"] as? String ?? "universal"
         #if canImport(StikJIT)
-        let chosen = try script(named: scriptName)
+        let chosen = try script(named: scriptName, flag: flagAddress(request), log: log)
         return try withPairingFile(request) { pairingURL in
             let started = Date.now
             log("attaching to \(pid) with \(scriptName)")
@@ -96,9 +96,20 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
     /// "universal" and "legacy" name StikJIT's bundled scripts; "js:<base64>"
     /// is the app's own script, base64 of its text (LiveContainer keeps it as
     /// jitLaunchScriptJs, the file picked in the app's settings).
-    private static func script(named name: String) throws -> StikJIT.Script {
+    private static func script(named name: String, flag: UInt64?, log: (String) -> Void) throws -> StikJIT.Script {
         switch name {
-        case "universal": return .universal
+        case "universal":
+            // LiveContainer (classic launch) holds a low hole for an app that
+            // asks debugserver for its big `_M` region, and leaves the flag's
+            // address in the request. universal.js as bundled, plus one line in
+            // its `brk #0x69` handler: the app's attach probe writes 1 there
+            // (GDB `M`), and LiveContainer then lets the hole go -- right
+            // before the app sends `brk #0xf00d`, where the script asks `_M`.
+            if let flag, let hooked = universalWithLowHoleFlag(flag) {
+                log(String(format: "universal.js, writing the low hole flag at 0x%llx on brk #0x69", flag))
+                return .customBase64(hooked)
+            }
+            return .universal
         case "legacy": return .legacy
         default:
             if name.hasPrefix("js:") {
@@ -108,6 +119,26 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
             }
             throw LCJITHelperError("unknown script \"\(name)\"")
         }
+    }
+
+    /// "flag" in the request: where LiveContainer put its flag.
+    private static func flagAddress(_ request: [AnyHashable: Any]) -> UInt64? {
+        guard let number = request["flag"] as? NSNumber else { return nil }
+        let value = number.uint64Value
+        return value > 0x10000 ? value : nil
+    }
+
+    /// StikJIT's bundled universal.js with `send_command("M<flag>,1:01")` added
+    /// to JIT26HandleBrk0x69. Nil when the script can't be found or has changed
+    /// (the caller then runs the stock universal script).
+    private static func universalWithLowHoleFlag(_ flag: UInt64) -> String? {
+        let bundle = Bundle(identifier: "com.stik.StikJIT") ?? Bundle.allFrameworks.first { $0.bundleIdentifier == "com.stik.StikJIT" }
+        guard let url = bundle?.url(forResource: "universal", withExtension: "js"),
+              let source = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        let anchor = "let putX0Response = send_command(`P0=E0000069;thread:${tid};`);"
+        guard source.contains(anchor) else { return nil }
+        let write = String(format: "send_command(`M%llx,1:01`);\n    ", flag)
+        return source.replacingOccurrences(of: anchor, with: write + anchor)
     }
     #endif
 

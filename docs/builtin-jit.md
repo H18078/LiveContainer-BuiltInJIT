@@ -178,13 +178,24 @@ Standalone, Henge's 1.5 GB zero-fill reserve sits low and becomes that hole
 when Henge lets it go just before asking. Inside LiveContainer the guest is
 dlopen'ed: dyld puts Henge's segments above 0x7000000000, so the region came
 back there and Henge gave it back ("the JIT region came back at 0x7000458000,
-above 0x7000000000 where generated code does not run"). `LCBootstrap.m` now
-holds a low hole (1.5-1.75 GiB, whatever the low window has room for) while
-the helper attaches and lets it go right before the guest loads; the guest's
-reserve, or debugserver's allocation, then lands low. Without a hole that big
-(pick Henge's Settings > Performance > Code cache: 1 GB or 512 MB instead of
-1.5 GB -- 1 GB fits the ~1456 MiB low gap that is left), the region still
-comes back above 0x7000000000 and Henge refuses it.
+above 0x7000000000 where generated code does not run"). Letting a hole go
+before the guest loads was not enough: dyld does not put the guest's image in
+it, and the guest's own startup allocations split it (1002 + 513 MiB gaps when
+checked), so `_M` still went high. `LCBootstrap.m` therefore holds the hole
+(1.5-1.75 GiB, whatever the low window has room for) through the guest's start
+and lets it go **when the app makes its `brk #0x69` attach probe**, which Henge
+sends ~3 ms before its `brk #0xf00d` region request: the helper, for a classic
+launch, runs universal.js with one line added -- the probe handler writes 1 to
+`lcJITLowHoleFlag` through the debugger (`M<address>,1:01`) -- and a thread in
+LiveContainer watches that flag (100 us polls; 2.5 s timeout, for apps that
+never probe) and releases the hole. The hole is then free and low exactly when
+debugserver allocates. Built-in StikJIT Settings > **Last Classic Launch** shows
+what it did (hole size and address, the gaps, when it was let go).
+
+If no hole that big can be held (or one wants to skip it), pick Henge's
+Settings > Performance > Code cache: 1 GB or 512 MB instead of 1.5 GB -- a
+1 GB request fits the low gap that is left (~1400-1500 MiB), and debugserver's
+first-fit allocation then returns a low address too.
 
 Other protocols are not covered by the bundled scripts: Geode's
 `brk #0x70/#0x71` and anything else an app invents needs its own script — put

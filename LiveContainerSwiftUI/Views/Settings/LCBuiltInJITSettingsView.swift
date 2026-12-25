@@ -27,6 +27,10 @@ struct LCBuiltInJITSettingsView: View {
     @State private var errorMessage = ""
     @State private var errorShown = false
 
+    /// What LiveContainer's last classic launch with the built-in enabler logged
+    /// (LCBootstrap.m: the low hole and the debugger), shown at the bottom.
+    @State private var launchDiag: [String] = []
+
     var body: some View {
         Form {
             Section {
@@ -104,11 +108,31 @@ struct LCBuiltInJITSettingsView: View {
             } footer: {
                 Text("The script apps without one of their own get. Universal is for apps that ask for JIT with brk #0xf00d — most emulators and games; Legacy for apps that use brk #0x69 — crate, UTM and others. A script picked in an app's settings is used instead. Universal scripts answer the app for its whole run: keep LiveContainer in the foreground.")
             }
+
+            if !launchDiag.isEmpty {
+                Section {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(Array(launchDiag.enumerated()), id: \.offset) { _, line in
+                            Text(line)
+                                .font(.footnote.monospaced())
+                                .foregroundColor(.secondary)
+                                .textSelection(.enabled)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                } header: {
+                    Text("Last Classic Launch")
+                } footer: {
+                    Text("What the last classic launch with this enabler logged: the low hole (for apps that ask for a big executable region) and the debugger.")
+                }
+            }
         }
         .navigationTitle("Built-in StikJIT")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             pairingImported = LCBuiltInJIT.hasPairing
+            launchDiag = (UserDefaults.standard.array(forKey: "LCBuiltInJITDiag") as? [String]) ?? []
         }
         .task {
             await checkTunnel()

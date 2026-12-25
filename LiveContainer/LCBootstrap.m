@@ -13,8 +13,10 @@
 #include <dlfcn.h>
 #include <execinfo.h>
 #include <signal.h>
+#include <stdarg.h>
 #include <sys/mman.h>
 #include <stdlib.h>
+#include <time.h>
 #include "../litehook/src/litehook.h"
 #import "Tweaks/Tweaks.h"
 #include <mach-o/ldsyms.h>
@@ -330,48 +332,126 @@ NSString *LCRunGuestExtension(NSDictionary *request, int argc, char *argv[], cha
     return nil;
 }
 
-// A hole for an app that asks the debugger for one big executable region.
-// debugserver's `_M<size>,rx` allocates first fit: the lowest hole that holds
-// it. In LiveContainer's address space the low window has no gap of 1.5 GB, so
-// such a region comes back above 0x7000000000 -- where one app that asks for
-// 1.5 GB (Henge) will not run code, and gives it back. Held here while the
-// helper attaches and let go just before the guest loads: Henge's own 1.5 GB
-// zero-fill reserve then lands low (or stays a low hole for the debugger's
-// allocation), which is where it works. Best effort: without a gap to hold,
-// nothing changes.
+// ---- built-in StikJIT: a low hole for a big `_M` region (docs/builtin-jit.md) ----
+//
+// debugserver's `_M<size>,rx` allocates first fit: the lowest hole big enough.
+// An app can ask for its whole executable region that way (Henge: 1.5 GB), and
+// Henge only runs generated code below 0x7000000000. The hole is held while the
+// helper attaches and through the guest's start, and let go the moment the app
+// makes its `brk #0x69` attach probe -- the helper's script writes
+// lcJITLowHoleFlag through the debugger, and the app asks `_M` right after -- so
+// the request finds this fresh low hole. A timeout lets it go too, for apps
+// that never probe. Best effort: without a gap to hold, nothing changes.
 static vm_address_t lcJITHole = 0;
 static vm_size_t lcJITHoleSize = 0;
+static volatile uint32_t lcJITLowHoleFlag = 0;
+static NSMutableArray<NSString *> *lcJITDiagLines = nil;
+static uint64_t lcJITBootMS = 0;
+
+static uint64_t LCJITNowMS(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000ull + (uint64_t)ts.tv_nsec / 1000000ull;
+}
+
+// One line for NSLog and for Built-in StikJIT Settings > Last Launch.
+static void LCJITDiag(NSString *format, ...) {
+    if (!lcJITDiagLines) lcJITDiagLines = [NSMutableArray array];
+    va_list args;
+    va_start(args, format);
+    NSString *line = [[NSString alloc] initWithFormat:format arguments:args];
+    va_end(args);
+    if (!lcJITBootMS) lcJITBootMS = LCJITNowMS();
+    [lcJITDiagLines addObject:[NSString stringWithFormat:@"%6llu ms  %@", LCJITNowMS() - lcJITBootMS, line]];
+    if (lcJITDiagLines.count > 30) [lcJITDiagLines removeObjectAtIndex:0];
+    NSLog(@"[LCBootstrap] built-in StikJIT: %@", line);
+}
+
+static void LCJITDiagFlush(void) {
+    if (!lcJITDiagLines || !lcUserDefaults) return;
+    [lcUserDefaults setObject:[lcJITDiagLines copy] forKey:@"LCBuiltInJITDiag"];
+    [lcUserDefaults synchronize];
+}
+
+// The gaps of 256 MiB or more in the low window (0x100000000-0x180000000),
+// where an `_M` region has to fit.
+static void LCJITDiagMap(NSString *tag) {
+    NSMutableString *gaps = [NSMutableString string];
+    mach_vm_address_t cursor = 0x100000000ull;
+    for (int i = 0; i < 4096 && cursor < 0x180000000ull; i++) {
+        vm_address_t a = (vm_address_t)cursor;
+        vm_size_t size = 0;
+        natural_t depth = 0;
+        struct vm_region_submap_info_64 info;
+        mach_msg_type_number_t count = VM_REGION_SUBMAP_INFO_COUNT_64;
+        if (vm_region_recurse_64(mach_task_self(), &a, &size, &depth, (vm_region_recurse_info_t)&info, &count) != KERN_SUCCESS) break;
+        if (size == 0) break;
+        if (a > cursor && a - cursor >= (256ull << 20)) {
+            [gaps appendFormat:@"0x%llx-0x%llx %lluM; ", (unsigned long long)cursor, (unsigned long long)a, (unsigned long long)((a - cursor) >> 20)];
+        }
+        cursor = a + size;
+    }
+    LCJITDiag(@"map[%@]: %@", tag, gaps.length ? gaps : @"no gap >= 256M");
+}
 
 static void LCBuiltInJITLowHoleOpen(void) {
-    if (lcJITHole) return;
-    // 1.5 GiB for the region plus room for what still loads before it is asked
-    // for: the guest's own read-only segments, the tweak loader, the heap.
+    lcJITDiagLines = [NSMutableArray array];
+    lcJITBootMS = LCJITNowMS();
+    lcJITLowHoleFlag = 0;
+    LCJITDiagMap(@"before");
+    // 1.5 GiB for the region plus as much slack as the low window has room for.
     static const vm_size_t candidates[] = { 1792u << 20, 1728u << 20, 1664u << 20, 1600u << 20, 1552u << 20 };
     for (size_t i = 0; i < sizeof(candidates) / sizeof(candidates[0]); i++) {
         vm_address_t addr = 0;
         vm_size_t size = candidates[i];
         kern_return_t kr = vm_allocate(mach_task_self(), &addr, size, VM_FLAGS_ANYWHERE);
-        if (kr != KERN_SUCCESS) continue;
+        if (kr != KERN_SUCCESS) {
+            LCJITDiag(@"hole %luM: %s", (unsigned long)(size >> 20), mach_error_string(kr));
+            continue;
+        }
         if (addr >= (vm_address_t)0x7000000000ull) {
-            // Above 0x7000000000 is no use to it: that is where debugserver
-            // would have put the region anyway.
+            LCJITDiag(@"hole %luM: 0x%llx is not low, dropped", (unsigned long)(size >> 20), (unsigned long long)addr);
             vm_deallocate(mach_task_self(), addr, size);
             continue;
         }
         vm_protect(mach_task_self(), addr, size, FALSE, VM_PROT_NONE);
         lcJITHole = addr;
         lcJITHoleSize = size;
+        LCJITDiag(@"hole %luM held at 0x%llx-0x%llx", (unsigned long)(size >> 20), (unsigned long long)addr, (unsigned long long)(addr + size));
         break;
     }
-    NSLog(@"[LCBootstrap] built-in StikJIT: low hole %s at %p (%lu MiB)", lcJITHole ? "held" : "unavailable", (void *)lcJITHole, (unsigned long)(lcJITHoleSize >> 20));
+    if (!lcJITHole) LCJITDiag(@"hole: none");
+    LCJITDiagFlush();
 }
 
-static void LCBuiltInJITLowHoleClose(void) {
+static void LCBuiltInJITLowHoleClose(NSString *why) {
     if (!lcJITHole) return;
-    kern_return_t kr = vm_deallocate(mach_task_self(), lcJITHole, lcJITHoleSize);
-    NSLog(@"[LCBootstrap] built-in StikJIT: low hole %p (%lu MiB) let go: %s", (void *)lcJITHole, (unsigned long)(lcJITHoleSize >> 20), mach_error_string(kr));
+    vm_address_t hole = lcJITHole;
+    vm_size_t size = lcJITHoleSize;
     lcJITHole = 0;
     lcJITHoleSize = 0;
+    kern_return_t kr = vm_deallocate(mach_task_self(), hole, size);
+    LCJITDiag(@"hole let go at 0x%llx (%luM), %@: %s", (unsigned long long)hole, (unsigned long)(size >> 20), why, mach_error_string(kr));
+    LCJITDiagMap(@"after");
+    LCJITDiagFlush();
+}
+
+// Waits for the script's flag (the app's brk #0x69 probe) and lets the hole go
+// then; or after `timeout` seconds without one, for an app that never probes.
+static void LCBuiltInJITWatchHoleRelease(NSTimeInterval timeout) {
+    if (!lcJITHole) return;
+    LCJITDiag(@"watching for the probe (up to %.1f s)", timeout);
+    LCJITDiagFlush();
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        uint64_t start = LCJITNowMS();
+        while ((LCJITNowMS() - start) < (uint64_t)(timeout * 1000.0)) {
+            if (lcJITLowHoleFlag) break;
+            usleep(100);
+        }
+        BOOL flagged = lcJITLowHoleFlag != 0;
+        if (flagged) LCJITDiag(@"probe flag seen %llu ms after watching began", LCJITNowMS() - start);
+        LCBuiltInJITLowHoleClose(flagged ? @"on the app's brk #0x69" : @"timeout");
+    });
 }
 
 static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContainer, int argc, char *argv[]) {
@@ -947,17 +1027,27 @@ int LiveContainerMain(int argc, char *argv[]) {
             if (jitScript.length == 0) jitScript = @"universal";
             [lcUserDefaults removeObjectForKey:@"LCBuiltInJIT"];
             [lcUserDefaults removeObjectForKey:@"LCBuiltInJITScript"];
-            LCBuiltInJITLowHoleOpen();
+            // Only the universal script probes with brk #0x69, and `_M` regions
+            // are a universal-protocol thing: the low hole is for those.
+            BOOL universal = [jitScript isEqualToString:@"universal"];
+            if (universal) {
+                LCBuiltInJITLowHoleOpen();
+                LCJITHelperSetLowHoleFlag(lcJITHole ? (uintptr_t)&lcJITLowHoleFlag : 0);
+            }
             NSString *jitError = nil;
             NSLog(@"[LCBootstrap] built-in StikJIT: attaching to pid %d with %@", getpid(), jitScript.length > 64 ? @"the app's own script" : jitScript);
             if (!LCJITHelperAttach(getpid(), jitScript, 600, &jitError)) {
-                LCBuiltInJITLowHoleClose();
+                LCJITHelperSetLowHoleFlag(0);
+                LCBuiltInJITLowHoleClose(@"attach failed");
                 NSString *jitMessage = [NSString stringWithFormat:@"Built-in StikJIT couldn't attach: %@", jitError ?: @"unknown error"];
                 NSLog(@"[LCBootstrap] %@", jitMessage);
                 [lcUserDefaults setObject:jitMessage forKey:@"error"];
                 return 1;
             }
-            LCBuiltInJITLowHoleClose();
+            LCJITHelperSetLowHoleFlag(0);
+            if (universal) {
+                LCBuiltInJITWatchHoleRelease(2.5);
+            }
             NSLog(@"[LCBootstrap] built-in StikJIT: debugger attached");
         } else if (isLiveProcess && [lcSharedDefaults boolForKey:@"LCBuiltInJITShared"]) {
             NSString *waitError = nil;
