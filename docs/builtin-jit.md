@@ -182,7 +182,9 @@ above 0x7000000000 where generated code does not run"). Letting a hole go
 before the guest loads was not enough: dyld does not put the guest's image in
 it, and the guest's own startup allocations split it (1002 + 513 MiB gaps when
 checked), so `_M` still went high. `LCBootstrap.m` therefore holds the hole
-(1.5-1.75 GiB, whatever the low window has room for) through the guest's start
+(1536 MiB at least -- an `_M` region Henge asks for -- up to 1792 MiB: the size
+is the largest gap the low window has at that moment; the first try used fixed
+candidates from 1552 MiB up and missed a 1545 MiB gap), through the guest's start
 and lets it go **when the app makes its `brk #0x69` attach probe**, which Henge
 sends ~3 ms before its `brk #0xf00d` region request: the helper, for a classic
 launch, runs universal.js with one line added -- the probe handler writes 1 to

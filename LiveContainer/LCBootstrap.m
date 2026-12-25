@@ -373,10 +373,11 @@ static void LCJITDiagFlush(void) {
     [lcUserDefaults synchronize];
 }
 
-// The gaps of 256 MiB or more in the low window (0x100000000-0x180000000),
-// where an `_M` region has to fit.
-static void LCJITDiagMap(NSString *tag) {
+// Walks the low window (0x100000000-0x180000000), where an `_M` region has to
+// fit: leaves the gaps of 256 MiB or more in *summary and returns the largest.
+static vm_size_t LCJITScanLowWindow(NSString **summary) {
     NSMutableString *gaps = [NSMutableString string];
+    vm_size_t largest = 0;
     mach_vm_address_t cursor = 0x100000000ull;
     for (int i = 0; i < 4096 && cursor < 0x180000000ull; i++) {
         vm_address_t a = (vm_address_t)cursor;
@@ -386,41 +387,55 @@ static void LCJITDiagMap(NSString *tag) {
         mach_msg_type_number_t count = VM_REGION_SUBMAP_INFO_COUNT_64;
         if (vm_region_recurse_64(mach_task_self(), &a, &size, &depth, (vm_region_recurse_info_t)&info, &count) != KERN_SUCCESS) break;
         if (size == 0) break;
-        if (a > cursor && a - cursor >= (256ull << 20)) {
-            [gaps appendFormat:@"0x%llx-0x%llx %lluM; ", (unsigned long long)cursor, (unsigned long long)a, (unsigned long long)((a - cursor) >> 20)];
+        if (a > cursor) {
+            vm_size_t gap = a - cursor;
+            if (gap > largest) largest = gap;
+            if (gap >= (256ull << 20)) {
+                [gaps appendFormat:@"0x%llx-0x%llx %lluM; ", (unsigned long long)cursor, (unsigned long long)a, (unsigned long long)(gap >> 20)];
+            }
         }
         cursor = a + size;
     }
-    LCJITDiag(@"map[%@]: %@", tag, gaps.length ? gaps : @"no gap >= 256M");
+    if (summary) *summary = gaps.length ? gaps : @"no gap >= 256M";
+    return largest;
+}
+
+static void LCJITDiagMap(NSString *tag) {
+    NSString *gaps = nil;
+    LCJITScanLowWindow(&gaps);
+    LCJITDiag(@"map[%@]: %@", tag, gaps);
 }
 
 static void LCBuiltInJITLowHoleOpen(void) {
     lcJITDiagLines = [NSMutableArray array];
     lcJITBootMS = LCJITNowMS();
     lcJITLowHoleFlag = 0;
-    LCJITDiagMap(@"before");
-    // 1.5 GiB for the region plus as much slack as the low window has room for.
-    static const vm_size_t candidates[] = { 1792u << 20, 1728u << 20, 1664u << 20, 1600u << 20, 1552u << 20 };
-    for (size_t i = 0; i < sizeof(candidates) / sizeof(candidates[0]); i++) {
-        vm_address_t addr = 0;
-        vm_size_t size = candidates[i];
-        kern_return_t kr = vm_allocate(mach_task_self(), &addr, size, VM_FLAGS_ANYWHERE);
-        if (kr != KERN_SUCCESS) {
-            LCJITDiag(@"hole %luM: %s", (unsigned long)(size >> 20), mach_error_string(kr));
-            continue;
-        }
-        if (addr >= (vm_address_t)0x7000000000ull) {
-            LCJITDiag(@"hole %luM: 0x%llx is not low, dropped", (unsigned long)(size >> 20), (unsigned long long)addr);
-            vm_deallocate(mach_task_self(), addr, size);
-            continue;
-        }
-        vm_protect(mach_task_self(), addr, size, FALSE, VM_PROT_NONE);
-        lcJITHole = addr;
-        lcJITHoleSize = size;
-        LCJITDiag(@"hole %luM held at 0x%llx-0x%llx", (unsigned long)(size >> 20), (unsigned long long)addr, (unsigned long long)(addr + size));
-        break;
+    NSString *gaps = nil;
+    vm_size_t largest = LCJITScanLowWindow(&gaps);
+    LCJITDiag(@"map[before]: %@ (largest %luM)", gaps, (unsigned long)(largest >> 20));
+    // The hole is for an `_M<size>,rx` request -- 1536 MiB is what Henge asks
+    // for. Take the largest gap the low window has (up to 1792 MiB), as long
+    // as it holds 1536 MiB: any less cannot hold the region.
+    vm_size_t size = largest & ~(vm_size_t)0x3fff;
+    if (size > (1792u << 20)) size = 1792u << 20;
+    if (size < (1536u << 20)) {
+        LCJITDiag(@"hole: none (largest gap %luM, an app asks for 1536M)", (unsigned long)(largest >> 20));
+        LCJITDiagFlush();
+        return;
     }
-    if (!lcJITHole) LCJITDiag(@"hole: none");
+    vm_address_t addr = 0;
+    kern_return_t kr = vm_allocate(mach_task_self(), &addr, size, VM_FLAGS_ANYWHERE);
+    if (kr != KERN_SUCCESS || addr >= (vm_address_t)0x7000000000ull) {
+        LCJITDiag(@"hole %luM: %s at 0x%llx", (unsigned long)(size >> 20),
+                  kr != KERN_SUCCESS ? mach_error_string(kr) : "not low", (unsigned long long)addr);
+        if (kr == KERN_SUCCESS) vm_deallocate(mach_task_self(), addr, size);
+        LCJITDiagFlush();
+        return;
+    }
+    vm_protect(mach_task_self(), addr, size, FALSE, VM_PROT_NONE);
+    lcJITHole = addr;
+    lcJITHoleSize = size;
+    LCJITDiag(@"hole %luM held at 0x%llx-0x%llx", (unsigned long)(size >> 20), (unsigned long long)addr, (unsigned long long)(addr + size));
     LCJITDiagFlush();
 }
 
