@@ -107,7 +107,10 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
             // before the app sends `brk #0xf00d`, where the script asks `_M`.
             if let flag, let hooked = universalWithLowHoleFlag(flag) {
                 log(String(format: "universal.js, writing the low hole flag at 0x%llx on brk #0x69", flag))
-                return .customBase64(hooked)
+                // .customBase64 takes the script base64-encoded (StikJIT decodes it
+                // before running it): "the provided script data is not valid base64"
+                // without this.
+                return .customBase64(Data(hooked.utf8).base64EncodedString())
             }
             return .universal
         case "legacy": return .legacy
