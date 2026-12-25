@@ -335,13 +335,29 @@ NSString *LCRunGuestExtension(NSDictionary *request, int argc, char *argv[], cha
 // ---- built-in StikJIT: a low hole for a big `_M` region (docs/builtin-jit.md) ----
 //
 // debugserver's `_M<size>,rx` allocates first fit: the lowest hole big enough.
-// An app can ask for its whole executable region that way (Henge: 1.5 GB), and
-// Henge only runs generated code below 0x7000000000. The hole is held while the
-// helper attaches and through the guest's start, and let go the moment the app
-// makes its `brk #0x69` attach probe -- the helper's script writes
-// lcJITLowHoleFlag through the debugger, and the app asks `_M` right after -- so
-// the request finds this fresh low hole. A timeout lets it go too, for apps
-// that never probe. Best effort: without a gap to hold, nothing changes.
+// An app can ask for its whole executable region that way (Henge: 1536 MiB),
+// and Henge only runs generated code below 0x7000000000. The hole is part of
+// LiveContainerShared's own __DATA: zero fill, so it costs nothing until
+// touched, and dyld maps it with the image before anything else can land in
+// between. A hole asked for at run time was not dependable -- the low window
+// had a 1545 MiB gap at launch once, 1049 MiB the next. Only a classic launch
+// with the built-in enabler and the universal script keeps the block;
+// LCBuiltInJITHoleAtLoad() below hands it back at once for every other
+// launch and process (LiveProcess, the UI, plain guest runs).
+//
+// It is held while the helper attaches and through the guest's start, and let
+// go the moment the app makes its `brk #0x69` attach probe -- the helper's
+// script writes lcJITLowHoleFlag through the debugger, and the app asks `_M`
+// right after -- so the request finds this fresh low hole. A 2.5 s timeout
+// lets it go too, for an app that never probes.
+#define LC_JIT_LOW_HOLE_BYTES ((vm_size_t)1600 << 20)
+__attribute__((used, aligned(16384))) static uint8_t lcJITLowHoleBlock[LC_JIT_LOW_HOLE_BYTES + (16u << 10)];
+static bool lcJITLowHoleKept = false;
+
+static vm_address_t LCJITLowHoleBlockStart(void) {
+    return ((vm_address_t)lcJITLowHoleBlock + 16383) & ~(vm_address_t)16383;
+}
+
 static vm_address_t lcJITHole = 0;
 static vm_size_t lcJITHoleSize = 0;
 static volatile uint32_t lcJITLowHoleFlag = 0;
@@ -406,36 +422,35 @@ static void LCJITDiagMap(NSString *tag) {
     LCJITDiag(@"map[%@]: %@", tag, gaps);
 }
 
-static void LCBuiltInJITLowHoleOpen(void) {
+// The block is only for a classic launch with the built-in enabler and the
+// universal script (Settings set LCBuiltInJIT and LCBuiltInJITScript just
+// before relaunching into the guest). Everywhere else -- the UI, LiveProcess,
+// the extensions -- the space goes back to the low window as soon as this
+// image is loaded.
+__attribute__((constructor)) static void LCBuiltInJITHoleAtLoad(void) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSString *script = [defaults stringForKey:@"LCBuiltInJITScript"];
+    BOOL keep = [defaults boolForKey:@"LCBuiltInJIT"]
+        && (script.length == 0 || [script isEqualToString:@"universal"])
+        && ![NSBundle.mainBundle.bundlePath hasSuffix:@".appex"];
+    lcJITLowHoleKept = keep;
+    if (!keep) {
+        vm_deallocate(mach_task_self(), LCJITLowHoleBlockStart(), LC_JIT_LOW_HOLE_BYTES);
+    }
+}
+
+static void LCBuiltInJITLowHoleBegin(void) {
     lcJITDiagLines = [NSMutableArray array];
     lcJITBootMS = LCJITNowMS();
     lcJITLowHoleFlag = 0;
-    NSString *gaps = nil;
-    vm_size_t largest = LCJITScanLowWindow(&gaps);
-    LCJITDiag(@"map[before]: %@ (largest %luM)", gaps, (unsigned long)(largest >> 20));
-    // The hole is for an `_M<size>,rx` request -- 1536 MiB is what Henge asks
-    // for. Take the largest gap the low window has (up to 1792 MiB), as long
-    // as it holds 1536 MiB: any less cannot hold the region.
-    vm_size_t size = largest & ~(vm_size_t)0x3fff;
-    if (size > (1792u << 20)) size = 1792u << 20;
-    if (size < (1536u << 20)) {
-        LCJITDiag(@"hole: none (largest gap %luM, an app asks for 1536M)", (unsigned long)(largest >> 20));
+    if (!lcJITLowHoleKept) {
+        LCJITDiag(@"hole: the in-image block was not kept this launch");
         LCJITDiagFlush();
         return;
     }
-    vm_address_t addr = 0;
-    kern_return_t kr = vm_allocate(mach_task_self(), &addr, size, VM_FLAGS_ANYWHERE);
-    if (kr != KERN_SUCCESS || addr >= (vm_address_t)0x7000000000ull) {
-        LCJITDiag(@"hole %luM: %s at 0x%llx", (unsigned long)(size >> 20),
-                  kr != KERN_SUCCESS ? mach_error_string(kr) : "not low", (unsigned long long)addr);
-        if (kr == KERN_SUCCESS) vm_deallocate(mach_task_self(), addr, size);
-        LCJITDiagFlush();
-        return;
-    }
-    vm_protect(mach_task_self(), addr, size, FALSE, VM_PROT_NONE);
-    lcJITHole = addr;
-    lcJITHoleSize = size;
-    LCJITDiag(@"hole %luM held at 0x%llx-0x%llx", (unsigned long)(size >> 20), (unsigned long long)addr, (unsigned long long)(addr + size));
+    lcJITHole = LCJITLowHoleBlockStart();
+    lcJITHoleSize = LC_JIT_LOW_HOLE_BYTES;
+    LCJITDiag(@"hole %luM in the image at 0x%llx-0x%llx, held", (unsigned long)(lcJITHoleSize >> 20), (unsigned long long)lcJITHole, (unsigned long long)(lcJITHole + lcJITHoleSize));
     LCJITDiagFlush();
 }
 
@@ -1046,7 +1061,7 @@ int LiveContainerMain(int argc, char *argv[]) {
             // are a universal-protocol thing: the low hole is for those.
             BOOL universal = [jitScript isEqualToString:@"universal"];
             if (universal) {
-                LCBuiltInJITLowHoleOpen();
+                LCBuiltInJITLowHoleBegin();
                 LCJITHelperSetLowHoleFlag(lcJITHole ? (uintptr_t)&lcJITLowHoleFlag : 0);
             }
             NSString *jitError = nil;

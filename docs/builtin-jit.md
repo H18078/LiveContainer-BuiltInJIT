@@ -178,25 +178,34 @@ Standalone, Henge's 1.5 GB zero-fill reserve sits low and becomes that hole
 when Henge lets it go just before asking. Inside LiveContainer the guest is
 dlopen'ed: dyld puts Henge's segments above 0x7000000000, so the region came
 back there and Henge gave it back ("the JIT region came back at 0x7000458000,
-above 0x7000000000 where generated code does not run"). Letting a hole go
-before the guest loads was not enough: dyld does not put the guest's image in
-it, and the guest's own startup allocations split it (1002 + 513 MiB gaps when
-checked), so `_M` still went high. `LCBootstrap.m` therefore holds the hole
-(1536 MiB at least -- an `_M` region Henge asks for -- up to 1792 MiB: the size
-is the largest gap the low window has at that moment; the first try used fixed
-candidates from 1552 MiB up and missed a 1545 MiB gap), through the guest's start
-and lets it go **when the app makes its `brk #0x69` attach probe**, which Henge
-sends ~3 ms before its `brk #0xf00d` region request: the helper, for a classic
-launch, runs universal.js with one line added -- the probe handler writes 1 to
-`lcJITLowHoleFlag` through the debugger (`M<address>,1:01`) -- and a thread in
-LiveContainer watches that flag (100 us polls; 2.5 s timeout, for apps that
-never probe) and releases the hole. The hole is then free and low exactly when
-debugserver allocates. Built-in StikJIT Settings > **Last Classic Launch** shows
-what it did (hole size and address, the gaps, when it was let go).
+above 0x7000000000 where generated code does not run"). A hole asked for at run time was not dependable. A fixed list of sizes
+(1792 ... 1552 MiB) missed a 1545 MiB gap; sizing it from the largest gap
+found worked once and then found only 1049 MiB the next launch -- dyld places
+what it loads in the low window differently every time, and anything between
+0.3 and 1.5 GB can be sitting where the hole would have to go. Letting the hole
+go before the guest loaded was no good either: the guest's startup allocations
+split it (1002 + 513 MiB gaps).
 
-If no hole that big can be held (or one wants to skip it), pick Henge's
+The hole is therefore **part of LiveContainerShared's own image**:
+`LCBootstrap.m` has a 1600 MiB zero-fill block (`lcJITLowHoleBlock`, nothing
+backed until touched), which dyld maps with the image before anything else can
+land in between. Only a classic launch with the built-in enabler and the
+universal script keeps it -- `LCBuiltInJITHoleAtLoad()`, a constructor, hands
+the space straight back in every other process and launch (the UI,
+LiveProcess, the extensions, plain guest runs). It is held through the guest's
+start and let go **when the app makes its `brk #0x69` attach probe**, which
+Henge sends ~3 ms before its `brk #0xf00d` region request: the helper, for a
+classic launch, runs universal.js with one line added -- the probe handler
+writes 1 to `lcJITLowHoleFlag` through the debugger (`M<address>,1:01`) -- and
+a thread in LiveContainer watches that flag (100 us polls; 2.5 s timeout, for
+apps that never probe) and releases the hole. The hole is then free and low
+exactly when debugserver allocates. Built-in StikJIT Settings > **Last Classic
+Launch** shows what it did (the block and address, the gaps, when it was let
+go).
+
+Without the block (for instance if a launch came without it), pick Henge's
 Settings > Performance > Code cache: 1 GB or 512 MB instead of 1.5 GB -- a
-1 GB request fits the low gap that is left (~1400-1500 MiB), and debugserver's
+1 GB request fits the low gap that is left (~1049-1456 MiB), and debugserver's
 first-fit allocation then returns a low address too.
 
 Other protocols are not covered by the bundled scripts: Geode's
