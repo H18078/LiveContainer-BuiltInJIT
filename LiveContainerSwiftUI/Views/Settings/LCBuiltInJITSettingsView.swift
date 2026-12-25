@@ -34,13 +34,13 @@ struct LCBuiltInJITSettingsView: View {
     var body: some View {
         Form {
             Section {
-                statusRow(ok: pairingImported, title: "Pairing File",
-                          value: pairingImported ? "Imported" : "Not Imported")
-                Button(pairingImported ? "Replace Pairing File…" : "Import Pairing File…") {
+                statusRow(ok: pairingImported, title: "lc.jit.builtin.pairing".loc,
+                          value: pairingImported ? "lc.jit.builtin.imported".loc : "lc.jit.builtin.notImported".loc)
+                Button(pairingImported ? "lc.jit.builtin.replacePairing".loc : "lc.jit.builtin.importPairing".loc) {
                     importing = true
                 }
             } footer: {
-                Text("A pairing file for this iPhone: StikDebug's, or one made with idevice_pair on a computer. It stays in LiveContainer's own container.")
+                Text("lc.jit.builtin.pairingFooter".loc)
             }
 
             if pairingImported {
@@ -48,65 +48,65 @@ struct LCBuiltInJITSettingsView: View {
                     Button(role: .destructive) {
                         confirmRemove = true
                     } label: {
-                        Text("Remove Pairing File")
+                        Text("lc.jit.builtin.removePairing".loc)
                     }
                 }
             }
 
             Section {
                 statusRow(ok: tunnelStatus.ok, unknown: tunnelStatus.unknown,
-                          title: "LocalDevVPN", value: tunnelStatus.text)
+                          title: "lc.jit.builtin.vpn".loc, value: tunnelStatus.text)
                 Button {
                     Task { await checkTunnel() }
                 } label: {
                     HStack {
-                        Text("Check Connection")
+                        Text("lc.jit.builtin.checkConnection".loc)
                         Spacer()
                         if checkingTunnel { ProgressView() }
                     }
                 }
                 .disabled(checkingTunnel)
-                Button("Open LocalDevVPN") {
+                Button("lc.jit.builtin.openVPN".loc) {
                     LCBuiltInJIT.connectLocalDevVPN()
                 }
             } header: {
-                Text("LocalDevVPN")
+                Text("lc.jit.builtin.vpn".loc)
             } footer: {
-                Text("Built-in StikJIT reaches this iPhone's debugging service through LocalDevVPN's tunnel. Connect it, and allow Local Network access for LiveContainer.")
+                Text("lc.jit.builtin.vpnFooter".loc)
             }
 
             Section {
                 statusRow(ok: prepared == true, unknown: prepared == nil,
-                          title: "Developer Disk Image", value: preparedValue)
+                          title: "lc.jit.builtin.ddi".loc, value: preparedValue)
                 Button {
                     prepare()
                 } label: {
                     HStack {
-                        Text(preparing ? "Preparing…" : (prepared == true ? "Prepare Again" : "Prepare JIT"))
+                        Text(preparing ? "lc.jit.builtin.preparing".loc : (prepared == true ? "lc.jit.builtin.prepareAgain".loc : "lc.jit.builtin.prepare".loc))
                         Spacer()
                         if preparing { ProgressView() }
                     }
                 }
                 .disabled(preparing || !pairingImported)
             } header: {
-                Text("Developer Disk Image")
+                Text("lc.jit.builtin.ddi".loc)
             } footer: {
                 if prepared == true && !preparedText.isEmpty {
-                    Text("Apple's developer disk image is ready (\(preparedText)). iOS forgets it at each restart: prepare it again then, if JIT doesn't attach.")
+                    Text("lc.jit.builtin.ddiReady %@".localizeWithFormat(preparedText))
                 } else {
-                    Text("Apple's developer disk image, downloaded and installed by the helper the first time. iOS forgets it at each restart.")
+                    Text("lc.jit.builtin.ddiFooter".loc)
                 }
             }
 
             Section {
-                Picker("Default Script", selection: $scriptKind) {
-                    Text("Universal — brk #0xf00d").tag("universal")
-                    Text("Legacy — brk #0x69").tag("legacy")
+                Picker("lc.jit.builtin.defaultScript".loc, selection: $scriptKind) {
+                    Text("lc.jit.builtin.scriptUniversal".loc).tag("universal")
+                    Text("lc.jit.builtin.scriptLegacy".loc).tag("legacy")
                 }
             } header: {
-                Text("JIT Script")
+                Text("lc.jit.builtin.script".loc)
             } footer: {
-                Text("The script apps without one of their own get. Universal is for apps that ask for JIT with brk #0xf00d — most emulators and games; Legacy for apps that use brk #0x69 — crate, UTM and others. A script picked in an app's settings is used instead. Universal scripts answer the app for its whole run: keep LiveContainer in the foreground.")
+                Text("lc.jit.builtin.scriptFooter".loc)
             }
 
             if !launchDiag.isEmpty {
@@ -122,13 +122,13 @@ struct LCBuiltInJITSettingsView: View {
                     }
                     .padding(.vertical, 2)
                 } header: {
-                    Text("Last Classic Launch")
+                    Text("lc.jit.builtin.lastLaunch".loc)
                 } footer: {
-                    Text("What the last classic launch with this enabler logged: the low hole (for apps that ask for a big executable region) and the debugger.")
+                    Text("lc.jit.builtin.lastLaunchFooter".loc)
                 }
             }
         }
-        .navigationTitle("Built-in StikJIT")
+        .navigationTitle("lc.jit.builtin.title".loc)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             pairingImported = LCBuiltInJIT.hasPairing
@@ -148,19 +148,19 @@ struct LCBuiltInJITSettingsView: View {
         }, onDismiss: {
             importing = false
         })
-        .confirmationDialog("Remove Pairing File?", isPresented: $confirmRemove, titleVisibility: .visible) {
-            Button("Remove Pairing File", role: .destructive) {
+        .confirmationDialog("lc.jit.builtin.removeTitle".loc, isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button("lc.jit.builtin.removePairing".loc, role: .destructive) {
                 LCBuiltInJIT.removePairing()
                 pairingImported = false
                 prepared = nil
                 preparedText = ""
             }
-            Button("Cancel", role: .cancel) {}
+            Button("lc.common.cancel".loc, role: .cancel) {}
         } message: {
-            Text("The helper needs a pairing file before it can attach again.")
+            Text("lc.jit.builtin.removeMsg".loc)
         }
-        .alert("Error", isPresented: $errorShown) {
-            Button("OK", role: .cancel) {}
+        .alert("lc.common.error".loc, isPresented: $errorShown) {
+            Button("lc.common.ok".loc, role: .cancel) {}
         } message: {
             Text(errorMessage)
         }
@@ -182,20 +182,20 @@ struct LCBuiltInJITSettingsView: View {
     }
 
     private var tunnelStatus: (ok: Bool, unknown: Bool, text: String) {
-        if checkingTunnel && tunnel == nil { return (false, true, "Checking…") }
+        if checkingTunnel && tunnel == nil { return (false, true, "lc.jit.builtin.checking".loc) }
         if let tunnel = tunnel {
             switch tunnel {
-            case .up: return (true, false, "Connected")
-            case .localNetworkDenied: return (false, false, "Local Network Off")
-            case .down: return (false, false, "Not Connected")
+            case .up: return (true, false, "lc.jit.builtin.connected".loc)
+            case .localNetworkDenied: return (false, false, "lc.jit.builtin.localNetworkOff".loc)
+            case .down: return (false, false, "lc.jit.builtin.notConnected".loc)
             }
         }
-        return (false, true, "Not Checked")
+        return (false, true, "lc.jit.builtin.notChecked".loc)
     }
 
     private var preparedValue: String {
-        if preparing { return "Preparing…" }
-        return prepared == true ? "Ready" : "Not Prepared"
+        if preparing { return "lc.jit.builtin.preparing".loc }
+        return prepared == true ? "lc.jit.builtin.ready".loc : "lc.jit.builtin.notPrepared".loc
     }
 
     // MARK: - Actions

@@ -29,7 +29,7 @@ enum JITEnablerType : Int, CaseIterable, Identifiable {
         case .SideStore: "SideStore"
         case .JITStreamerEBLegacy: "JitStreamer-EB (Relaunch)"
         case .SideJITServer: "SideJITServer/JITStreamer 2.0"
-        case .builtInStikJIT: "Built-in StikJIT (beta)"
+        case .builtInStikJIT: "lc.jit.enabler.builtIn".loc
         }
     }
     
@@ -199,7 +199,7 @@ struct LCSettingsView: View {
                         NavigationLink {
                             LCBuiltInJITSettingsView()
                         } label: {
-                            Text("Built-in StikJIT Settings")
+                            Text("lc.jit.builtin.settings".loc)
                         }
                     }
 
@@ -207,7 +207,7 @@ struct LCSettingsView: View {
                     Text("JIT")
                 } footer: {
                     if JITEnabler == .builtInStikJIT {
-                        Text("Built-in StikJIT attaches a debugger to the app you launch. Open Built-in StikJIT Settings to import a pairing file, check LocalDevVPN, prepare Apple's developer disk image and pick the default JIT script.")
+                        Text("lc.jit.builtin.settingsFooter".loc)
                     } else {
                         Text("lc.settings.JitDesc".loc)
                     }

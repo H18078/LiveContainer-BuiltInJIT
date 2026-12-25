@@ -101,14 +101,6 @@ enum LCBuiltInJIT {
         }
     }
 
-    static func tunnelDescription() async -> String {
-        switch await probeTunnel() {
-        case .up: return "Connected"
-        case .localNetworkDenied: return "Local Network access is off"
-        case .down: return "Not connected"
-        }
-    }
-
     /// Opens LocalDevVPN to connect it, coming back to LiveContainer's URL
     /// scheme; the App Store page when it isn't installed.
     static func connectLocalDevVPN() {
@@ -125,7 +117,7 @@ enum LCBuiltInJIT {
     /// Apple's developer disk image). Blocking: call off the main thread.
     static func prepareBlocking(timeout: TimeInterval) -> (ok: Bool, summary: String, log: [String]) {
         guard let pairing = pairingData else {
-            return (false, "Import a pairing file first.", [])
+            return (false, "lc.jit.builtin.importFirst".loc, [])
         }
         var request: [AnyHashable: Any] = ["op": "prepare", "pairing": pairing]
         if let port = UserDefaults.standard.object(forKey: portKey) as? Int, port > 0, port <= 65535 {
@@ -156,15 +148,15 @@ enum LCBuiltInJIT {
     /// pid (`jitLaunch(withPID:)`). Throws a String (Error) on what's missing.
     static func prepareMultitask(script: String?) async throws {
         guard hasPairing else {
-            throw "Built-in StikJIT has no pairing file. Import one in Settings > JIT."
+            throw "lc.jit.builtin.needPairing".loc
         }
         switch await probeTunnel() {
         case .up:
             break
         case .localNetworkDenied:
-            throw "Local Network access is off for LiveContainer. Allow it in Settings and connect LocalDevVPN."
+            throw "lc.jit.builtin.localNetworkMsg".loc
         case .down:
-            throw "LocalDevVPN isn't connected. Open it and connect, then try again."
+            throw "lc.jit.builtin.vpnOffMsg".loc
         }
         let defaults = LCUtils.appGroupUserDefault
         defaults.set(scriptPayload(perAppBase64: script), forKey: sharedScriptKey)

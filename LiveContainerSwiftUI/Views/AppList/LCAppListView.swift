@@ -1092,11 +1092,11 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     /// attaches before the guest loads there.
     private func builtInClassicJIT(script: String, classicMode: UInt) async {
         guard #available(iOS 17.4, *) else {
-            await MainActor.run { showError("Built-in StikJIT needs iOS 17.4 or later.") }
+            await MainActor.run { showError("lc.jit.builtin.noIOS".loc) }
             return
         }
         guard LCBuiltInJIT.hasPairing else {
-            await MainActor.run { showError("Built-in StikJIT has no pairing file. Import one in Settings › JIT.") }
+            await MainActor.run { showError("lc.jit.builtin.needPairing".loc) }
             return
         }
         let tunnel = await LCBuiltInJIT.probeTunnel()
@@ -1104,10 +1104,10 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         case .up:
             break
         case .localNetworkDenied:
-            await MainActor.run { showError("Local Network access is off for LiveContainer. Allow it in Settings and connect LocalDevVPN, then try again.") }
+            await MainActor.run { showError("lc.jit.builtin.localNetworkMsg".loc) }
             return
         case .down:
-            await MainActor.run { showError("LocalDevVPN isn't connected. Open it and connect, then try again.") }
+            await MainActor.run { showError("lc.jit.builtin.vpnOffMsg".loc) }
             return
         }
         UserDefaults.standard.set(LCBuiltInJIT.scriptPayload(perAppBase64: script), forKey: LCBuiltInJIT.scriptKey)

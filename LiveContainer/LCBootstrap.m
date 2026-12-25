@@ -1069,7 +1069,7 @@ int LiveContainerMain(int argc, char *argv[]) {
             if (!LCJITHelperAttach(getpid(), jitScript, 600, &jitError)) {
                 LCJITHelperSetLowHoleFlag(0);
                 LCBuiltInJITLowHoleClose(@"attach failed");
-                NSString *jitMessage = [NSString stringWithFormat:@"Built-in StikJIT couldn't attach: %@", jitError ?: @"unknown error"];
+                NSString *jitMessage = [NSString localizedStringWithFormat:NSLocalizedString(@"lc.jit.builtin.attachFailed %@", nil), jitError ?: @"unknown error"];
                 NSLog(@"[LCBootstrap] %@", jitMessage);
                 [lcUserDefaults setObject:jitMessage forKey:@"error"];
                 return 1;
