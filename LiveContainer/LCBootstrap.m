@@ -330,6 +330,50 @@ NSString *LCRunGuestExtension(NSDictionary *request, int argc, char *argv[], cha
     return nil;
 }
 
+// A hole for an app that asks the debugger for one big executable region.
+// debugserver's `_M<size>,rx` allocates first fit: the lowest hole that holds
+// it. In LiveContainer's address space the low window has no gap of 1.5 GB, so
+// such a region comes back above 0x7000000000 -- where one app that asks for
+// 1.5 GB (Henge) will not run code, and gives it back. Held here while the
+// helper attaches and let go just before the guest loads: Henge's own 1.5 GB
+// zero-fill reserve then lands low (or stays a low hole for the debugger's
+// allocation), which is where it works. Best effort: without a gap to hold,
+// nothing changes.
+static vm_address_t lcJITHole = 0;
+static vm_size_t lcJITHoleSize = 0;
+
+static void LCBuiltInJITLowHoleOpen(void) {
+    if (lcJITHole) return;
+    // 1.5 GiB for the region plus room for what still loads before it is asked
+    // for: the guest's own read-only segments, the tweak loader, the heap.
+    static const vm_size_t candidates[] = { 1792u << 20, 1728u << 20, 1664u << 20, 1600u << 20, 1552u << 20 };
+    for (size_t i = 0; i < sizeof(candidates) / sizeof(candidates[0]); i++) {
+        vm_address_t addr = 0;
+        vm_size_t size = candidates[i];
+        kern_return_t kr = vm_allocate(mach_task_self(), &addr, size, VM_FLAGS_ANYWHERE);
+        if (kr != KERN_SUCCESS) continue;
+        if (addr >= (vm_address_t)0x7000000000ull) {
+            // Above 0x7000000000 is no use to it: that is where debugserver
+            // would have put the region anyway.
+            vm_deallocate(mach_task_self(), addr, size);
+            continue;
+        }
+        vm_protect(mach_task_self(), addr, size, FALSE, VM_PROT_NONE);
+        lcJITHole = addr;
+        lcJITHoleSize = size;
+        break;
+    }
+    NSLog(@"[LCBootstrap] built-in StikJIT: low hole %s at %p (%lu MiB)", lcJITHole ? "held" : "unavailable", (void *)lcJITHole, (unsigned long)(lcJITHoleSize >> 20));
+}
+
+static void LCBuiltInJITLowHoleClose(void) {
+    if (!lcJITHole) return;
+    kern_return_t kr = vm_deallocate(mach_task_self(), lcJITHole, lcJITHoleSize);
+    NSLog(@"[LCBootstrap] built-in StikJIT: low hole %p (%lu MiB) let go: %s", (void *)lcJITHole, (unsigned long)(lcJITHoleSize >> 20), mach_error_string(kr));
+    lcJITHole = 0;
+    lcJITHoleSize = 0;
+}
+
 static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContainer, int argc, char *argv[]) {
     NSString *appError = nil;
     if([[lcUserDefaults objectForKey:@"LCWaitForDebugger"] boolValue]) {
@@ -903,14 +947,17 @@ int LiveContainerMain(int argc, char *argv[]) {
             if (jitScript.length == 0) jitScript = @"universal";
             [lcUserDefaults removeObjectForKey:@"LCBuiltInJIT"];
             [lcUserDefaults removeObjectForKey:@"LCBuiltInJITScript"];
+            LCBuiltInJITLowHoleOpen();
             NSString *jitError = nil;
             NSLog(@"[LCBootstrap] built-in StikJIT: attaching to pid %d with %@", getpid(), jitScript.length > 64 ? @"the app's own script" : jitScript);
             if (!LCJITHelperAttach(getpid(), jitScript, 600, &jitError)) {
+                LCBuiltInJITLowHoleClose();
                 NSString *jitMessage = [NSString stringWithFormat:@"Built-in StikJIT couldn't attach: %@", jitError ?: @"unknown error"];
                 NSLog(@"[LCBootstrap] %@", jitMessage);
                 [lcUserDefaults setObject:jitMessage forKey:@"error"];
                 return 1;
             }
+            LCBuiltInJITLowHoleClose();
             NSLog(@"[LCBootstrap] built-in StikJIT: debugger attached");
         } else if (isLiveProcess && [lcSharedDefaults boolForKey:@"LCBuiltInJITShared"]) {
             NSString *waitError = nil;

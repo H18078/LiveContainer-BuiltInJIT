@@ -171,6 +171,21 @@ built in, the default **Universal** script works — no per-app script.
 `Scripts/fetch-stikjit.sh` applies our version of that fix (16 digits) to
 2.0.1 when it builds the framework; upstream has no fix yet.
 
+A second condition was in LiveContainer's way: **where** the region is. Henge
+only runs generated code below 0x7000000000, and asks debugserver (`_M<size>,rx`)
+for the region, which allocates first fit -- the lowest hole that holds it.
+Standalone, Henge's 1.5 GB zero-fill reserve sits low and becomes that hole
+when Henge lets it go just before asking. Inside LiveContainer the guest is
+dlopen'ed: dyld puts Henge's segments above 0x7000000000, so the region came
+back there and Henge gave it back ("the JIT region came back at 0x7000458000,
+above 0x7000000000 where generated code does not run"). `LCBootstrap.m` now
+holds a low hole (1.5-1.75 GiB, whatever the low window has room for) while
+the helper attaches and lets it go right before the guest loads; the guest's
+reserve, or debugserver's allocation, then lands low. Without a hole that big
+(pick Henge's Settings > Performance > Code cache: 1 GB or 512 MB instead of
+1.5 GB -- 1 GB fits the ~1456 MiB low gap that is left), the region still
+comes back above 0x7000000000 and Henge refuses it.
+
 Other protocols are not covered by the bundled scripts: Geode's
 `brk #0x70/#0x71` and anything else an app invents needs its own script — put
 that `.js` in App settings › **JIT Launch Script** (or ask the app's author
