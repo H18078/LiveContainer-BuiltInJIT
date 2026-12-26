@@ -509,8 +509,13 @@ struct LCSourcesView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .lcPageBackground()
                 } else {
-                    PullToSearch(text: $searchContext.query, style: .init(prompt: "lc.common.search".loc, cancel: "lc.common.cancel".loc)) {
-                        LCColumn(spacing: LCTheme.s6) {
+                    LCPage(spacing: LCTheme.s6) {
+                        FormField(
+                            "lc.common.search".loc,
+                            text: $searchContext.query,
+                            leading: Image(systemName: "magnifyingglass"),
+                            submitLabel: .search
+                        )
                         ForEach(viewModel.sources, id: \.id) { item in
                             let apps = filteredApps(for: item)
                             AltStoreSourceSectionView(
@@ -534,9 +539,7 @@ struct LCSourcesView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, LCTheme.s6)
                         }
-                        }
                     }
-                    .lcPageBackground()
                     .refreshable {
                         await viewModel.refreshAllSources()
                     }

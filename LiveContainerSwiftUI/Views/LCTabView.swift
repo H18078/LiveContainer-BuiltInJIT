@@ -21,6 +21,16 @@ struct LCTabView: View {
 
     let pub = NotificationCenter.default.publisher(for: UIScene.didDisconnectNotification)
     
+    /// The dock in LiveContainer's colours: the selected bubble floods with the
+    /// accent and its symbol turns white, the others stay a clear dark grey.
+    private static let dockStyle = FloatingDock.Style(
+        surface: LCTheme.surface,
+        indicator: LCTheme.accent,
+        selectedInk: LCTheme.onAccent,
+        inactive: Color(light: 0x4A4A4A, dark: 0xC8C8C8),
+        badge: LCTheme.accent
+    )
+
     /// The tabs the dock shows, in order: the sources and tweaks tabs need the
     /// primary LiveContainer (multiLCStatus 2 hides them).
     private var tabOrder: [LCTabIdentifier] {
@@ -74,7 +84,7 @@ struct LCTabView: View {
             .downloadAlert(helper: downloadHelper)
             .environmentObject(downloadHelper)
 
-            FloatingDock(items: tabOrder.map(dockItem), selection: dockSelection, tint: LCTheme.accent)
+            FloatingDock(items: tabOrder.map(dockItem), selection: dockSelection, style: Self.dockStyle)
                 .padding(.bottom, LCTheme.s1)
                 .accessibilitySortPriority(1)
         }

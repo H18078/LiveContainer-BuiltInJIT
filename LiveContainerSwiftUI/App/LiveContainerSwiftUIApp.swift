@@ -11,6 +11,8 @@ struct LiveContainerSwiftUIApp : SwiftUI.App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
     init() {
+        // SwiftPieces components play their own clicks by default; LiveContainer stays quiet.
+        UserDefaults.standard.set(true, forKey: "SwiftPiecesSoundsOff")
         let fm = FileManager()
         var tempApps: [LCAppModel] = []
         var tempArm32EmuApps: [LCAppModel] = []

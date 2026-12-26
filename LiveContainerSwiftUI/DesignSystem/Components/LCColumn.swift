@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// The column inside a page: the same rhythm as LCPage, without a scroll view
-/// of its own (for pages whose scroll comes from SwiftPieces, e.g. PullToSearch).
+/// of its own.
 struct LCColumn<Content: View>: View {
     var spacing: CGFloat = LCTheme.s6
     @ViewBuilder var content: Content

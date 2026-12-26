@@ -128,10 +128,11 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     
     var body: some View {
         NavigationStack {
-            PullToSearch(text: $searchContext.query, style: .init(prompt: "lc.common.search".loc, cancel: "lc.common.cancel".loc)) {
-                LCColumn(spacing: LCTheme.s5) {
+            LCPage(spacing: LCTheme.s5) {
+                searchField
                 if sharedModel.multiLCStatus != 2 {
                     headerControls
+                        .zIndex(4)
                 }
 
                 if showEmptyState {
@@ -154,9 +155,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                         .foregroundStyle(LCTheme.secondaryLabel)
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
-                }
             }
-            .lcPageBackground()
             .navigationTitle("lc.appList.myApps".loc)
             .toolbar { toolbarContent }
             .navigationDestination(isPresented: $isNavigationActive) {
@@ -313,6 +312,15 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     }
 
     // MARK: - Header
+
+    private var searchField: some View {
+        FormField(
+            "lc.common.search".loc,
+            text: $searchContext.query,
+            leading: Image(systemName: "magnifyingglass"),
+            submitLabel: .search
+        )
+    }
 
     @ViewBuilder private var headerControls: some View {
         HStack(spacing: LCTheme.s3) {

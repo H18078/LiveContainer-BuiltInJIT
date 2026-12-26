@@ -169,12 +169,13 @@ struct LCSettingsView: View {
                     footer: JITEnabler == .builtInStikJIT ? "lc.jit.builtin.settingsFooter".loc : "lc.settings.JitDesc".loc
                 ) {
                     VStack(spacing: LCTheme.s3) {
-                        ChoiceGroup(
+                        SelectMenu(
                             "lc.settings.jitEnabler".loc,
-                            options: JITEnablerType.allCases.filter { $0.isAvailable },
                             selection: $JITEnabler,
+                            options: JITEnablerType.allCases.filter { $0.isAvailable },
                             label: { $0.displayName }
                         )
+                        .zIndex(2)
                         if JITEnabler == .SideJITServer || JITEnabler == .JITStreamerEBLegacy || JITEnabler == .builtInStikJIT {
                             LCRowGroup {
                                 if JITEnabler == .SideJITServer || JITEnabler == .JITStreamerEBLegacy {
@@ -218,6 +219,7 @@ struct LCSettingsView: View {
                         }
                     }
                 }
+                .zIndex(3)
 
                 // MARK: 32-bit emulator
                 LCSection {

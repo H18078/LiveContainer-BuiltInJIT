@@ -132,20 +132,21 @@ struct LCBuiltInJITSettingsView: View {
                 }
 
                 LCSection(title: "lc.jit.builtin.script".loc, footer: "lc.jit.builtin.scriptFooter".loc) {
-                    LCCard {
-                        GlassSegments(
-                            options: ["auto", "universal", "legacy"],
-                            selection: $scriptKind,
-                            label: { kind in
-                                switch kind {
-                                case "universal": return "Universal"
-                                case "legacy": return "Legacy"
-                                default: return "lc.common.auto".loc
-                                }
+                    SelectMenu(
+                        "lc.jit.builtin.defaultScript".loc,
+                        selection: $scriptKind,
+                        options: ["auto", "universal", "legacy"],
+                        label: { kind in
+                            switch kind {
+                            case "universal": return "lc.jit.builtin.scriptUniversal".loc
+                            case "legacy": return "lc.jit.builtin.scriptLegacy".loc
+                            default: return "lc.jit.builtin.scriptAuto".loc
                             }
-                        )
-                    }
+                        }
+                    )
+                    .zIndex(2)
                 }
+                .zIndex(2)
 
                 if !launchDiag.isEmpty {
                     LCSection(title: "lc.jit.builtin.lastLaunch".loc, footer: "lc.jit.builtin.lastLaunchFooter".loc) {
