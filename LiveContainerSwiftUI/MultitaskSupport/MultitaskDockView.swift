@@ -270,7 +270,9 @@ class AppInfoProvider {
     }
 
     public var keyWindow: UIWindow? {
-        (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let active = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
+        return active?.windows.first(where: { $0.isKeyWindow }) ?? active?.windows.first
     }
 
     public var safeAreaInsets: UIEdgeInsets {
@@ -286,7 +288,7 @@ class AppInfoProvider {
     
     override init() {
         super.init()
-        keyWindow!.rootViewController!.view.subviews.first!.addSubview(self.windowHostingView)
+        attachWindowHostingView()
         setupDockView()
         NotificationCenter.default.addObserver(
             self,
@@ -324,6 +326,21 @@ class AppInfoProvider {
         }
     }
     
+    /// Puts the view that hosts the multitask windows on the key window itself.
+    /// It used to go into `rootViewController.view.subviews.first`, a UIKit
+    /// subview SwiftUI only happened to have while the tab bar was a real
+    /// TabView; with the pure SwiftUI tabs nothing visible was there any more,
+    /// so the dock showed but the app windows had nowhere on screen to live.
+    private func attachWindowHostingView() {
+        guard let window = keyWindow else { return }
+        if windowHostingView.superview !== window {
+            windowHostingView.removeFromSuperview()
+            windowHostingView.frame = window.bounds
+            windowHostingView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            window.addSubview(windowHostingView)
+        }
+    }
+
     private func setupDockView() {
         DispatchQueue.main.async {
             let dockView = AnyView(MultitaskDockSwiftView()
@@ -453,6 +470,7 @@ class AppInfoProvider {
         guard let keyWindow = self.keyWindow else { return }
         
         DispatchQueue.main.async {
+            self.attachWindowHostingView()
             self.isVisible = true
             
             let screenBounds = keyWindow.bounds
@@ -706,6 +724,7 @@ class AppInfoProvider {
         let appModel = DockAppModel(appName: appName, appUUID: appUUID, appInfo: appInfo, view: view)
         
         DispatchQueue.main.async {
+            self.attachWindowHostingView()
             self.apps.append(appModel)
             
             if self.apps.count == 1 {

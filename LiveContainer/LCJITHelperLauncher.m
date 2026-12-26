@@ -99,6 +99,7 @@ static NSUserDefaults *LCJITSharedDefaults(void) {
 static void LCJITCancelMultitask(void) {
     NSUserDefaults *shared = LCJITSharedDefaults();
     [shared removeObjectForKey:LC_SHARED_PENDING_KEY];
+    [[NSUserDefaults standardUserDefaults] removeObjectForKey:LC_SHARED_PENDING_KEY];
     [shared removeObjectForKey:@"LCBuiltInJITSharedScript"];
     [shared synchronize];
 }
@@ -323,8 +324,11 @@ BOOL LCJITWaitForDebugger(NSTimeInterval timeout, NSString *_Nullable *_Nullable
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:timeout];
     while ([deadline timeIntervalSinceNow] > 0) {
         if (LCJITProcessIsDebugged(getpid())) return YES;
+        // The pending flag comes from the app group when the signing shares it,
+        // or from LiveProcess's own defaults when LiveContainer passed it in the
+        // extension request (AppSceneViewController -> LiveProcess/main.m).
         NSUserDefaults *shared = LCJITSharedDefaults();
-        if (![shared boolForKey:LC_SHARED_PENDING_KEY]) {
+        if (![shared boolForKey:LC_SHARED_PENDING_KEY] && ![NSUserDefaults.standardUserDefaults boolForKey:LC_SHARED_PENDING_KEY]) {
             if (errorMessage) *errorMessage = @"The JIT helper could not be started.";
             return NO;
         }
