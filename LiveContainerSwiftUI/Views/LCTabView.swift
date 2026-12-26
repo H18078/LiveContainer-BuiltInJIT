@@ -18,9 +18,6 @@ struct LCTabView: View {
     @State var shouldToggleMainWindowOpen = false
     @Environment(\.scenePhase) var scenePhase
     @StateObject var downloadHelper = DownloadHelper()
-    /// True while guest apps run in the multitask layer (their windows live in
-    /// this window, so the dock hides).
-    @State private var multitaskActive = false
 
     let pub = NotificationCenter.default.publisher(for: UIScene.didDisconnectNotification)
     
@@ -91,15 +88,10 @@ struct LCTabView: View {
             .downloadAlert(helper: downloadHelper)
             .environmentObject(downloadHelper)
 
-            // While guest apps run in the multitask layer, their windows sit in
-            // the same window as this UI; the dock steps aside so it never
-            // floats over a guest app.
-            if !multitaskActive {
-                FloatingDock(items: tabOrder.map(dockItem), selection: dockSelection, style: Self.dockStyle)
-                    .padding(.bottom, LCTheme.s1)
-                    .accessibilitySortPriority(1)
-                    .transition(.opacity)
-            }
+            // Always there, as the original tab bar was.
+            FloatingDock(items: tabOrder.map(dockItem), selection: dockSelection, style: Self.dockStyle)
+                .padding(.bottom, LCTheme.s1)
+                .accessibilitySortPriority(1)
         }
         .lcPageBackground()
         .alert("lc.common.error".loc, isPresented: $errorShow){
@@ -147,17 +139,6 @@ struct LCTabView: View {
             checkAndSaveBundleId()
             checkGetTaskAllow()
             checkPrivateContainerBookmark()
-        }
-        .task {
-            // The multitask layer has no SwiftUI state to observe; a light poll
-            // keeps the dock out of its way while guest apps are up.
-            while !Task.isCancelled {
-                let active = MultitaskManager.isMultitasking()
-                if active != multitaskActive {
-                    withAnimation(.easeInOut(duration: 0.2)) { multitaskActive = active }
-                }
-                try? await Task.sleep(for: .milliseconds(400))
-            }
         }
         .onReceive(pub) { out in
             if let scene1 = sceneDelegate.window?.windowScene, let scene2 = out.object as? UIWindowScene, scene1 == scene2 {

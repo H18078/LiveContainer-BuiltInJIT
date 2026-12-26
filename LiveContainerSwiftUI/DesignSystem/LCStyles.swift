@@ -21,8 +21,10 @@ extension ElasticButton.Style {
 }
 
 extension OutcomeScreen.Style {
-    /// Result / empty screen: the primary button is the red accent with white text.
+    /// Result / empty screen: the primary button is the red accent with white
+    /// text, and the empty mark sits on no disc (no grey background behind it).
     static let lc = OutcomeScreen.Style(
+        empty: .clear,
         signal: LCTheme.accent,
         signalInk: LCTheme.onAccent
     )
