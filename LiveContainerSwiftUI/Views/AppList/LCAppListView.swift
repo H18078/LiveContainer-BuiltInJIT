@@ -156,6 +156,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
             }
+            .navigationBarProgressBar(show: $installprogressVisible, progress: $installProgressPercentage)
             .navigationTitle("lc.appList.myApps".loc)
             .toolbar { toolbarContent }
             .navigationDestination(isPresented: $isNavigationActive) {
@@ -274,6 +275,11 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             LCCustomSortView()
         }
         .onAppear() {
+            // Every app's model gets its delegate here: the JIT launch, the
+            // multitask prompt and the icon-style prompt all go through it.
+            if !didAppear {
+                onAppear()
+            }
             if !isViewAppeared {
                 if let webpageUrlStr = UserDefaults.standard.string(forKey: "webPageToOpen") {
                     Task { await openWebView(urlString: webpageUrlStr) }
