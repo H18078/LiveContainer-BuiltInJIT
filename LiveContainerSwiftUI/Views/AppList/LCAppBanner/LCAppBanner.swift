@@ -97,7 +97,7 @@ struct LCAppBanner: View {
             if model.uiIsShared {
                 SwipeActionRow(id: model.bundleIdentifier, trailing: [
                     .init("lc.tabView.settings".loc, systemImage: "gear", tint: LCTheme.ink) { openSettings() }
-                ]) {
+                ], background: .clear) {
                     listCardContent
                 }
             } else {
@@ -106,11 +106,21 @@ struct LCAppBanner: View {
                     .init("lc.appBanner.uninstall".loc, systemImage: "trash", tint: LCTheme.destructive, role: .destructive) {
                         confirmUninstall = true
                     }
-                ]) {
+                ], background: .clear) {
                     listCardContent
                 }
             }
         }
+        .background(
+            RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous)
+                .fill(LCTheme.surface)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous))
+        .shadow(color: Color.black.opacity(0.05), radius: 12, x: 0, y: 5)
+        .overlay(
+            RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous)
+                .stroke(LCTheme.separator, lineWidth: 0.5)
+        )
         .onTapGesture { openSettings() }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text("lc.tabView.settings".loc)) { openSettings() }
@@ -182,7 +192,7 @@ struct LCAppBanner: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 158, alignment: .topLeading)
-        .glassSurface(.rect(cornerRadius: LCTheme.cardRadius), tint: washColor, interactive: false)
+        .background(gridCardBackground)
         .contentShape(RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous))
         .onTapGesture { openSettings() }
         .accessibilityElement(children: .contain)
@@ -198,8 +208,28 @@ struct LCAppBanner: View {
             .accessibilityHidden(true)
     }
 
-    /// The app icon's hue: the tint of the grid tile's glass when "dynamic
-    /// colours" is on. Nil when the setting is off.
+    /// The grid tile: the theme's surface card, washed with the app icon's hue
+    /// when "dynamic colours" is on.
+    private var gridCardBackground: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous)
+                .fill(LCTheme.surface)
+            if let wash = washColor {
+                LinearGradient(
+                    colors: [wash.opacity(0.20), wash.opacity(0.0)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .clipShape(RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous))
+            }
+            RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous)
+                .stroke(LCTheme.separator, lineWidth: 0.5)
+        }
+        .shadow(color: Color.black.opacity(0.05), radius: 12, x: 0, y: 5)
+    }
+
+    /// The app icon's hue: the wash on the grid tile when "dynamic colours" is
+    /// on. Nil when the setting is off.
     private var washColor: Color? {
         guard dynamicColors else { return nil }
         guard let uiColor = LCAppIconColor.mainColor(for: model.appInfo, darkModeIcon: darkModeIcon) else { return nil }

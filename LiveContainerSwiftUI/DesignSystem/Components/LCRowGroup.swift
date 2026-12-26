@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A SwiftPieces glass card holding rows, separated by hairlines that start at
+/// An opaque theme card holding rows, separated by hairlines that start at
 /// the text edge.
 struct LCRowGroup<Content: View>: View {
     @ViewBuilder var content: Content

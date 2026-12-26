@@ -3,10 +3,11 @@
 //  LiveContainerSwiftUI
 //
 //  The app's design tokens, in one place. It follows the SwiftPieces house
-//  style (the palette and radii the pieces themselves are drawn in): ink
-//  text, the SwiftPieces red as the one accent, quiet greys, white glass
-//  cards on a light grey page. Every screen takes its colours and metrics
-//  from here or from the SwiftPieces components, never from a literal.
+//  style: the pale ground #F5F5F5 (dark #121212) with white cards (#1C1C1C in
+//  dark) on it, ink text, the SwiftPieces red as the one accent, quiet greys
+//  and the pieces' radii. Glass belongs to the controls and navigation that
+//  float above the content (dock, buttons, pills, sheets); the content itself
+//  stays opaque on the ground, as the SwiftPieces Liquid Glass guide asks.
 //
 
 import SwiftUI
@@ -114,10 +115,19 @@ extension View {
         background(LCTheme.background.ignoresSafeArea())
     }
 
-    /// A card: SwiftPieces liquid glass (a material card before iOS 26) with
-    /// the house 26 pt corners. The surface every grouped block sits on.
+    /// A content card: opaque on the theme's surface colour, a hairline and
+    /// one soft lift, with the house 26 pt continuous corners. Glass is kept
+    /// for the controls that float above content.
     func lcCardSurface(radius: CGFloat = LCTheme.cardRadius) -> some View {
-        glassSurface(.rect(cornerRadius: radius), interactive: false)
+        background(
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(LCTheme.surface)
+                .overlay(
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .stroke(LCTheme.separator, lineWidth: 0.5)
+                )
+                .shadow(color: Color.black.opacity(0.05), radius: 12, x: 0, y: 5)
+        )
     }
 
     /// A glass chip: SwiftPieces' liquid glass where it runs (iOS 26), a
