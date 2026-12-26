@@ -1051,16 +1051,16 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         }
     }
     
-    func jitLaunch(appName: String, classicMode: UInt) async {
-        await jitLaunch(withScript: "", appName: appName, classicMode: classicMode)
+    func jitLaunch(appName: String, classicMode: UInt, bundlePath: String?) async {
+        await jitLaunch(withScript: "", appName: appName, classicMode: classicMode, bundlePath: bundlePath)
     }
 
-    func jitLaunch(withScript script: String, appName: String, classicMode: UInt) async {
+    func jitLaunch(withScript script: String, appName: String, classicMode: UInt, bundlePath: String?) async {
         if JITEnablerType(rawValue: LCUtils.appGroupUserDefault.integer(forKey: "LCJITEnablerType")) == .builtInStikJIT {
             // Built-in StikJIT needs nothing outside LiveContainer: the flags ask the
             // helper to attach when LiveContainer restarts into the guest. Check what
             // it needs and relaunch at once — no waiting dialog to confirm.
-            await builtInClassicJIT(script: script, classicMode: classicMode)
+            await builtInClassicJIT(script: script, classicMode: classicMode, bundlePath: bundlePath)
             return
         }
         await MainActor.run {
@@ -1068,7 +1068,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         }
         let enableJITTask = Task {
             
-            let _ = await LCUtils.askForJIT(withScript: script, appName: appName, classicMode: classicMode) { newMsg in
+            let _ = await LCUtils.askForJIT(withScript: script, appName: appName, classicMode: classicMode, bundlePath: bundlePath) { newMsg in
                 Task { await MainActor.run {
                     self.jitLog += "\(newMsg)\n"
                 }}
@@ -1090,7 +1090,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     /// Classic launch with the built-in enabler: checks the setup (pairing file,
     /// LocalDevVPN), leaves the script for the restart, and relaunches; the helper
     /// attaches before the guest loads there.
-    private func builtInClassicJIT(script: String, classicMode: UInt) async {
+    private func builtInClassicJIT(script: String, classicMode: UInt, bundlePath: String?) async {
         guard #available(iOS 17.4, *) else {
             await MainActor.run { showError("lc.jit.builtin.noIOS".loc) }
             return
@@ -1114,7 +1114,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             await MainActor.run { showError("lc.jit.builtin.vpnOffMsg".loc) }
             return
         }
-        UserDefaults.standard.set(LCBuiltInJIT.scriptPayload(perAppBase64: script), forKey: LCBuiltInJIT.scriptKey)
+        UserDefaults.standard.set(LCBuiltInJIT.scriptPayload(perAppBase64: script, appBundlePath: bundlePath), forKey: LCBuiltInJIT.scriptKey)
         UserDefaults.standard.set(true, forKey: LCBuiltInJIT.pendingKey)
         await MainActor.run {
             LCSharedUtils.launchToGuestApp(withClassicMode: classicMode)
@@ -1126,13 +1126,13 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         errorShow = true
     }
 
-    func jitLaunch(withPID pid: Int, withScript script: String? = nil, appName: String) async {
+    func jitLaunch(withPID pid: Int, withScript script: String? = nil, appName: String, bundlePath: String?) async {
         await MainActor.run {
             if JITEnablerType(rawValue: LCUtils.appGroupUserDefault.integer(forKey: "LCJITEnablerType")) == .builtInStikJIT {
                 // Built-in StikJIT (multitask): the guest is in LiveProcess.appex, which
                 // waits for the debugger (LCBootstrap.m). The helper attaches to its pid
                 // from this process and runs the app's script.
-                let payload = LCBuiltInJIT.scriptPayload(perAppBase64: script)
+                let payload = LCBuiltInJIT.scriptPayload(perAppBase64: script, appBundlePath: bundlePath)
                 var helperError: NSString?
                 if !LCJITHelperAttachInBackground(Int32(pid), payload, &helperError) {
                     LCBuiltInJIT.cancelMultitask()

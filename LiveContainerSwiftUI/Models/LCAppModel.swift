@@ -3,9 +3,9 @@ import Foundation
 protocol LCAppModelDelegate {
     func closeNavigationView()
     func changeAppVisibility(app : LCAppModel)
-    func jitLaunch(appName: String, classicMode: UInt) async
-    func jitLaunch(withScript script: String, appName: String, classicMode: UInt) async
-    func jitLaunch(withPID pid: Int, withScript script: String?, appName: String) async
+    func jitLaunch(appName: String, classicMode: UInt, bundlePath: String?) async
+    func jitLaunch(withScript script: String, appName: String, classicMode: UInt, bundlePath: String?) async
+    func jitLaunch(withPID pid: Int, withScript script: String?, appName: String, bundlePath: String?) async
     func showRunWhenMultitaskAlert() async -> Bool?
 }
 
@@ -357,7 +357,7 @@ class LCAppModel: ObservableObject, Hashable {
                 // Multitask: the guest runs in LiveProcess.appex. Checks the setup and
                 // sets the app group flags LiveProcess waits on; the helper then attaches
                 // to its pid below (jitLaunch(withPID:)).
-                try await LCBuiltInJIT.prepareMultitask(script: jitLaunchScriptJs)
+                try await LCBuiltInJIT.prepareMultitask(script: jitLaunchScriptJs, appBundlePath: appInfo.bundlePath())
             }
             if multitask, #available(iOS 17.4, *) {
                 try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -372,9 +372,9 @@ class LCAppModel: ObservableObject, Hashable {
                         }
                         Task {
                             if let scriptData = self.jitLaunchScriptJs, !scriptData.isEmpty {
-                                await self.delegate?.jitLaunch(withPID: pidNumber.intValue, withScript: scriptData, appName: self.appInfo.displayName())
+                                await self.delegate?.jitLaunch(withPID: pidNumber.intValue, withScript: scriptData, appName: self.appInfo.displayName(), bundlePath: self.appInfo.bundlePath())
                             } else {
-                                await self.delegate?.jitLaunch(withPID: pidNumber.intValue, withScript: nil, appName: self.appInfo.displayName())
+                                await self.delegate?.jitLaunch(withPID: pidNumber.intValue, withScript: nil, appName: self.appInfo.displayName(), bundlePath: self.appInfo.bundlePath())
                             }
                             continuation.resume()
                         }
@@ -383,9 +383,9 @@ class LCAppModel: ObservableObject, Hashable {
             } else {
                 // Non-multitask JIT flow remains unchanged
                 if let scriptData = jitLaunchScriptJs, !scriptData.isEmpty {
-                    await delegate?.jitLaunch(withScript: scriptData, appName: self.appInfo.displayName(), classicMode: classicMode)
+                    await delegate?.jitLaunch(withScript: scriptData, appName: self.appInfo.displayName(), classicMode: classicMode, bundlePath: appInfo.bundlePath())
                 } else {
-                    await delegate?.jitLaunch(appName: self.appInfo.displayName(), classicMode: classicMode)
+                    await delegate?.jitLaunch(appName: self.appInfo.displayName(), classicMode: classicMode, bundlePath: appInfo.bundlePath())
                 }
             }
         } else if multitask, #available(iOS 16.0, *) {

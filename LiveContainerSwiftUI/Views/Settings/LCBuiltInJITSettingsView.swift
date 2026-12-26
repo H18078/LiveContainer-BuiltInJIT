@@ -10,7 +10,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct LCBuiltInJITSettingsView: View {
-    @AppStorage("LCBuiltInJITScriptKind", store: LCUtils.appGroupUserDefault) private var scriptKind = "universal"
+    /// "auto" (nothing stored): the app's own code decides (universal or legacy).
+    @AppStorage("LCBuiltInJITScriptKind", store: LCUtils.appGroupUserDefault) private var scriptKind = "auto"
 
     @State private var pairingImported = false
     @State private var importing = false
@@ -123,6 +124,7 @@ struct LCBuiltInJITSettingsView: View {
 
             Section {
                 Picker("lc.jit.builtin.defaultScript".loc, selection: $scriptKind) {
+                    Text("lc.jit.builtin.scriptAuto".loc).tag("auto")
                     Text("lc.jit.builtin.scriptUniversal".loc).tag("universal")
                     Text("lc.jit.builtin.scriptLegacy".loc).tag("legacy")
                 }

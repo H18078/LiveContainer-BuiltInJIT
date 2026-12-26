@@ -35959,97 +35959,97 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "النص الذي تحصل عليه التطبيقات التي لا تملك نصًا خاصًا بها. Universal: التطبيقات التي تطلب JIT عبر brk #0xf00d (معظم المحاكيات والألعاب). Legacy: التطبيقات التي تستخدم brk #0x69 (crate وUTM وغيرها). النص المختار في إعدادات التطبيق له الأولوية. تبقى نصوص Universal مرفقة: أبقِ LiveContainer في المقدمة."
+            "value" : "النص الذي تحصل عليه التطبيقات التي لا تملك نصًا خاصًا بها. تلقائي (الافتراضي) يقرأ شيفرة التطبيق: Universal للتطبيقات التي تطلب JIT عبر brk #0xf00d (Henge ومعظم المحاكيات والألعاب)، وLegacy للتطبيقات التي تستخدم brk #0x69 (crate). Universal وLegacy يفرضان اختيارًا واحدًا. النص المختار في إعدادات التطبيق له الأولوية. تبقى نصوص Universal مرفقة: أبقِ LiveContainer في المقدمة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Skript für Apps ohne eigenes. Universal: Apps, die JIT mit brk #0xf00d anfordern (die meisten Emulatoren und Spiele). Legacy: Apps mit brk #0x69 (crate, UTM und andere). Ein in den App-Einstellungen gewähltes Skript hat Vorrang. Universal-Skripte bleiben verbunden: Lass LiveContainer im Vordergrund."
+            "value" : "Das Skript für Apps ohne eigenes. Automatisch (Standard) liest den Code der App: Universal für Apps, die JIT mit brk #0xf00d anfordern (Henge, die meisten Emulatoren und Spiele), Legacy für Apps mit brk #0x69 (crate). Universal und Legacy erzwingen eine Wahl. Ein in den App-Einstellungen gewähltes Skript hat Vorrang. Universal-Skripte bleiben verbunden: Lass LiveContainer im Vordergrund."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The script apps without one of their own get. Universal: apps that ask for JIT with brk #0xf00d (most emulators and games). Legacy: apps that use brk #0x69 (crate, UTM and others). A script picked in an app's settings wins. Universal scripts stay attached: keep LiveContainer in the foreground."
+            "value" : "The script apps without one of their own get. Auto (the default) reads the app's code: Universal for apps that ask for JIT with brk #0xf00d (Henge, most emulators and games), Legacy for apps that use brk #0x69 (crate). Universal and Legacy force one choice. A script picked in an app's settings wins. Universal scripts stay attached: keep LiveContainer in the foreground."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El script que reciben las apps sin uno propio. Universal: apps que piden JIT con brk #0xf00d (la mayoría de emuladores y juegos). Legacy: apps que usan brk #0x69 (crate, UTM y otras). Si una app elige un script en sus ajustes, se usa ese. Los scripts Universal siguen adjuntos: mantén LiveContainer en primer plano."
+            "value" : "El script que reciben las apps sin uno propio. Automático (por defecto) lee el código de la app: Universal para apps que piden JIT con brk #0xf00d (Henge, la mayoría de emuladores y juegos), Legacy para apps que usan brk #0x69 (crate). Universal y Legacy fuerzan una opción. Si una app elige un script en sus ajustes, se usa ese. Los scripts Universal siguen adjuntos: mantén LiveContainer en primer plano."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le script que reçoivent les apps qui n’ont pas le leur. Universal : apps demandant JIT avec brk #0xf00d (la plupart des émulateurs et jeux). Legacy : apps utilisant brk #0x69 (crate, UTM et autres). Un script choisi dans les réglages de l’app prime. Les scripts Universal restent attachés : gardez LiveContainer au premier plan."
+            "value" : "Le script que reçoivent les apps qui n’ont pas le leur. Automatique (par défaut) lit le code de l’app : Universal pour les apps demandant JIT avec brk #0xf00d (Henge, la plupart des émulateurs et jeux), Legacy pour les apps utilisant brk #0x69 (crate). Universal et Legacy forcent un choix. Un script choisi dans les réglages de l’app prime. Les scripts Universal restent attachés : gardez LiveContainer au premier plan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo script per le app senza uno proprio. Universal: app che chiedono JIT con brk #0xf00d (la maggior parte di emulatori e giochi). Legacy: app che usano brk #0x69 (crate, UTM e altre). Uno script scelto nelle impostazioni dell’app ha la precedenza. Gli script Universal restano collegati: tieni LiveContainer in primo piano."
+            "value" : "Lo script per le app senza uno proprio. Automatico (predefinito) legge il codice dell’app: Universal per le app che chiedono JIT con brk #0xf00d (Henge, la maggior parte di emulatori e giochi), Legacy per le app che usano brk #0x69 (crate). Universal e Legacy forzano una scelta. Uno script scelto nelle impostazioni dell’app ha la precedenza. Gli script Universal restano collegati: tieni LiveContainer in primo piano."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "独自のスクリプトを持たない App に使われるスクリプトです。Universal：brk #0xf00d で JIT を要求する App（ほとんどのエミュレータやゲーム）。Legacy：brk #0x69 を使う App（crate、UTM など）。App の設定で選んだスクリプトが優先されます。Universal スクリプトは接続を維持するため、LiveContainer を前面に置いてください。"
+            "value" : "独自のスクリプトを持たない App に使われるスクリプトです。自動（デフォルト）は App のコードを読み取ります：brk #0xf00d で JIT を要求する App（Henge、ほとんどのエミュレータやゲーム）には Universal、brk #0x69 を使う App（crate）には Legacy。Universal と Legacy は選択を固定します。App の設定で選んだスクリプトが優先されます。Universal スクリプトは接続を維持するため、LiveContainer を前面に置いてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자체 스크립트가 없는 앱에 적용되는 스크립트입니다. Universal: brk #0xf00d로 JIT을 요청하는 앱(대부분의 에뮬레이터와 게임). Legacy: brk #0x69를 사용하는 앱(crate, UTM 등). 앱 설정에서 고른 스크립트가 우선합니다. Universal 스크립트는 연결을 유지하므로 LiveContainer를 앞에 두세요."
+            "value" : "자체 스크립트가 없는 앱에 적용되는 스크립트입니다. 자동(기본)은 앱의 코드를 읽습니다: brk #0xf00d로 JIT을 요청하는 앱(Henge, 대부분의 에뮬레이터와 게임)에는 Universal, brk #0x69를 사용하는 앱(crate)에는 Legacy. Universal과 Legacy는 선택을 고정합니다. 앱 설정에서 고른 스크립트가 우선합니다. Universal 스크립트는 연결을 유지하므로 LiveContainer를 앞에 두세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skrypt dla aplikacji, które nie mają własnego. Universal: aplikacje proszące o JIT przez brk #0xf00d (większość emulatorów i gier). Legacy: aplikacje używające brk #0x69 (crate, UTM i inne). Skrypt wybrany w ustawieniach aplikacji ma pierwszeństwo. Skrypty Universal pozostają dołączone: trzymaj LiveContainer na pierwszym planie."
+            "value" : "Skrypt dla aplikacji, które nie mają własnego. Automatycznie (domyślnie) czyta kod aplikacji: Universal dla aplikacji proszących o JIT przez brk #0xf00d (Henge, większość emulatorów i gier), Legacy dla aplikacji używających brk #0x69 (crate). Universal i Legacy wymuszają jeden wybór. Skrypt wybrany w ustawieniach aplikacji ma pierwszeństwo. Skrypty Universal pozostają dołączone: trzymaj LiveContainer na pierwszym planie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O script para apps sem um próprio. Universal: apps que pedem JIT com brk #0xf00d (a maioria dos emuladores e jogos). Legacy: apps que usam brk #0x69 (crate, UTM e outros). Um script escolhido nos ajustes do app tem prioridade. Scripts Universal ficam conectados: mantenha o LiveContainer em primeiro plano."
+            "value" : "O script para apps sem um próprio. Automático (padrão) lê o código do app: Universal para apps que pedem JIT com brk #0xf00d (Henge, a maioria dos emuladores e jogos), Legacy para apps que usam brk #0x69 (crate). Universal e Legacy forçam uma escolha. Um script escolhido nos ajustes do app tem prioridade. Scripts Universal ficam conectados: mantenha o LiveContainer em primeiro plano."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скрипт для приложений без собственного. Universal: приложения, запрашивающие JIT через brk #0xf00d (большинство эмуляторов и игр). Legacy: приложения с brk #0x69 (crate, UTM и другие). Скрипт, выбранный в настройках приложения, важнее. Скрипты Universal остаются подключёнными: держите LiveContainer на переднем плане."
+            "value" : "Скрипт для приложений без собственного. Авто (по умолчанию) читает код приложения: Universal для приложений, запрашивающих JIT через brk #0xf00d (Henge, большинство эмуляторов и игр), Legacy для приложений с brk #0x69 (crate). Universal и Legacy задают один скрипт. Скрипт, выбранный в настройках приложения, важнее. Скрипты Universal остаются подключёнными: держите LiveContainer на переднем плане."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skriptet som appar utan eget får. Universal: appar som ber om JIT med brk #0xf00d (de flesta emulatorer och spel). Legacy: appar som använder brk #0x69 (crate, UTM med flera). Ett skript valt i appens inställningar går före. Universal-skript förblir anslutna: håll LiveContainer i förgrunden."
+            "value" : "Skriptet som appar utan eget får. Automatisk (standard) läser appens kod: Universal för appar som ber om JIT med brk #0xf00d (Henge, de flesta emulatorer och spel), Legacy för appar som använder brk #0x69 (crate). Universal och Legacy tvingar ett val. Ett skript valt i appens inställningar går före. Universal-skript förblir anslutna: håll LiveContainer i förgrunden."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kendi betiği olmayan uygulamaların alacağı betik. Universal: JIT'i brk #0xf00d ile isteyen uygulamalar (çoğu emülatör ve oyun). Legacy: brk #0x69 kullanan uygulamalar (crate, UTM ve diğerleri). Uygulamanın ayarlarında seçilen betik önceliklidir. Universal betikler bağlı kalır: LiveContainer'ı ön planda tutun."
+            "value" : "Kendi betiği olmayan uygulamaların alacağı betik. Otomatik (varsayılan) uygulamanın kodunu okur: JIT'i brk #0xf00d ile isteyen uygulamalar (Henge, çoğu emülatör ve oyun) için Universal, brk #0x69 kullanan uygulamalar (crate) için Legacy. Universal ve Legacy tek bir seçimi zorlar. Uygulamanın ayarlarında seçilen betik önceliklidir. Universal betikler bağlı kalır: LiveContainer'ı ön planda tutun."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tập lệnh dành cho ứng dụng không có tập lệnh riêng. Universal: ứng dụng yêu cầu JIT bằng brk #0xf00d (hầu hết trình giả lập và trò chơi). Legacy: ứng dụng dùng brk #0x69 (crate, UTM và các ứng dụng khác). Tập lệnh chọn trong cài đặt ứng dụng được ưu tiên. Tập lệnh Universal giữ kết nối: hãy để LiveContainer ở tiền cảnh."
+            "value" : "Tập lệnh dành cho ứng dụng không có tập lệnh riêng. Tự động (mặc định) đọc mã của ứng dụng: Universal cho ứng dụng yêu cầu JIT bằng brk #0xf00d (Henge, hầu hết trình giả lập và trò chơi), Legacy cho ứng dụng dùng brk #0x69 (crate). Universal và Legacy buộc chọn một. Tập lệnh chọn trong cài đặt ứng dụng được ưu tiên. Tập lệnh Universal giữ kết nối: hãy để LiveContainer ở tiền cảnh."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "适用于没有自带脚本的应用。Universal：用 brk #0xf00d 请求 JIT 的应用（大多数模拟器和游戏）。Legacy：用 brk #0x69 的应用（crate、UTM 等）。在应用设置里单独选择的脚本优先。Universal 脚本会保持附加：请让 LiveContainer 保持在前台。"
+            "value" : "适用于没有自带脚本的应用。自动（默认）会读取应用代码：用 brk #0xf00d 请求 JIT 的应用（Henge、大多数模拟器和游戏）用 Universal，用 brk #0x69 的应用（crate）用 Legacy。Universal / Legacy 则强制指定。在应用设置里单独选择的脚本优先。Universal 脚本会保持附加：请让 LiveContainer 保持在前台。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "適用於沒有自帶腳本的 App。Universal：用 brk #0xf00d 要求 JIT 的 App（大多數模擬器與遊戲）。Legacy：用 brk #0x69 的 App（crate、UTM 等）。在 App 設定裡單獨選擇的腳本優先。Universal 腳本會保持附加：請讓 LiveContainer 保持在前景。"
+            "value" : "適用於沒有自帶腳本的 App。自動（預設）會讀取 App 程式碼：用 brk #0xf00d 要求 JIT 的 App（Henge、大多數模擬器與遊戲）用 Universal，用 brk #0x69 的 App（crate）用 Legacy。Universal / Legacy 則強制指定。在 App 設定裡單獨選擇的腳本優先。Universal 腳本會保持附加：請讓 LiveContainer 保持在前景。"
           }
         }
       }
@@ -38070,6 +38070,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此安裝未包含 get-task-allow 簽章權限。請用保留該權限的簽章方式重新安裝後再試。"
+          }
+        }
+      }
+    },
+    "lc.jit.builtin.scriptAuto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقائي — اكتشاف من التطبيق"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch — aus der App erkannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto — Detect from the app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático — detectar en la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique — détecté depuis l’app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico — rilevato dall’app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動 — App から判別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동 — 앱에서 감지"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatycznie — wykryj z aplikacji"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático — detectar pelo app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто — определить по приложению"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisk — identifiera från appen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatik — uygulamadan algıla"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động — nhận biết từ ứng dụng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动 — 从应用识别"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動 — 從 App 辨識"
           }
         }
       }

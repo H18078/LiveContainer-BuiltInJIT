@@ -207,7 +207,7 @@ extension LCUtils {
         }
     }
     
-    public static func askForJIT(withScript script: String? = nil, appName: String? = nil, classicMode: UInt = 0, onServerMessage: ((String) -> Void)? = nil) async -> Bool {
+    public static func askForJIT(withScript script: String? = nil, appName: String? = nil, classicMode: UInt = 0, bundlePath: String? = nil, onServerMessage: ((String) -> Void)? = nil) async -> Bool {
         // if LiveContainer is installed by TrollStore
         let tsPath = "\(Bundle.main.bundlePath)/../_TrollStore"
         if (access((tsPath as NSString).utf8String, 0) == 0) {
@@ -241,7 +241,7 @@ extension LCUtils {
                     : "LocalDevVPN isn't connected. Open it and connect, then try again.")
                 return false
             }
-            let payload = LCBuiltInJIT.scriptPayload(perAppBase64: script)
+            let payload = LCBuiltInJIT.scriptPayload(perAppBase64: script, appBundlePath: bundlePath)
             UserDefaults.standard.set(payload, forKey: LCBuiltInJIT.scriptKey)
             UserDefaults.standard.set(true, forKey: LCBuiltInJIT.pendingKey)
             let scriptNote = payload.hasPrefix("js:") ? "the app's own script" : payload + ".js"

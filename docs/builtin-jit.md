@@ -55,11 +55,14 @@ No StikDebug app is needed for this path.
    cached); **Reset Developer Disk Image** removes the cached files
    (`StikJIT.resetCachedDDI`), so the next preparation downloads them again.
    Importing or removing the pairing file clears a shown *Ready*.
-6. Pick the script JIT apps get: **Default JIT script** — *Universal*
-   (`brk #0xf00d`, most emulators and games) or *Legacy* (`brk #0x69`, crate
-   and the other legacy-script apps). An app with its own script in
-   App settings › **JIT Launch Script** (a `.js` file, e.g. the app's StikDebug
-   script) uses that instead.
+6. Pick the script JIT apps get: **Default JIT script** — *Auto* (the
+   default) reads the app's code for its breakpoint instruction and picks
+   *Universal* (`brk #0xf00d`; Henge, most emulators and games — an app that
+   has both, like Henge's `brk #0x69` probe, counts as universal) or *Legacy*
+   (`brk #0x69` only; crate), universal when neither is there. *Universal* and
+   *Legacy* force one choice. An app with its own script in App settings ›
+   **JIT Launch Script** (a `.js` file, e.g. the app's StikDebug script) uses
+   that instead.
 7. In the app's settings turn on **Launch with JIT** (or use *Run with JIT*),
    then run it: with the built-in enabler LiveContainer restarts straight into
    the guest (no waiting dialog: the helper attaches during the restart). If

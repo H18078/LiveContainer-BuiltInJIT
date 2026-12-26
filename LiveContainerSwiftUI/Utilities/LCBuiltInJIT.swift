@@ -27,7 +27,8 @@ enum LCBuiltInJIT {
     /// The script for the next classic launch ("universal", "legacy", "js:<base64>").
     static let scriptKey = "LCBuiltInJITScript"
     /// Settings > JIT: the default script for apps without one of their own, in
-    /// the app group defaults ("universal" or "legacy").
+    /// the app group defaults: "auto" (the default when nothing is stored: read
+    /// the app's code, see detectedScriptKind), "universal" or "legacy".
     static let scriptKindKey = "LCBuiltInJITScriptKind"
     /// Multitask: the app group defaults LiveProcess.appex waits on (LCBootstrap.m)
     /// and that LiveContainer (the UI) clears when the helper failed to start.
@@ -169,20 +170,71 @@ enum LCBuiltInJIT {
         return (ok, (reply["summary"] as? String) ?? "")
     }
 
+    /// The arm64 `brk #imm16` instructions of the two bundled scripts
+    /// (0xD4200000 | imm16 << 5), little endian as they sit in the binary:
+    /// `brk #0xf00d` and `brk #0x69`.
+    private static let universalBreakpoint: [UInt8] = [0xA0, 0x01, 0x3E, 0xD4]
+    private static let legacyBreakpoint: [UInt8] = [0x20, 0x0D, 0x20, 0xD4]
+
+    /// Which bundled script a guest app expects, read from its code: an app
+    /// with `brk #0xf00d` (Henge, most emulators and games; its `brk #0x69`
+    /// probe does not count) wants universal.js; one that only has `brk #0x69`
+    /// (crate) wants legacy.js. The main executable first, then the dylibs and
+    /// frameworks beside it. nil when neither instruction is there.
+    static func detectedScriptKind(appBundlePath: String?) -> String? {
+        guard let bundlePath = appBundlePath else { return nil }
+        let fm = FileManager.default
+        let bundle = URL(fileURLWithPath: bundlePath)
+        var files: [URL] = []
+        if let info = NSDictionary(contentsOf: bundle.appendingPathComponent("Info.plist")),
+           let executable = info["CFBundleExecutable"] as? String {
+            files.append(bundle.appendingPathComponent(executable))
+        }
+        if let frameworks = try? fm.contentsOfDirectory(at: bundle.appendingPathComponent("Frameworks"), includingPropertiesForKeys: nil) {
+            for item in frameworks {
+                if item.pathExtension == "framework" {
+                    files.append(item.appendingPathComponent(item.deletingPathExtension().lastPathComponent))
+                } else if item.pathExtension == "dylib" {
+                    files.append(item)
+                }
+            }
+        }
+        let universal = Data(universalBreakpoint)
+        let legacy = Data(legacyBreakpoint)
+        var sawLegacy = false
+        for (index, url) in files.enumerated() {
+            guard let data = try? Data(contentsOf: url, options: .alwaysMapped) else { continue }
+            if data.range(of: universal) != nil { return "universal" }
+            if data.range(of: legacy) != nil {
+                // The main executable decides on its own: crate's `brk #0x69`
+                // there means legacy, whatever an embedded framework holds.
+                if index == 0 { return "legacy" }
+                sawLegacy = true
+            }
+        }
+        return sawLegacy ? "legacy" : nil
+    }
+
     /// The "script" string the helper takes: the app's own script (base64 of
-    /// its text, as jitLaunchScriptJs keeps it) when there is one, else the
-    /// default picked in Settings > JIT ("universal", or "legacy").
-    static func scriptPayload(perAppBase64: String?) -> String {
+    /// its text, as jitLaunchScriptJs keeps it) when there is one; else the
+    /// default picked in Settings > JIT -- "auto" (nothing stored): the app's
+    /// code decides (detectedScriptKind, universal when it can't tell), or
+    /// "universal" / "legacy" as the user forced.
+    static func scriptPayload(perAppBase64: String?, appBundlePath: String? = nil) -> String {
         if let base64 = perAppBase64, !base64.isEmpty { return "js:" + base64 }
-        let kind = LCUtils.appGroupUserDefault.string(forKey: scriptKindKey) ?? "universal"
-        return kind == "legacy" ? "legacy" : "universal"
+        let kind = LCUtils.appGroupUserDefault.string(forKey: scriptKindKey) ?? "auto"
+        switch kind {
+        case "universal": return "universal"
+        case "legacy": return "legacy"
+        default: return detectedScriptKind(appBundlePath: appBundlePath) ?? "universal"
+        }
     }
 
     /// Multitask: the guest runs in LiveProcess.appex. Checks what the helper
     /// needs, then sets the app group flags LiveProcess waits on (LCBootstrap.m)
     /// while LiveContainer (this process) starts the helper to attach to its
     /// pid (`jitLaunch(withPID:)`). Throws a String (Error) on what's missing.
-    static func prepareMultitask(script: String?) async throws {
+    static func prepareMultitask(script: String?, appBundlePath: String? = nil) async throws {
         guard hostHasGetTaskAllow else {
             throw "lc.jit.builtin.noGetTaskAllow".loc
         }
@@ -198,7 +250,7 @@ enum LCBuiltInJIT {
             throw "lc.jit.builtin.vpnOffMsg".loc
         }
         let defaults = LCUtils.appGroupUserDefault
-        defaults.set(scriptPayload(perAppBase64: script), forKey: sharedScriptKey)
+        defaults.set(scriptPayload(perAppBase64: script, appBundlePath: appBundlePath), forKey: sharedScriptKey)
         defaults.set(true, forKey: sharedPendingKey)
     }
 
