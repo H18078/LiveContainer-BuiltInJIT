@@ -171,7 +171,7 @@ struct PSToggleSwitch: View {
     }
     
     var body: some View {
-        LiquidSwitch(delegate.localize(title), isOn: $realValue, style: .lc)
+        LiquidSwitch(delegate.localize(title), isOn: $realValue)
             .padding(.horizontal, LCTheme.cardPadding)
             .padding(.vertical, 6)
             .onChange(of: realValue) { _, newValue in

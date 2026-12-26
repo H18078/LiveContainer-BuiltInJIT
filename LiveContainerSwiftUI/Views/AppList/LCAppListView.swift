@@ -128,7 +128,8 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     
     var body: some View {
         NavigationStack {
-            LCPage(spacing: LCTheme.s5) {
+            PullToSearch(text: $searchContext.query, style: .init(prompt: "lc.common.search".loc, cancel: "lc.common.cancel".loc)) {
+                LCColumn(spacing: LCTheme.s5) {
                 if sharedModel.multiLCStatus != 2 {
                     headerControls
                 }
@@ -153,9 +154,10 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                         .foregroundStyle(LCTheme.secondaryLabel)
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
+                }
             }
+            .lcPageBackground()
             .navigationTitle("lc.appList.myApps".loc)
-            .searchable(text: $searchContext.query)
             .toolbar { toolbarContent }
             .navigationDestination(isPresented: $isNavigationActive) {
                 if let navigateTo {
@@ -317,8 +319,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             SelectMenu(
                 "lc.appList.sort".loc,
                 selection: $sharedAppSortManager.appSortType,
-                options: AppSortType.allCases,
-                style: .lc
+                options: AppSortType.allCases
             ) { $0.displayName }
             .zIndex(2)
             .onChange(of: sharedAppSortManager.appSortType) { _, newValue in
@@ -327,7 +328,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 }
             }
             Spacer(minLength: LCTheme.s2)
-            ViewToggle(layout: layoutBinding, style: .lc)
+            ViewToggle(layout: layoutBinding)
                 .zIndex(1)
         }
         if sharedAppSortManager.appSortType == .custom {
@@ -374,8 +375,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 if sharedModel.multiLCStatus != 2 {
                     choosingIPA = true
                 }
-            },
-            style: .lc
+            }
         )
         .frame(maxWidth: .infinity)
         .padding(.vertical, LCTheme.s6)

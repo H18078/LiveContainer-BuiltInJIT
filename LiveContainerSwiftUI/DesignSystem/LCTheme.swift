@@ -2,48 +2,53 @@
 //  LCTheme.swift
 //  LiveContainerSwiftUI
 //
-//  The app's design tokens, in one place: one accent, one cool grey family,
-//  one radius scale, one spacing rhythm, one shadow. Every screen takes its
-//  colours and metrics from here (and from the SwiftPieces components in
-//  SwiftPieces/), never from a literal.
+//  The app's design tokens, in one place. It follows the SwiftPieces house
+//  style (the palette and radii the pieces themselves are drawn in): ink
+//  text, the SwiftPieces red as the one accent, quiet greys, white glass
+//  cards on a light grey page. Every screen takes its colours and metrics
+//  from here or from the SwiftPieces components, never from a literal.
 //
 
 import SwiftUI
 
 enum LCTheme {
 
-    // MARK: Colour — one accent, locked
+    // MARK: Colour — SwiftPieces house palette
 
-    /// Cobalt: the one accent. Primary actions, active states, progress.
-    static let accent = Color(light: 0x2E63F6, dark: 0x6E97FF)
+    /// The SwiftPieces red: the one accent (checks, selection, progress, primary action).
+    static let accent = Color(light: 0xFF0000, dark: 0xFF0000)
     /// Ink that sits on `accent`.
-    static let onAccent = Color(light: 0xFFFFFF, dark: 0x06102B)
+    static let onAccent = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
+    /// Ink: the primary action fill (SwiftPieces' ink glass / signal block).
+    static let ink = Color(light: 0x0A0A0A, dark: 0xFAFAFA)
+    /// Text that sits on `ink`.
+    static let onInk = Color(light: 0xFAFAFA, dark: 0x0A0A0A)
     /// Soft accent wash behind icons and selected chips.
-    static let accentWash = Color(light: 0xE6EDFF, dark: 0x1B2747)
-    static let destructive = Color(light: 0xE5483A, dark: 0xFF7365)
-    static let success = Color(light: 0x188A44, dark: 0x3CCF6A)
-    static let warning = Color(light: 0xB96A00, dark: 0xFFB548)
+    static let accentWash = Color(light: 0xFFE8E6, dark: 0x3A1613)
+    static let destructive = Color(light: 0xD12F22, dark: 0xE5483A)
+    static let success = Color(light: 0x1F8F45, dark: 0x3CCF6A)
+    static let warning = Color(light: 0xB45309, dark: 0xFFB548)
 
-    // MARK: Neutrals — one cool grey family, both themes
+    // MARK: Neutrals — warm-leaning house greys, both themes
 
     /// The page behind the cards.
-    static let background = Color(light: 0xF2F4F8, dark: 0x0B0C0F)
+    static let background = Color(light: 0xF5F5F5, dark: 0x121212)
     /// Cards and sheets.
-    static let surface = Color(light: 0xFFFFFF, dark: 0x181A20)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x1C1C1C)
     /// Chips, icon tiles, fields inside a card.
-    static let fill = Color(light: 0xEDF0F5, dark: 0x242830)
+    static let fill = Color(light: 0xEEEEEE, dark: 0x262626)
     /// Hairline between rows.
-    static let separator = Color(light: 0xE1E5EC, dark: 0x2B3038)
-    static let label = Color(light: 0x0E1116, dark: 0xF5F7FA)
-    static let secondaryLabel = Color(light: 0x5B6472, dark: 0x9AA4B5)
-    static let tertiaryLabel = Color(light: 0x8892A2, dark: 0x667084)
+    static let separator = Color(light: 0xE4E4E4, dark: 0x2E2E2E)
+    static let label = Color(light: 0x0A0A0A, dark: 0xFAFAFA)
+    static let secondaryLabel = Color(light: 0x404040, dark: 0xB8B8B8)
+    static let tertiaryLabel = Color(light: 0x767674, dark: 0x8C8C8C)
 
-    // MARK: Shape — one radius scale
+    // MARK: Shape — one radius scale (the pieces' own)
 
     /// Cards, sheets: 26 pt, continuous.
     static let cardRadius: CGFloat = 26
-    /// Controls, tiles, badges that are not capsules: 16 pt.
-    static let controlRadius: CGFloat = 16
+    /// Controls, tiles, badges that are not capsules: 18 pt.
+    static let controlRadius: CGFloat = 18
     /// Small things (icon tiles): 10 pt.
     static let tileRadius: CGFloat = 10
 
@@ -59,7 +64,7 @@ enum LCTheme {
     static let pagePadding: CGFloat = 20
     static let cardPadding: CGFloat = 16
     /// Space a scroll view leaves under its content for the floating dock.
-    static let dockClearance: CGFloat = 96
+    static let dockClearance: CGFloat = 128
 
     // MARK: Motion
 
@@ -109,14 +114,10 @@ extension View {
         background(LCTheme.background.ignoresSafeArea())
     }
 
-    /// The surface a card or a sheet panel uses: continuous corners and one
-    /// soft lift (never a border and a shadow and a fill all at once).
+    /// A card: SwiftPieces liquid glass (a material card before iOS 26) with
+    /// the house 26 pt corners. The surface every grouped block sits on.
     func lcCardSurface(radius: CGFloat = LCTheme.cardRadius) -> some View {
-        background(
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(LCTheme.surface)
-                .shadow(color: Color.black.opacity(0.06), radius: 16, x: 0, y: 8)
-        )
+        glassSurface(.rect(cornerRadius: radius), interactive: false)
     }
 
     /// A glass chip: SwiftPieces' liquid glass where it runs (iOS 26), a

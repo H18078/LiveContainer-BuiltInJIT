@@ -504,13 +504,13 @@ struct LCSourcesView: View {
                         title: "lc.tabView.sources".loc,
                         message: "lc.sources.empty".loc,
                         primaryTitle: "lc.sources.addSource".loc,
-                        primaryAction: { isManagingSources = true },
-                        style: .lc
+                        primaryAction: { isManagingSources = true }
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .lcPageBackground()
                 } else {
-                    LCPage(spacing: LCTheme.s6) {
+                    PullToSearch(text: $searchContext.query, style: .init(prompt: "lc.common.search".loc, cancel: "lc.common.cancel".loc)) {
+                        LCColumn(spacing: LCTheme.s6) {
                         ForEach(viewModel.sources, id: \.id) { item in
                             let apps = filteredApps(for: item)
                             AltStoreSourceSectionView(
@@ -534,14 +534,15 @@ struct LCSourcesView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, LCTheme.s6)
                         }
+                        }
                     }
+                    .lcPageBackground()
                     .refreshable {
                         await viewModel.refreshAllSources()
                     }
                 }
             }
             .navigationTitle("lc.tabView.sources".loc)
-            .searchable(text: $searchContext.query, placement: .navigationBarDrawer(displayMode: .always))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if viewModel.isRefreshingAll {
@@ -745,22 +746,18 @@ private struct ManageSourcesSheet: View {
                 }
                 
                 LCSection(title: "lc.sources.manage.manual".loc) {
-                    LCCard {
-                        VStack(alignment: .leading, spacing: LCTheme.s4) {
-                            HStack(spacing: LCTheme.s2) {
-                                Image(systemName: "link")
-                                    .foregroundStyle(LCTheme.accent)
-                                TextField("https://example.com/source.json", text: $manualSourceValue)
-                                    .textContentType(.URL)
-                                    .keyboardType(.URL)
-                                    .textInputAutocapitalization(.never)
-                                    .autocorrectionDisabled()
-                                    .font(.subheadline)
-                                    .focused($isManualFieldFocused)
-                            }
-                            .padding(.horizontal, LCTheme.s3)
-                            .frame(height: 48)
-                            .background(LCTheme.fill, in: RoundedRectangle(cornerRadius: LCTheme.controlRadius, style: .continuous))
+                    VStack(alignment: .leading, spacing: LCTheme.s4) {
+                            FormField(
+                                "lc.sources.addSource".loc,
+                                text: $manualSourceValue,
+                                prompt: "https://example.com/source.json",
+                                leading: Image(systemName: "link"),
+                                textContentType: .URL,
+                                keyboardType: .URL,
+                                submitLabel: .done,
+                                onSubmit: { attemptManualAdd() }
+                            )
+                            .focused($isManualFieldFocused)
 
                             Button {
                                 attemptManualAdd()
@@ -768,7 +765,7 @@ private struct ManageSourcesSheet: View {
                                 HStack(spacing: LCTheme.s2) {
                                     if isAddingManual {
                                         ProgressView()
-                                            .tint(LCTheme.onAccent)
+                                            .tint(LCTheme.onInk)
                                     } else {
                                         Image(systemName: "plus")
                                     }
@@ -777,10 +774,9 @@ private struct ManageSourcesSheet: View {
                                 .font(.body.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.elastic(.lcPrimary))
+                            .buttonStyle(.elastic(.signal))
                             .disabled(manualSourceValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isAddingManual)
                             .opacity(manualSourceValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isAddingManual ? 0.45 : 1)
-                        }
                     }
                 }
             }
@@ -942,7 +938,7 @@ private struct AltStoreSourceSectionView: View {
             }
             
             if let description = item.source?.description, !description.isEmpty {
-                ExpandableText(description, lineLimit: 2, moreLabel: "lc.common.more", lessLabel: "lc.common.less", style: .lc)
+                ExpandableText(description, lineLimit: 2, moreLabel: "lc.common.more", lessLabel: "lc.common.less")
                     .font(LCFont.caption)
                     .foregroundStyle(LCTheme.secondaryLabel)
             }
@@ -1066,10 +1062,10 @@ private struct LCSourceAppBanner: View {
                     Text("lc.common.install".loc)
                 }
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(LCTheme.onAccent)
+                .foregroundStyle(LCTheme.onInk)
                 .padding(.horizontal, 14)
                 .frame(height: 38)
-                .lcGlassChip(.capsule, tint: LCTheme.accent)
+                .lcGlassChip(.capsule, tint: LCTheme.ink)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("lc.common.install".loc + " " + app.name)

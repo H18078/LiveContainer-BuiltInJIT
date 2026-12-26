@@ -168,61 +168,52 @@ struct LCSettingsView: View {
                     title: "JIT",
                     footer: JITEnabler == .builtInStikJIT ? "lc.jit.builtin.settingsFooter".loc : "lc.settings.JitDesc".loc
                 ) {
-                    LCRowGroup {
-                        if JITEnabler == .SideJITServer || JITEnabler == .JITStreamerEBLegacy {
-                            HStack(spacing: LCTheme.s3) {
-                                Text("lc.settings.JitAddress".loc)
-                                    .font(LCFont.rowTitle)
-                                    .foregroundStyle(LCTheme.label)
-                                Spacer(minLength: LCTheme.s2)
-                                TextField(JITEnabler == .SideJITServer ? "http://x.x.x.x:8080" : "http://[fd00::]:9172", text: $sideJITServerAddress)
-                                    .multilineTextAlignment(.trailing)
-                                    .textInputAutocapitalization(.never)
-                                    .autocorrectionDisabled()
-                                    .keyboardType(.URL)
-                                    .font(.subheadline)
-                            }
-                            .padding(.horizontal, LCTheme.cardPadding)
-                            .padding(.vertical, 14)
-                            LCDivider(leadingInset: LCTheme.cardPadding)
-                        }
-                        if JITEnabler == .SideJITServer {
-                            HStack(spacing: LCTheme.s3) {
-                                Text("lc.settings.JitUDID".loc)
-                                    .font(LCFont.rowTitle)
-                                    .foregroundStyle(LCTheme.label)
-                                Spacer(minLength: LCTheme.s2)
-                                TextField("", text: $deviceUDID)
-                                    .multilineTextAlignment(.trailing)
-                                    .textInputAutocapitalization(.never)
-                                    .autocorrectionDisabled()
-                                    .font(.subheadline)
-                            }
-                            .padding(.horizontal, LCTheme.cardPadding)
-                            .padding(.vertical, 14)
-                            LCDivider(leadingInset: LCTheme.cardPadding)
-                        }
-                        HStack(spacing: LCTheme.s3) {
-                            Text("lc.settings.jitEnabler".loc)
-                                .font(LCFont.rowTitle)
-                                .foregroundStyle(LCTheme.label)
-                            Spacer(minLength: LCTheme.s2)
-                            Picker("", selection: $JITEnabler) {
-                                ForEach(JITEnablerType.allCases.filter { $0.isAvailable }) { enablerType in
-                                    Text(enablerType.displayName).tag(enablerType)
+                    VStack(spacing: LCTheme.s3) {
+                        ChoiceGroup(
+                            "lc.settings.jitEnabler".loc,
+                            options: JITEnablerType.allCases.filter { $0.isAvailable },
+                            selection: $JITEnabler,
+                            label: { $0.displayName }
+                        )
+                        if JITEnabler == .SideJITServer || JITEnabler == .JITStreamerEBLegacy || JITEnabler == .builtInStikJIT {
+                            LCRowGroup {
+                                if JITEnabler == .SideJITServer || JITEnabler == .JITStreamerEBLegacy {
+                                    HStack(spacing: LCTheme.s3) {
+                                        Text("lc.settings.JitAddress".loc)
+                                            .font(LCFont.rowTitle)
+                                            .foregroundStyle(LCTheme.label)
+                                        Spacer(minLength: LCTheme.s2)
+                                        TextField(JITEnabler == .SideJITServer ? "http://x.x.x.x:8080" : "http://[fd00::]:9172", text: $sideJITServerAddress)
+                                            .multilineTextAlignment(.trailing)
+                                            .textInputAutocapitalization(.never)
+                                            .autocorrectionDisabled()
+                                            .keyboardType(.URL)
+                                            .font(.subheadline)
+                                    }
+                                    .padding(.horizontal, LCTheme.cardPadding)
+                                    .padding(.vertical, 14)
+                                    if JITEnabler == .SideJITServer {
+                                        LCDivider(leadingInset: LCTheme.cardPadding)
+                                        HStack(spacing: LCTheme.s3) {
+                                            Text("lc.settings.JitUDID".loc)
+                                                .font(LCFont.rowTitle)
+                                                .foregroundStyle(LCTheme.label)
+                                            Spacer(minLength: LCTheme.s2)
+                                            TextField("", text: $deviceUDID)
+                                                .multilineTextAlignment(.trailing)
+                                                .textInputAutocapitalization(.never)
+                                                .autocorrectionDisabled()
+                                                .font(.subheadline)
+                                        }
+                                        .padding(.horizontal, LCTheme.cardPadding)
+                                        .padding(.vertical, 14)
+                                    }
                                 }
-                            }
-                            .labelsHidden()
-                            .pickerStyle(.menu)
-                            .tint(LCTheme.accent)
-                        }
-                        .padding(.horizontal, LCTheme.cardPadding)
-                        .padding(.vertical, 8)
-
-                        if JITEnabler == .builtInStikJIT {
-                            LCDivider(leadingInset: LCTheme.cardPadding)
-                            LCNavLink(title: "lc.jit.builtin.settings".loc, systemImage: "bolt.badge.automatic.fill") {
-                                LCBuiltInJITSettingsView()
+                                if JITEnabler == .builtInStikJIT {
+                                    LCNavLink(title: "lc.jit.builtin.settings".loc, systemImage: "bolt.badge.automatic.fill") {
+                                        LCBuiltInJITSettingsView()
+                                    }
+                                }
                             }
                         }
                     }
@@ -254,12 +245,12 @@ struct LCSettingsView: View {
                 // MARK: Interface
                 LCSection(title: "lc.settings.interface".loc, footer: "lc.settings.dynamicColors.desc".loc) {
                     LCRowGroup {
-                        LiquidSwitch("lc.settings.dynamicColors".loc, isOn: $dynamicColors, style: .lc)
+                        LiquidSwitch("lc.settings.dynamicColors".loc, isOn: $dynamicColors)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                         if #available(iOS 18.0, *) {
                             LCDivider(leadingInset: LCTheme.cardPadding)
-                            LiquidSwitch("lc.settings.darkModeIcon".loc, isOn: $darkModeIcon, style: .lc)
+                            LiquidSwitch("lc.settings.darkModeIcon".loc, isOn: $darkModeIcon)
                                 .padding(.horizontal, LCTheme.cardPadding)
                                 .padding(.vertical, 6)
                         }
@@ -269,7 +260,7 @@ struct LCSettingsView: View {
                 // MARK: Miscellaneous switches
                 LCSection(title: "lc.common.miscellaneous".loc, footer: "lc.settings.FrameIconDesc".loc) {
                     LCRowGroup {
-                        LiquidSwitch("lc.settings.FrameIcon".loc, isOn: $frameShortIcon, style: .lc)
+                        LiquidSwitch("lc.settings.FrameIcon".loc, isOn: $frameShortIcon)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                     }
@@ -277,7 +268,7 @@ struct LCSettingsView: View {
 
                 LCSection(footer: "lc.settings.silentSwitchAppDesc".loc) {
                     LCRowGroup {
-                        LiquidSwitch("lc.settings.silentSwitchApp".loc, isOn: $silentSwitchApp, style: .lc)
+                        LiquidSwitch("lc.settings.silentSwitchApp".loc, isOn: $silentSwitchApp)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                     }
@@ -285,7 +276,7 @@ struct LCSettingsView: View {
 
                 LCSection(footer: "lc.settings.silentOpenWebPageDesc".loc) {
                     LCRowGroup {
-                        LiquidSwitch("lc.settings.silentOpenWebPage".loc, isOn: $silentOpenWebPage, style: .lc)
+                        LiquidSwitch("lc.settings.silentOpenWebPage".loc, isOn: $silentOpenWebPage)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                     }
@@ -294,7 +285,7 @@ struct LCSettingsView: View {
                 if sharedModel.isHiddenAppUnlocked {
                     LCSection(footer: "lc.settings.strictHidingDesc".loc) {
                         LCRowGroup {
-                            LiquidSwitch("lc.settings.strictHiding".loc, isOn: $strictHiding, style: .lc)
+                            LiquidSwitch("lc.settings.strictHiding".loc, isOn: $strictHiding)
                                 .padding(.horizontal, LCTheme.cardPadding)
                                 .padding(.vertical, 6)
                         }
@@ -303,7 +294,7 @@ struct LCSettingsView: View {
 
                 LCSection(footer: "lc.settings.dontSignDesc".loc) {
                     LCRowGroup {
-                        LiquidSwitch("lc.settings.dontSign".loc, isOn: $dontSignApp, style: .lc)
+                        LiquidSwitch("lc.settings.dontSign".loc, isOn: $dontSignApp)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                     }
@@ -376,27 +367,27 @@ struct LCSettingsView: View {
                 if sharedModel.developerMode {
                     LCSection(title: "Developer Settings", footer: "lc.settings.injectLCItselfDesc".loc) {
                         LCRowGroup {
-                            LiquidSwitch("lc.settings.injectLCItself".loc, isOn: $injectToLCItelf, style: .lc)
+                            LiquidSwitch("lc.settings.injectLCItself".loc, isOn: $injectToLCItelf)
                                 .padding(.horizontal, LCTheme.cardPadding)
                                 .padding(.vertical, 6)
                             LCDivider(leadingInset: LCTheme.cardPadding)
-                            LiquidSwitch("Ignore JIT on Launching App", isOn: $ignoreJITOnLaunch, style: .lc)
+                            LiquidSwitch("Ignore JIT on Launching App", isOn: $ignoreJITOnLaunch)
                                 .padding(.horizontal, LCTheme.cardPadding)
                                 .padding(.vertical, 6)
                             LCDivider(leadingInset: LCTheme.cardPadding)
-                            LiquidSwitch("Keep Selected App when Quit", isOn: $keepSelectedWhenQuit, style: .lc)
+                            LiquidSwitch("Keep Selected App when Quit", isOn: $keepSelectedWhenQuit)
                                 .padding(.horizontal, LCTheme.cardPadding)
                                 .padding(.vertical, 6)
                             LCDivider(leadingInset: LCTheme.cardPadding)
-                            LiquidSwitch("Wait For Debugger", isOn: $waitForDebugger, style: .lc)
+                            LiquidSwitch("Wait For Debugger", isOn: $waitForDebugger)
                                 .padding(.horizontal, LCTheme.cardPadding)
                                 .padding(.vertical, 6)
                             LCDivider(leadingInset: LCTheme.cardPadding)
-                            LiquidSwitch("Allow Private Data access from LiveProcess", isOn: $sharePrivateDataWithLiveProcess, style: .lc)
+                            LiquidSwitch("Allow Private Data access from LiveProcess", isOn: $sharePrivateDataWithLiveProcess)
                                 .padding(.horizontal, LCTheme.cardPadding)
                                 .padding(.vertical, 6)
                             LCDivider(leadingInset: LCTheme.cardPadding)
-                            LiquidSwitch("Disable LiveProcess watchdog termination", isOn: $disableLiveProcessWatchdog, style: .lc)
+                            LiquidSwitch("Disable LiveProcess watchdog termination", isOn: $disableLiveProcessWatchdog)
                                 .padding(.horizontal, LCTheme.cardPadding)
                                 .padding(.vertical, 6)
                             LCDivider(leadingInset: LCTheme.cardPadding)

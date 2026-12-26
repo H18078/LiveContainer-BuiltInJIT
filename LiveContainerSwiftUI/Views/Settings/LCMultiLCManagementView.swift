@@ -96,11 +96,11 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
 
             LCSection(title: "lc.common.miscellaneous".loc) {
                 LCRowGroup {
-                    LiquidSwitch("lc.settings.multiLCInstall.useGameCategory".loc, isOn: $useGameCategory, style: .lc)
+                    LiquidSwitch("lc.settings.multiLCInstall.useGameCategory".loc, isOn: $useGameCategory)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                     LCDivider(leadingInset: LCTheme.cardPadding)
-                    LiquidSwitch("lc.settings.multiLCInstall.allowGameMode".loc, isOn: $allowGameMode, style: .lc)
+                    LiquidSwitch("lc.settings.multiLCInstall.allowGameMode".loc, isOn: $allowGameMode)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                 }

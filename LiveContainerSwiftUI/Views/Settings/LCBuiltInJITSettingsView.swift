@@ -136,7 +136,6 @@ struct LCBuiltInJITSettingsView: View {
                         GlassSegments(
                             options: ["auto", "universal", "legacy"],
                             selection: $scriptKind,
-                            style: .lc,
                             label: { kind in
                                 switch kind {
                                 case "universal": return "Universal"

@@ -7,21 +7,17 @@
 
 import SwiftUI
 
-// MARK: - Page scaffold
-/// The common shape of a page: a scrolling column on the page background,
-/// one margin, the spacing rhythm between sections, room for the dock.
+/// The scrolling column every page is built on: the page background, one
+/// margin, the spacing rhythm between sections, room for the dock.
 struct LCPage<Content: View>: View {
     var spacing: CGFloat = LCTheme.s6
     @ViewBuilder var content: Content
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: spacing) {
+            LCColumn(spacing: spacing) {
                 content
             }
-            .padding(.horizontal, LCTheme.pagePadding)
-            .padding(.top, LCTheme.s2)
-            .padding(.bottom, LCTheme.dockClearance)
         }
         .lcPageBackground()
     }

@@ -7,7 +7,8 @@
 
 import SwiftUI
 
-/// A card holding rows, separated by hairlines that start at the text edge.
+/// A SwiftPieces glass card holding rows, separated by hairlines that start at
+/// the text edge.
 struct LCRowGroup<Content: View>: View {
     @ViewBuilder var content: Content
 
@@ -16,10 +17,5 @@ struct LCRowGroup<Content: View>: View {
             content
         }
         .lcCardSurface()
-        .clipShape(RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous)
-                .stroke(LCTheme.separator.opacity(0.6), lineWidth: 0.5)
-        )
     }
 }

@@ -165,12 +165,12 @@ struct LCAppSettingsView: View {
             // MARK: JIT
             LCSection(footer: jitFooterText) {
                 LCRowGroup {
-                    LiquidSwitch("lc.appSettings.helperProcessesSupport".loc, isOn: $model.uiHelperProcessesSupport, style: .lc)
+                    LiquidSwitch("lc.appSettings.helperProcessesSupport".loc, isOn: $model.uiHelperProcessesSupport)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                         .disabled(model.uiIs32bit)
                     LCDivider(leadingInset: LCTheme.cardPadding)
-                    LiquidSwitch("lc.appSettings.launchWithJit".loc, isOn: $model.uiIsJITNeeded, style: .lc)
+                    LiquidSwitch("lc.appSettings.launchWithJit".loc, isOn: $model.uiIsJITNeeded)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                         .disabled(model.uiIs32bit)
@@ -236,7 +236,7 @@ struct LCAppSettingsView: View {
             // MARK: Lock & hide
             LCSection(footer: model.uiIsLocked ? "lc.appSettings.hideAppDesc".loc : nil) {
                 LCRowGroup {
-                    LiquidSwitch("lc.appSettings.lockApp".loc, isOn: $model.uiIsLocked, style: .lc)
+                    LiquidSwitch("lc.appSettings.lockApp".loc, isOn: $model.uiIsLocked)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                         .onChange(of: model.uiIsLocked) { _, newValue in
@@ -244,7 +244,7 @@ struct LCAppSettingsView: View {
                         }
                     if model.uiIsLocked {
                         LCDivider(leadingInset: LCTheme.cardPadding)
-                        LiquidSwitch("lc.appSettings.hideApp".loc, isOn: $model.uiIsHidden, style: .lc)
+                        LiquidSwitch("lc.appSettings.hideApp".loc, isOn: $model.uiIsHidden)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                             .onChange(of: model.uiIsHidden) { _, _ in
@@ -288,21 +288,21 @@ struct LCAppSettingsView: View {
             // MARK: Fixes
             LCSection(title: "lc.appSettings.fixes".loc, footer: "lc.appSettings.useLCBundleIdDesc".loc) {
                 LCRowGroup {
-                    LiquidSwitch("lc.appSettings.fixFilePickerNew".loc, isOn: $model.uiFixFilePickerNew, style: .lc)
+                    LiquidSwitch("lc.appSettings.fixFilePickerNew".loc, isOn: $model.uiFixFilePickerNew)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                     LCDivider(leadingInset: LCTheme.cardPadding)
-                    LiquidSwitch("lc.appSettings.fixLocalNotification".loc, isOn: $model.uiFixLocalNotification, style: .lc)
+                    LiquidSwitch("lc.appSettings.fixLocalNotification".loc, isOn: $model.uiFixLocalNotification)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                     if #available(iOS 26.0, *) {
                         LCDivider(leadingInset: LCTheme.cardPadding)
-                        LiquidSwitch("lc.appSettings.fixBackgroundTaskIdentifiers".loc, isOn: $model.uiFixBackgroundTaskIdentifiers, style: .lc)
+                        LiquidSwitch("lc.appSettings.fixBackgroundTaskIdentifiers".loc, isOn: $model.uiFixBackgroundTaskIdentifiers)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                     }
                     LCDivider(leadingInset: LCTheme.cardPadding)
-                    LiquidSwitch("lc.appSettings.useLCBundleId".loc, isOn: $model.uiUseLCBundleId, style: .lc)
+                    LiquidSwitch("lc.appSettings.useLCBundleId".loc, isOn: $model.uiUseLCBundleId)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                 }
@@ -335,17 +335,17 @@ struct LCAppSettingsView: View {
             // MARK: Hiding from the guest
             LCSection(footer: "lc.appSettings.hideLiveContainerDesc".loc) {
                 LCRowGroup {
-                    LiquidSwitch("lc.appSettings.hideLiveContainer".loc, isOn: $model.uiHideLiveContainer, style: .lc)
+                    LiquidSwitch("lc.appSettings.hideLiveContainer".loc, isOn: $model.uiHideLiveContainer)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                     LCDivider(leadingInset: LCTheme.cardPadding)
-                    LiquidSwitch("lc.appSettings.dontInjectTweakLoader".loc, isOn: $model.uiDontInjectTweakLoader, style: .lc)
+                    LiquidSwitch("lc.appSettings.dontInjectTweakLoader".loc, isOn: $model.uiDontInjectTweakLoader)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                         .disabled(model.uiTweakLoaderInjectFailed)
                     if model.uiDontInjectTweakLoader {
                         LCDivider(leadingInset: LCTheme.cardPadding)
-                        LiquidSwitch("lc.appSettings.dontLoadTweakLoader".loc, isOn: $model.uiDontLoadTweakLoader, style: .lc)
+                        LiquidSwitch("lc.appSettings.dontLoadTweakLoader".loc, isOn: $model.uiDontLoadTweakLoader)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                     }
@@ -355,7 +355,7 @@ struct LCAppSettingsView: View {
             // MARK: Classic mode
             LCSection(footer: "lc.appSettings.classicModeDesc".loc) {
                 LCRowGroup {
-                    LiquidSwitch("lc.appSettings.classicMode".loc, isOn: $model.uiClassicMode, style: .lc)
+                    LiquidSwitch("lc.appSettings.classicMode".loc, isOn: $model.uiClassicMode)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                 }
@@ -364,7 +364,7 @@ struct LCAppSettingsView: View {
             // MARK: SDK version
             LCSection(footer: "lc.appSettings.fspoofSDKVersionDesc".loc) {
                 LCRowGroup {
-                    LiquidSwitch("lc.appSettings.spoofSDKVersion".loc, isOn: $model.uiSpoofSDKVersion, style: .lc)
+                    LiquidSwitch("lc.appSettings.spoofSDKVersion".loc, isOn: $model.uiSpoofSDKVersion)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                 }
@@ -373,7 +373,7 @@ struct LCAppSettingsView: View {
             // MARK: Symlinked inbox
             LCSection(footer: "lc.appSettings.fixFilePickerDesc".loc) {
                 LCRowGroup {
-                    LiquidSwitch("lc.appSettings.fixFilePicker".loc, isOn: $model.uiDoSymlinkInbox, style: .lc)
+                    LiquidSwitch("lc.appSettings.fixFilePicker".loc, isOn: $model.uiDoSymlinkInbox)
                         .padding(.horizontal, LCTheme.cardPadding)
                         .padding(.vertical, 6)
                 }

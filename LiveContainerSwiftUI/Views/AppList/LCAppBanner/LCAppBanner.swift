@@ -62,8 +62,7 @@ struct LCAppBanner: View {
             message: "lc.appBanner.confirmUninstallMsg %@".localizeWithFormat(model.displayName),
             confirmTitle: "lc.appBanner.uninstall".loc,
             cancelTitle: "lc.common.cancel".loc,
-            isDestructive: true,
-            style: .lc
+            isDestructive: true
         ) {
             await performUninstall()
         }
@@ -75,8 +74,7 @@ struct LCAppBanner: View {
             message: "lc.appBanner.deleteDataMsg %@".localizeWithFormat(model.displayName),
             confirmTitle: "lc.common.delete".loc,
             cancelTitle: "lc.common.no".loc,
-            isDestructive: true,
-            style: .lc
+            isDestructive: true
         ) {
             deleteAppData()
         }
@@ -95,6 +93,28 @@ struct LCAppBanner: View {
     // MARK: - Cards
 
     private var listCard: some View {
+        SwipeActionRow(id: model.bundleIdentifier, trailing: listSwipeActions) {
+            listCardContent
+        }
+        .onTapGesture { openSettings() }
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: Text("lc.tabView.settings".loc)) { openSettings() }
+    }
+
+    /// Swipe actions on the list row: settings, and uninstall for private apps.
+    private var listSwipeActions: [SwipeActionRow.Action] {
+        var actions: [SwipeActionRow.Action] = [
+            .init("lc.tabView.settings".loc, systemImage: "gear", tint: LCTheme.ink) { openSettings() }
+        ]
+        if !model.uiIsShared {
+            actions.append(.init("lc.appBanner.uninstall".loc, systemImage: "trash", tint: LCTheme.destructive, role: .destructive) {
+                confirmUninstall = true
+            })
+        }
+        return actions
+    }
+
+    private var listCardContent: some View {
         HStack(spacing: LCTheme.s3) {
             iconView(size: 56)
             VStack(alignment: .leading, spacing: 3) {
@@ -129,11 +149,7 @@ struct LCAppBanner: View {
             runButton(.capsule)
         }
         .padding(14)
-        .background(cardBackground)
-        .contentShape(RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous))
-        .onTapGesture { openSettings() }
-        .accessibilityElement(children: .contain)
-        .accessibilityAction(named: Text("lc.tabView.settings".loc)) { openSettings() }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var gridCard: some View {
@@ -164,7 +180,7 @@ struct LCAppBanner: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 158, alignment: .topLeading)
-        .background(cardBackground)
+        .glassSurface(.rect(cornerRadius: LCTheme.cardRadius), tint: washColor, interactive: false)
         .contentShape(RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous))
         .onTapGesture { openSettings() }
         .accessibilityElement(children: .contain)
@@ -180,24 +196,8 @@ struct LCAppBanner: View {
             .accessibilityHidden(true)
     }
 
-    private var cardBackground: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous)
-                .fill(LCTheme.surface)
-            if let wash = washColor {
-                LinearGradient(
-                    colors: [wash.opacity(0.22), wash.opacity(0.0)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .clipShape(RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous))
-            }
-        }
-        .shadow(color: Color.black.opacity(0.06), radius: 16, x: 0, y: 8)
-    }
-
-    /// The app icon's hue, softened: a light wash behind the card when
-    /// "dynamic colours" is on. Nil when the setting is off.
+    /// The app icon's hue: the tint of the grid tile's glass when "dynamic
+    /// colours" is on. Nil when the setting is off.
     private var washColor: Color? {
         guard dynamicColors else { return nil }
         guard let uiColor = LCAppIconColor.mainColor(for: model.appInfo, darkModeIcon: darkModeIcon) else { return nil }
@@ -238,7 +238,7 @@ struct LCAppBanner: View {
                     HStack(spacing: 5) {
                         ProgressView()
                             .controlSize(.mini)
-                            .tint(LCTheme.onAccent)
+                            .tint(LCTheme.onInk)
                         if kind == .capsule {
                             Text("\(Int((model.signProgress * 100).rounded()))%")
                                 .font(.footnote.weight(.semibold))
@@ -258,10 +258,10 @@ struct LCAppBanner: View {
                         .frame(width: 38, height: 38)
                 }
             }
-            .foregroundStyle(LCTheme.onAccent)
+            .foregroundStyle(LCTheme.onInk)
             .padding(.horizontal, kind == .capsule ? 14 : 0)
             .frame(minHeight: 38)
-            .lcGlassChip(kind == .capsule ? .capsule : .circle, tint: LCTheme.accent)
+            .lcGlassChip(kind == .capsule ? .capsule : .circle, tint: LCTheme.ink)
             .padding(3)
             .contentShape(Rectangle())
             .opacity(model.isAppRunning ? 0.4 : 1)

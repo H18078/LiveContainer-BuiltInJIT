@@ -72,7 +72,7 @@ struct LCContainerView : View {
                                 .lineLimit(1)
                         }
                         LCDivider(leadingInset: LCTheme.cardPadding)
-                        LiquidSwitch("lc.container.isolateAppGroup".loc, isOn: $container.isolateAppGroup, style: .lc)
+                        LiquidSwitch("lc.container.isolateAppGroup".loc, isOn: $container.isolateAppGroup)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                             .onChange(of: container.isolateAppGroup) { _, _ in
@@ -103,7 +103,7 @@ struct LCContainerView : View {
 
                 LCSection {
                     LCRowGroup {
-                        LiquidSwitch("lc.container.spoofIdentifierForVendor".loc, isOn: $container.spoofIdentifierForVendor, style: .lc)
+                        LiquidSwitch("lc.container.spoofIdentifierForVendor".loc, isOn: $container.spoofIdentifierForVendor)
                             .padding(.horizontal, LCTheme.cardPadding)
                             .padding(.vertical, 6)
                             .onChange(of: container.spoofIdentifierForVendor) { _, _ in

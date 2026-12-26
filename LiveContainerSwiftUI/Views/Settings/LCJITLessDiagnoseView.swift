@@ -192,6 +192,10 @@ struct LCJITLessDiagnoseView : View {
         if loaded {
             LCPage(spacing: LCTheme.s6) {
                 LCSection {
+                    StatusTimeline(steps: diagnoseSteps)
+                }
+
+                LCSection {
                     LCRowGroup {
                         LCRow(title: "lc.jitlessDiag.bundleId".loc) {
                             Text(Bundle.main.bundleIdentifier ?? "lc.common.unknown".loc)
@@ -329,6 +333,37 @@ struct LCJITLessDiagnoseView : View {
                 onAppear()
             }
         }
+    }
+
+    /// The three checks the page is about, as a SwiftPieces status timeline.
+    private var diagnoseSteps: [StatusTimeline.Step] {
+        var steps: [StatusTimeline.Step] = []
+        steps.append(.init(
+            "lc.jitlessDiag.certDataFound".loc,
+            detail: certificateDataFound ? (certificatePasswordFound ? "lc.jitlessDiag.certPassFound".loc : nil) : nil,
+            status: certificateDataFound ? .complete : .pending
+        ))
+        let certStatus: StatusTimeline.Status
+        if !certificateDataFound {
+            certStatus = .pending
+        } else if certificateStatus == -1 {
+            certStatus = .current
+        } else if certificateStatus == 0 {
+            certStatus = .complete
+        } else {
+            certStatus = .failed
+        }
+        steps.append(.init(
+            "lc.jitlessDiag.certificateStatus".loc,
+            detail: certificateValidateUntil ?? certTeamId,
+            status: certStatus
+        ))
+        steps.append(.init(
+            "lc.jitlessDiag.appGroupAccessible".loc,
+            detail: appGroupId,
+            status: appGroupAccessible ? .complete : .failed
+        ))
+        return steps
     }
 
     private var storeNameText: String {

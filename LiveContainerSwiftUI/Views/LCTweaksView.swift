@@ -188,7 +188,7 @@ struct LCTweakFolderView : View {
                 LiquidSwitch(isOn: Binding(
                     get: { tweakItem.isEnabled },
                     set: { setTweakEnabled(tweakItem: tweakItem, enabled: $0) }
-                ), style: .lc)
+                ))
             }
         }
         .opacity(tweakItem.isEnabled ? 1 : 0.55)

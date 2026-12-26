@@ -204,7 +204,7 @@ struct MultitaskAppWindow: View {
                         Label("lc.common.copy".loc, systemImage: "doc.on.doc")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.elastic(.lcSecondary))
+                    .buttonStyle(.elastic(.raised))
                 }
                 Button {
                     requestSceneDestruction(isManual: true)
@@ -212,7 +212,7 @@ struct MultitaskAppWindow: View {
                     Text("lc.common.close".loc)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.elastic(.lcPrimary))
+                .buttonStyle(.elastic(.signal))
             }
             .padding(LCTheme.pagePadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
