@@ -48,6 +48,11 @@ enum LCBuiltInJIT {
 
     static var hasPairing: Bool { pairingData != nil }
 
+    /// Whether LiveContainer itself is signed with get-task-allow, the
+    /// entitlement a debugger needs to attach to a process: StikJIT's guide
+    /// asks the host to check it before starting the helper.
+    static var hostHasGetTaskAllow: Bool { LCJITHostHasGetTaskAllow() }
+
     static func importPairing(from url: URL) throws {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -133,6 +138,37 @@ enum LCBuiltInJIT {
         return (ok, summary, log)
     }
 
+    /// What the helper reports for Settings > JIT (op "status"): whether the
+    /// device has TXM/SPTM (nil when it can't tell) and what the developer
+    /// disk image cache holds.
+    struct HelperStatus {
+        let txmPresent: Bool?
+        let ddiFiles: Int
+        let ddiBytes: Int64
+    }
+
+    /// Asks the helper for its status. Blocking: call off the main thread.
+    static func helperStatusBlocking(timeout: TimeInterval = 15) -> HelperStatus? {
+        var error: NSError?
+        guard let reply = LCJITHelperRun(["op": "status"], timeout, &error) else { return nil }
+        let txm = reply["txm"] as? Bool
+        let files = (reply["ddiFiles"] as? NSNumber)?.intValue ?? 0
+        let bytes = (reply["ddiBytes"] as? NSNumber)?.int64Value ?? 0
+        return HelperStatus(txmPresent: txm, ddiFiles: files, ddiBytes: bytes)
+    }
+
+    /// Asks the helper to forget the cached developer disk image files
+    /// (StikJIT.resetCachedDDI); the next preparation downloads them again.
+    /// Blocking: call off the main thread.
+    static func resetDDICacheBlocking(timeout: TimeInterval = 30) -> (ok: Bool, summary: String) {
+        var error: NSError?
+        guard let reply = LCJITHelperRun(["op": "resetddi"], timeout, &error) else {
+            return (false, error?.localizedDescription ?? "The JIT helper did not answer.")
+        }
+        let ok = (reply["ok"] as? Bool) ?? false
+        return (ok, (reply["summary"] as? String) ?? "")
+    }
+
     /// The "script" string the helper takes: the app's own script (base64 of
     /// its text, as jitLaunchScriptJs keeps it) when there is one, else the
     /// default picked in Settings > JIT ("universal", or "legacy").
@@ -147,6 +183,9 @@ enum LCBuiltInJIT {
     /// while LiveContainer (this process) starts the helper to attach to its
     /// pid (`jitLaunch(withPID:)`). Throws a String (Error) on what's missing.
     static func prepareMultitask(script: String?) async throws {
+        guard hostHasGetTaskAllow else {
+            throw "lc.jit.builtin.noGetTaskAllow".loc
+        }
         guard hasPairing else {
             throw "lc.jit.builtin.needPairing".loc
         }

@@ -49,8 +49,12 @@ No StikDebug app is needed for this path.
    should say *Connected*.
 5. **Prepare JIT** once: the helper reaches the device through the tunnel and
    downloads and mounts Apple's developer disk image (needs network the first
-   time; cached in the helper's `Library/StikJIT`). The result shows whether
-   the device has TXM.
+   time; cached in the helper's `Library/StikJIT`). Next to the result, the
+   page shows **TXM / SPTM** (*Present*, *Not Present*, *Unknown*: from
+   `StikJIT.isTXMPresent` in the helper) and the **DDI Cache** (how much is
+   cached); **Reset Developer Disk Image** removes the cached files
+   (`StikJIT.resetCachedDDI`), so the next preparation downloads them again.
+   Importing or removing the pairing file clears a shown *Ready*.
 6. Pick the script JIT apps get: **Default JIT script** — *Universal*
    (`brk #0xf00d`, most emulators and games) or *Legacy* (`brk #0x69`, crate
    and the other legacy-script apps). An app with its own script in
@@ -127,6 +131,18 @@ Multitask: runApp → LCBuiltInJIT.prepareMultitask (pairing, tunnel; sets the
 | `Scripts/fetch-stikjit.sh` | Clones StikJIT 2.0.1 and builds it into `Frameworks/` (not committed): Xcode + `xcodegen` |
 | `Scripts/stikjit-address.patch` | The one change to StikJIT 2.0.1: full-width addresses in the blessing `M` packets (see below) |
 | `xcconfigs/LCJITHelper.xcconfig` | Bundle id: the app's, `.LCJITHelper` |
+
+## Checks, like StikJIT's integration guide
+
+StikJIT's `INTEGRATION.md` asks the host to check its own `get-task-allow`
+before it starts the helper (`SecTaskCopyValueForEntitlement`; looked up with
+`dlsym` in `LCJITHelperLauncher.m`, `LCJITHostHasGetTaskAllow()`). LiveContainer
+does that (and iOS 17.4, and the pairing file) before a classic/multitask
+launch (`LCBuiltInJIT.hostHasGetTaskAllow` in `LCAppListView.builtInClassicJIT`
+and `LCBuiltInJIT.prepareMultitask`) and before **Prepare JIT**. What stays
+deliberately different from the guide: the script is a user setting here (the
+guide assumes one app with one fixed protocol), and the pairing file lives in
+`Library/StikJIT/pairingFile.plist` rather than `Documents/StikJIT`.
 
 ## Notes and known limits
 

@@ -61,6 +61,35 @@ BOOL LCJITHelperAvailable(void) {
     return LCJITHelperBundle().bundleIdentifier != nil;
 }
 
+/// get-task-allow of this process: SecTaskCreateFromSelf +
+/// SecTaskCopyValueForEntitlement, looked up with dlsym so nothing here links
+/// Security directly (the helper's framework search does not need it either).
+BOOL LCJITHostHasGetTaskAllow(void) {
+    static int cached = -1;
+    if (cached != -1) return cached == 1;
+    BOOL allowed = NO;
+    void *security = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_NOW);
+    typedef void *(*CreateFromSelfFn)(CFAllocatorRef);
+    typedef CFTypeRef (*CopyValueFn)(void *, CFStringRef, CFErrorRef *);
+    CreateFromSelfFn createTask = security ? (CreateFromSelfFn)dlsym(security, "SecTaskCreateFromSelf") : NULL;
+    CopyValueFn copyValue = security ? (CopyValueFn)dlsym(security, "SecTaskCopyValueForEntitlement") : NULL;
+    if (createTask && copyValue) {
+        void *task = createTask(kCFAllocatorDefault);
+        if (task) {
+            CFTypeRef value = copyValue(task, CFSTR("get-task-allow"), NULL);
+            if (value) {
+                if (CFGetTypeID(value) == CFBooleanGetTypeID()) {
+                    allowed = CFBooleanGetValue((CFBooleanRef)value);
+                }
+                CFRelease(value);
+            }
+            CFRelease(task);
+        }
+    }
+    cached = allowed ? 1 : 0;
+    return allowed;
+}
+
 static NSUserDefaults *LCJITSharedDefaults(void) {
     NSString *group = [LCSharedUtils appGroupID];
     return group.length ? [[NSUserDefaults alloc] initWithSuiteName:group] : nil;

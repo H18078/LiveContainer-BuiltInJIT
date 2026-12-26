@@ -26,6 +26,12 @@ FOUNDATION_EXPORT NSString *LCJITPairingPath(void);
 /// Whether LCJITHelper.appex is in this app's bundle.
 FOUNDATION_EXPORT BOOL LCJITHelperAvailable(void);
 
+/// Whether this process (the host app, LiveContainer itself) is signed with
+/// get-task-allow -- the entitlement a debugger can attach to. StikJIT's
+/// integration guide asks the host to check it before it starts the helper or
+/// attaches anything (SecTaskCopyValueForEntitlement; Security framework SPI).
+FOUNDATION_EXPORT BOOL LCJITHostHasGetTaskAllow(void);
+
 /// Where LiveContainer's "low hole probe flag" is (LCBootstrap.m, classic
 /// launch): the helper's universal script writes 1 there, through the debugger,
 /// when the app makes its brk #0x69 attach probe, so LiveContainer lets the low

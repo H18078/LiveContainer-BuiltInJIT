@@ -24,6 +24,15 @@ struct LCBuiltInJITSettingsView: View {
     @State private var prepared: Bool? = nil
     @State private var preparedText = ""
 
+    /// From the helper's "status" op: TXM/SPTM (nil = unknown when answered,
+    /// before the first answer statusLoaded is false) and the developer disk
+    /// image cache.
+    @State private var statusLoaded = false
+    @State private var txmPresent: Bool? = nil
+    @State private var ddiFiles = 0
+    @State private var ddiBytes: Int64 = 0
+    @State private var resetting = false
+
     @State private var errorMessage = ""
     @State private var errorShown = false
 
@@ -78,6 +87,10 @@ struct LCBuiltInJITSettingsView: View {
             Section {
                 statusRow(ok: prepared == true, unknown: prepared == nil,
                           title: "lc.jit.builtin.ddi".loc, value: preparedValue)
+                statusRow(ok: txmPresent == true, unknown: txmPresent != true,
+                          title: "lc.jit.builtin.txm".loc, value: txmText)
+                statusRow(ok: ddiFiles > 0, unknown: ddiFiles == 0,
+                          title: "lc.jit.builtin.ddiCache".loc, value: cacheText)
                 Button {
                     prepare()
                 } label: {
@@ -87,7 +100,17 @@ struct LCBuiltInJITSettingsView: View {
                         if preparing { ProgressView() }
                     }
                 }
-                .disabled(preparing || !pairingImported)
+                .disabled(preparing || resetting || !pairingImported)
+                Button {
+                    resetDDI()
+                } label: {
+                    HStack {
+                        Text("lc.jit.builtin.resetDDI".loc)
+                        Spacer()
+                        if resetting { ProgressView() }
+                    }
+                }
+                .disabled(preparing || resetting || ddiFiles == 0)
             } header: {
                 Text("lc.jit.builtin.ddi".loc)
             } footer: {
@@ -136,12 +159,17 @@ struct LCBuiltInJITSettingsView: View {
         }
         .task {
             await checkTunnel()
+            refreshStatus()
         }
         .betterFileImporter(isPresented: $importing, types: [.data], multiple: false, callback: { fileUrls in
             guard let url = fileUrls.first else { return }
             do {
                 try LCBuiltInJIT.importPairing(from: url)
                 pairingImported = true
+                // A different pairing file: whatever was prepared for the old
+                // one no longer counts.
+                prepared = nil
+                preparedText = ""
             } catch {
                 showError(error.localizedDescription)
             }
@@ -198,6 +226,19 @@ struct LCBuiltInJITSettingsView: View {
         return prepared == true ? "lc.jit.builtin.ready".loc : "lc.jit.builtin.notPrepared".loc
     }
 
+    private var txmText: String {
+        guard statusLoaded else { return "lc.jit.builtin.checking".loc }
+        guard let txmPresent else { return "lc.jit.builtin.txmUnknown".loc }
+        return txmPresent ? "lc.jit.builtin.txmPresent".loc : "lc.jit.builtin.txmNotPresent".loc
+    }
+
+    private var cacheText: String {
+        guard statusLoaded else { return "lc.jit.builtin.checking".loc }
+        guard ddiFiles > 0 else { return "lc.jit.builtin.cacheNone".loc }
+        let size = ByteCountFormatter.string(fromByteCount: ddiBytes, countStyle: .file)
+        return "lc.jit.builtin.cacheValue %@".localizeWithFormat(size)
+    }
+
     // MARK: - Actions
 
     @MainActor
@@ -208,8 +249,43 @@ struct LCBuiltInJITSettingsView: View {
         checkingTunnel = false
     }
 
+    /// The helper's "status": TXM/SPTM and the developer disk image cache.
+    private func refreshStatus() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let status = LCBuiltInJIT.helperStatusBlocking()
+            DispatchQueue.main.async {
+                statusLoaded = true
+                txmPresent = status?.txmPresent
+                ddiFiles = status?.ddiFiles ?? 0
+                ddiBytes = status?.ddiBytes ?? 0
+            }
+        }
+    }
+
+    private func resetDDI() {
+        guard !resetting, !preparing else { return }
+        resetting = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = LCBuiltInJIT.resetDDICacheBlocking()
+            DispatchQueue.main.async {
+                resetting = false
+                if result.ok {
+                    prepared = nil
+                    preparedText = ""
+                    refreshStatus()
+                } else {
+                    showError(result.summary.isEmpty ? "lc.jit.builtin.resetDDI".loc : result.summary)
+                }
+            }
+        }
+    }
+
     private func prepare() {
         guard !preparing, pairingImported else { return }
+        guard LCBuiltInJIT.hostHasGetTaskAllow else {
+            showError("lc.jit.builtin.noGetTaskAllow".loc)
+            return
+        }
         preparing = true
         preparedText = ""
         DispatchQueue.global(qos: .userInitiated).async {
@@ -219,6 +295,7 @@ struct LCBuiltInJITSettingsView: View {
                 if result.ok {
                     prepared = true
                     preparedText = result.summary
+                    refreshStatus()
                 } else {
                     prepared = false
                     preparedText = ""

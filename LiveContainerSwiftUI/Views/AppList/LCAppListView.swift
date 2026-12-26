@@ -1095,6 +1095,10 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             await MainActor.run { showError("lc.jit.builtin.noIOS".loc) }
             return
         }
+        guard LCBuiltInJIT.hostHasGetTaskAllow else {
+            await MainActor.run { showError("lc.jit.builtin.noGetTaskAllow".loc) }
+            return
+        }
         guard LCBuiltInJIT.hasPairing else {
             await MainActor.run { showError("lc.jit.builtin.needPairing".loc) }
             return

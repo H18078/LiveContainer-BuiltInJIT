@@ -15,7 +15,9 @@
 // a request with NSExtension's private calls). One request, one reply, each the
 // item's userInfo:
 //
-//   in:  "op": "enable" (the default) or "prepare"; "pairing", the pairing
+//   in:  "op": "enable" (the default), "prepare", "resetddi" (removes the
+//        cached developer disk image files) or "status" (TXM/SPTM presence and
+//        the cache's file count and size, for Settings); "pairing", the pairing
 //        file's bytes; "port", the Remote Pairing service's port, when
 //        LiveContainer has found it (otherwise StikJIT looks for it itself);
 //        for enable, "pid", the process to attach to, and "script":
@@ -55,6 +57,11 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
                 let log: (String) -> Void = { lines.append($0) }
                 switch request["op"] as? String ?? "enable" {
                 case "prepare": reply["summary"] = try Self.prepare(request, log: log)
+                case "resetddi": reply["summary"] = try Self.resetDDI(log: log)
+                case "status":
+                    let status = Self.status()
+                    reply["summary"] = status.summary
+                    reply.merge(status.fields) { _, new in new }
                 default: reply["summary"] = try Self.enable(request, log: log)
                 }
                 reply["ok"] = true
@@ -164,6 +171,55 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
                 throw LCJITHelperError("StikJIT gave an answer this helper doesn't know")
             }
         }
+        #else
+        throw LCJITHelperError("this helper was built without StikJIT (Simulator builds have none)")
+        #endif
+    }
+
+    /// Settings > JIT asks this when it opens (op "status"): whether the device
+    /// has TXM/SPTM (nil when StikJIT can't tell), and what the developer disk
+    /// image cache holds (how many of its five files are there, and their size).
+    private struct HelperStatus {
+        let summary: String
+        var fields: [String: Any] = [:]
+    }
+
+    private static func status() -> HelperStatus {
+        var status = HelperStatus(summary: "status")
+        #if canImport(StikJIT)
+        if let txm = StikJIT.isTXMPresent {
+            status.fields["txm"] = txm
+        }
+        let paths = ddiPaths
+        var files = 0
+        var bytes: Int64 = 0
+        for path in [paths.imagePath, paths.trustcachePath, paths.manifestPath, paths.cryptexInfoPath, paths.rootHashPath] {
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: path),
+                  let size = attributes[.size] as? NSNumber,
+                  size.int64Value > 0 else { continue }
+            files += 1
+            bytes += size.int64Value
+        }
+        status.fields["ddiFiles"] = files
+        status.fields["ddiBytes"] = bytes
+        let txm: String
+        if let present = status.fields["txm"] as? Bool {
+            txm = present ? "present" : "not present"
+        } else {
+            txm = "unknown"
+        }
+        status.summary = "txm \(txm), ddi cache \(files) file(s), \(bytes) bytes"
+        #endif
+        return status
+    }
+
+    /// Settings > JIT's Reset Developer Disk Image: removes the cached files
+    /// (StikJIT.removeCachedFiles; the next preparation downloads them again).
+    private static func resetDDI(log: (String) -> Void) throws -> String {
+        #if canImport(StikJIT)
+        try StikJIT.resetCachedDDI(at: ddiPaths)
+        log("removed the cached developer disk image files")
+        return "developer disk image cache removed"
         #else
         throw LCJITHelperError("this helper was built without StikJIT (Simulator builds have none)")
         #endif
