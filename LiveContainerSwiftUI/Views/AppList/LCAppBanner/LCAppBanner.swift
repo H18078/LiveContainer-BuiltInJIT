@@ -93,25 +93,27 @@ struct LCAppBanner: View {
     // MARK: - Cards
 
     private var listCard: some View {
-        SwipeActionRow(id: model.bundleIdentifier, trailing: listSwipeActions) {
-            listCardContent
+        Group {
+            if model.uiIsShared {
+                SwipeActionRow(id: model.bundleIdentifier, trailing: [
+                    .init("lc.tabView.settings".loc, systemImage: "gear", tint: LCTheme.ink) { openSettings() }
+                ]) {
+                    listCardContent
+                }
+            } else {
+                SwipeActionRow(id: model.bundleIdentifier, trailing: [
+                    .init("lc.tabView.settings".loc, systemImage: "gear", tint: LCTheme.ink) { openSettings() },
+                    .init("lc.appBanner.uninstall".loc, systemImage: "trash", tint: LCTheme.destructive, role: .destructive) {
+                        confirmUninstall = true
+                    }
+                ]) {
+                    listCardContent
+                }
+            }
         }
         .onTapGesture { openSettings() }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text("lc.tabView.settings".loc)) { openSettings() }
-    }
-
-    /// Swipe actions on the list row: settings, and uninstall for private apps.
-    private var listSwipeActions: [SwipeActionRow.Action] {
-        var actions: [SwipeActionRow.Action] = [
-            .init("lc.tabView.settings".loc, systemImage: "gear", tint: LCTheme.ink) { openSettings() }
-        ]
-        if !model.uiIsShared {
-            actions.append(.init("lc.appBanner.uninstall".loc, systemImage: "trash", tint: LCTheme.destructive, role: .destructive) {
-                confirmUninstall = true
-            })
-        }
-        return actions
     }
 
     private var listCardContent: some View {
