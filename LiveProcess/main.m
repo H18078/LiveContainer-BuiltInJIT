@@ -68,6 +68,11 @@ int LiveProcessMain(int argc, char *argv[]) {
     [lcUserDefaults setObject:appInfo[@"launchAppUrlScheme"] forKey:@"launchAppUrlScheme"];
     [lcUserDefaults setObject:appInfo[@"selected"] forKey:@"selected"];
     [lcUserDefaults setObject:appInfo[@"selectedContainer"] forKey:@"selectedContainer"];
+    // Built-in StikJIT: wait for the debugger before the guest loads, as asked
+    // in the extension request.
+    if ([appInfo[@"builtInJITWait"] boolValue]) {
+        [lcUserDefaults setBool:YES forKey:@"LCBuiltInJITShared"];
+    }
     
     bool access = false;
     NSArray* bookmarks = appInfo[@"bookmarks"];

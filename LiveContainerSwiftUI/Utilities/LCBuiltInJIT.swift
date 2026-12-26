@@ -259,9 +259,15 @@ enum LCBuiltInJIT {
         case .down:
             throw "lc.jit.builtin.vpnOffMsg".loc
         }
+        let payload = scriptPayload(perAppBase64: script, appBundlePath: appBundlePath)
         let defaults = LCUtils.appGroupUserDefault
-        defaults.set(scriptPayload(perAppBase64: script, appBundlePath: appBundlePath), forKey: sharedScriptKey)
+        defaults.set(payload, forKey: sharedScriptKey)
         defaults.set(true, forKey: sharedPendingKey)
+        // A copy in this process's own defaults as well: AppSceneViewController
+        // hands it to LiveProcess in the extension request, so the wait works
+        // even if the app group isn't shared by the signing.
+        UserDefaults.standard.set(payload, forKey: sharedScriptKey)
+        UserDefaults.standard.set(true, forKey: sharedPendingKey)
     }
 
     /// LiveProcess is no longer waited for: the helper failed to start.
@@ -269,5 +275,7 @@ enum LCBuiltInJIT {
         let defaults = LCUtils.appGroupUserDefault
         defaults.removeObject(forKey: sharedPendingKey)
         defaults.removeObject(forKey: sharedScriptKey)
+        UserDefaults.standard.removeObject(forKey: sharedPendingKey)
+        UserDefaults.standard.removeObject(forKey: sharedScriptKey)
     }
 }

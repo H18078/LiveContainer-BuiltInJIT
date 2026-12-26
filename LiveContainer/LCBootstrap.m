@@ -1079,13 +1079,16 @@ int LiveContainerMain(int argc, char *argv[]) {
                 LCBuiltInJITWatchHoleRelease(2.5);
             }
             NSLog(@"[LCBootstrap] built-in StikJIT: debugger attached");
-        } else if (isLiveProcess && [lcSharedDefaults boolForKey:@"LCBuiltInJITShared"]) {
+        } else if (isLiveProcess && ([lcSharedDefaults boolForKey:@"LCBuiltInJITShared"] || [lcUserDefaults boolForKey:@"LCBuiltInJITShared"])) {
             NSString *waitError = nil;
             NSLog(@"[LCBootstrap] built-in StikJIT: waiting for the debugger (multitask)");
             BOOL waited = LCJITWaitForDebugger(600, &waitError);
             [lcSharedDefaults removeObjectForKey:@"LCBuiltInJITShared"];
             [lcSharedDefaults removeObjectForKey:@"LCBuiltInJITSharedScript"];
             [lcSharedDefaults synchronize];
+            [lcUserDefaults removeObjectForKey:@"LCBuiltInJITShared"];
+            [lcUserDefaults removeObjectForKey:@"LCBuiltInJITSharedScript"];
+            [lcUserDefaults synchronize];
             if (waited) {
                 NSLog(@"[LCBootstrap] built-in StikJIT: debugger attached (multitask)");
             } else {

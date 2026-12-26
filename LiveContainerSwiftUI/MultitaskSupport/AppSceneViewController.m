@@ -64,6 +64,14 @@
         @"bookmarks": bookmarks,
         @"lcHomePath": NSHomeDirectory(),
     }.mutableCopy;
+
+    // Built-in StikJIT: the UI process asked for the debugger wait (prepareMultitask).
+    // Carried in the request so LiveProcess gets it even when the app group isn't shared.
+    if ([NSUserDefaults.standardUserDefaults boolForKey:@"LCBuiltInJITShared"]) {
+        userInfo[@"builtInJITWait"] = @YES;
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:@"LCBuiltInJITShared"];
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:@"LCBuiltInJITSharedScript"];
+    }
     
     NSString* launchAppUrlScheme = [NSUserDefaults.standardUserDefaults stringForKey:@"launchAppUrlScheme"];
     [NSUserDefaults.lcUserDefaults removeObjectForKey:@"launchAppUrlScheme"];
