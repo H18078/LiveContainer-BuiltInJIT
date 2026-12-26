@@ -21,68 +21,89 @@ struct LCMultitaskSettingView: View {
     @AppStorage("LCRedirectURLToHost", store: LCUtils.appGroupUserDefault) var redirectURLToHost = false
     
     var body: some View {
-        List {
-            Section {
-                if(UIApplication.shared.supportsMultipleScenes) {
-                    Picker(selection: $multitaskMode) {
-                        Text("lc.settings.multitaskMode.virtualWindow".loc).tag(MultitaskMode.virtualWindow)
-                        Text("lc.settings.multitaskMode.nativeWindow".loc).tag(MultitaskMode.nativeWindow)
-                    } label: {
-                        Text("lc.settings.multitaskMode".loc)
-                    }
-                }
-                Toggle(isOn: $launchInMultitaskMode) {
-                    Text("lc.settings.autoLaunchInMultitaskMode".loc)
-                }
-                
-                if multitaskMode == .virtualWindow {
-                    Toggle(isOn: $launchMultitaskMaximized) {
-                        Text("lc.settings.launchMultitaskMaximized".loc)
-                    }
-                    if launchMultitaskMaximized {
-                        Toggle(isOn: $onlyOneAppOnStage) {
-                            Text("lc.settings.onlyOneAppOnStage".loc)
+        LCPage(spacing: LCTheme.s6) {
+            if UIApplication.shared.supportsMultipleScenes {
+                LCSection {
+                    LCRowGroup {
+                        HStack(spacing: LCTheme.s3) {
+                            Text("lc.settings.multitaskMode".loc)
+                                .font(LCFont.rowTitle)
+                                .foregroundStyle(LCTheme.label)
+                            Spacer(minLength: LCTheme.s2)
+                            Picker("", selection: $multitaskMode) {
+                                Text("lc.settings.multitaskMode.virtualWindow".loc).tag(MultitaskMode.virtualWindow)
+                                Text("lc.settings.multitaskMode.nativeWindow".loc).tag(MultitaskMode.nativeWindow)
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                            .tint(LCTheme.accent)
                         }
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 8)
                     }
-                    Toggle(isOn: $autoEndPiP) {
-                        Text("lc.settings.autoEndPiP".loc)
-                    }
-                    Toggle(isOn: $skipTerminatedScreen) {
-                        Text("lc.settings.skipTerminatedScreen".loc)
-                    }
-                    if skipTerminatedScreen {
-                        Toggle(isOn: $restartTerminatedApp) {
-                            Text("lc.settings.restartTerminatedApp".loc)
-                        }
-                    }
-                    Toggle(isOn: $bottomWindowBar) {
-                        Text("lc.settings.bottomWindowBar".loc)
-                    }
-                    Toggle(isOn: $redirectURLToHost) {
-                        Text("lc.settings.redirectURLToHost".loc)
-                    }
-
                 }
             }
-            
-            Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("lc.settings.dockWidth".loc)
-                            .foregroundColor(.primary)
-                        Spacer()
-                        Text("\(Int(dockWidth))px")
-                            .foregroundColor(.secondary)
-                            .font(.caption)
+
+            LCSection {
+                LCRowGroup {
+                    LiquidSwitch("lc.settings.autoLaunchInMultitaskMode".loc, isOn: $launchInMultitaskMode, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                    if multitaskMode == .virtualWindow {
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LiquidSwitch("lc.settings.launchMultitaskMaximized".loc, isOn: $launchMultitaskMaximized, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
+                        if launchMultitaskMaximized {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LiquidSwitch("lc.settings.onlyOneAppOnStage".loc, isOn: $onlyOneAppOnStage, style: .lc)
+                                .padding(.horizontal, LCTheme.cardPadding)
+                                .padding(.vertical, 6)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LiquidSwitch("lc.settings.autoEndPiP".loc, isOn: $autoEndPiP, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LiquidSwitch("lc.settings.skipTerminatedScreen".loc, isOn: $skipTerminatedScreen, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
+                        if skipTerminatedScreen {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LiquidSwitch("lc.settings.restartTerminatedApp".loc, isOn: $restartTerminatedApp, style: .lc)
+                                .padding(.horizontal, LCTheme.cardPadding)
+                                .padding(.vertical, 6)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LiquidSwitch("lc.settings.bottomWindowBar".loc, isOn: $bottomWindowBar, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LiquidSwitch("lc.settings.redirectURLToHost".loc, isOn: $redirectURLToHost, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
                     }
-                    Slider(value: $dockWidth, in: 20...120) {
-                        Text("lc.settings.dockWidth".loc)
-                    }
-                    .tint(.accentColor)
                 }
-                .padding(.vertical, 4)
-                Toggle(isOn: $hideCollapsedDock) {
-                    Text("lc.settings.hideCollapsedDock".loc)
+            }
+
+            LCSection {
+                LCCard {
+                    VStack(alignment: .leading, spacing: LCTheme.s4) {
+                        HStack {
+                            Text("lc.settings.dockWidth".loc)
+                                .font(LCFont.rowTitle)
+                                .foregroundStyle(LCTheme.label)
+                            Spacer()
+                            Text("\(Int(dockWidth))px")
+                                .font(.footnote.monospacedDigit())
+                                .foregroundStyle(LCTheme.secondaryLabel)
+                        }
+                        Slider(value: $dockWidth, in: 20...120) {
+                            Text("lc.settings.dockWidth".loc)
+                        }
+                        .tint(LCTheme.accent)
+                        LiquidSwitch("lc.settings.hideCollapsedDock".loc, isOn: $hideCollapsedDock, style: .lc)
+                    }
                 }
             }
         }

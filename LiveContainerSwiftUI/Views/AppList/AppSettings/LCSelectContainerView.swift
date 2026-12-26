@@ -20,21 +20,31 @@ struct LCSelectContainerView : View{
     @EnvironmentObject private var sharedModel : SharedModel
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List(selection: $multiSelection) {
                 ForEach(unusedContainers, id: \.folderName) { container in
-                    VStack(alignment: .leading) {
-                        Text(container.name)
-                        Text("\(container.folderName) - \(container.appIdentifier ?? "lc.container.selectUnused.unknownApp".loc)")
-                            .font(.footnote)
-                            .foregroundStyle(.gray)
+                    HStack(spacing: LCTheme.s3) {
+                        LCIconTile(systemImage: "internaldrive", tint: LCTheme.accent)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(container.name)
+                                .font(LCFont.rowTitle)
+                                .foregroundStyle(LCTheme.label)
+                            Text("\(container.folderName) · \(container.appIdentifier ?? "lc.container.selectUnused.unknownApp".loc)")
+                                .font(LCFont.caption)
+                                .foregroundStyle(LCTheme.secondaryLabel)
+                                .lineLimit(1)
+                        }
                     }
+                    .padding(.vertical, 2)
                 }
                 if unusedContainers.count == 0 {
-                    Text("lc.container.selectUnused.noUnused".loc)
+                    LCRow(title: "lc.container.selectUnused.noUnused".loc, systemImage: "tray", iconTint: LCTheme.secondaryLabel)
                 }
             }
             .environment(\.editMode, .constant(.active))
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .lcPageBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -51,6 +61,7 @@ struct LCSelectContainerView : View{
                             delegate.addContainers(containers: multiSelection)
                         } label: {
                             Text("lc.common.done".loc)
+                                .fontWeight(.semibold)
                         }
                     }
                 }
@@ -62,7 +73,6 @@ struct LCSelectContainerView : View{
         .onAppear() {
             loadUnusedContainers()
         }
-        
     }
     
     func loadUnusedContainers() {

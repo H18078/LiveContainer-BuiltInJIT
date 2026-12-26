@@ -29,15 +29,20 @@ struct PSTextField: View {
     }
     
     var body: some View {
-        HStack {
+        HStack(spacing: LCTheme.s3) {
             Text(delegate.localize(title))
-            Spacer()
+                .font(LCFont.rowTitle)
+                .foregroundStyle(LCTheme.label)
+            Spacer(minLength: LCTheme.s2)
             TextField("", text: $val)
                 .onSubmit {
                     delegate.set(key: key, val: val)
                 }
                 .multilineTextAlignment(.trailing)
+                .font(.subheadline)
         }
+        .padding(.horizontal, LCTheme.cardPadding)
+        .padding(.vertical, 14)
     }
     
 }
@@ -93,13 +98,10 @@ struct PSTitleValue: View {
     }
     
     var body: some View {
-        HStack {
-            Text(delegate.localize(title))
-            Spacer()
+        LCRow(title: delegate.localize(title)) {
             Text(delegate.localize(displayValue))
-                .foregroundStyle(.secondary)
+                .font(.subheadline)
         }
-
     }
 }
 
@@ -124,14 +126,25 @@ struct PSMultiValue: View {
     }
     
     var body: some View {
-        Picker(delegate.localize(title), selection: $realValue) {
-            ForEach(values.indices, id:\.self) { i in
-                Text(delegate.localize(titles[i])).tag(values[i])
+        HStack(spacing: LCTheme.s3) {
+            Text(delegate.localize(title))
+                .font(LCFont.rowTitle)
+                .foregroundStyle(LCTheme.label)
+            Spacer(minLength: LCTheme.s2)
+            Picker("", selection: $realValue) {
+                ForEach(values.indices, id:\.self) { i in
+                    Text(delegate.localize(titles[i])).tag(values[i])
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .tint(LCTheme.accent)
+            .onChange(of: realValue) { _, newValue in
+                delegate.set(key: key, val: newValue)
             }
         }
-        .onChange(of: realValue) { newValue in
-            delegate.set(key: key, val: realValue)
-        }
+        .padding(.horizontal, LCTheme.cardPadding)
+        .padding(.vertical, 8)
     }
 }
 
@@ -158,8 +171,10 @@ struct PSToggleSwitch: View {
     }
     
     var body: some View {
-        Toggle(delegate.localize(title), isOn: $realValue)
-            .onChange(of: realValue) { newValue in
+        LiquidSwitch(delegate.localize(title), isOn: $realValue, style: .lc)
+            .padding(.horizontal, LCTheme.cardPadding)
+            .padding(.vertical, 6)
+            .onChange(of: realValue) { _, newValue in
                 delegate.set(key: key, val: newValue ? trueValue : falseValue)
             }
     }
@@ -189,7 +204,9 @@ struct PSSlider : View {
                 delegate.set(key: key, val: realValue)
             }
         })
-        
+        .tint(LCTheme.accent)
+        .padding(.horizontal, LCTheme.cardPadding)
+        .padding(.vertical, 12)
     }
 }
 
@@ -208,8 +225,9 @@ struct PSChildPane: View {
             AppPreferencePageView(preferencePlistURL: rootPlistUrl, bundleId: bundleId, containerURL: containerURL, settingsBundle: settingsBundle)
                 .navigationTitle(delegate.localize(title))
         } label: {
-            Text(delegate.localize(title))
+            LCRow(title: delegate.localize(title), showsChevron: true)
         }
+        .buttonStyle(.plain)
     }
 }
 
@@ -220,14 +238,18 @@ struct PSGroup: View {
     let delegate : LCAppPreferencesDelegate
     
     var body: some View {
-        Section {
-            ForEach(children.indices, id: \.self) { i in
-                children[i]
+        LCSection(
+            title: title.isEmpty ? nil : delegate.localize(title),
+            footer: footerText.isEmpty ? nil : delegate.localize(footerText)
+        ) {
+            LCRowGroup {
+                ForEach(children.indices, id: \.self) { i in
+                    children[i]
+                    if i != children.count - 1 {
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                    }
+                }
             }
-        } header: {
-            Text(delegate.localize(title))
-        } footer: {
-            Text(delegate.localize(footerText))
         }
     }
     
@@ -320,12 +342,16 @@ struct AppPreferencePageView : View {
     }
     
     var body: some View {
-            Form {
-                ForEach(children.indices, id: \.self) { i in
-                    children[i]
-                }
+        LCPage(spacing: LCTheme.s6) {
+            if let errorInfo {
+                Text(errorInfo)
+                    .font(LCFont.caption)
+                    .foregroundStyle(LCTheme.destructive)
             }
-
+            ForEach(children.indices, id: \.self) { i in
+                children[i]
+            }
+        }
     }
 }
 

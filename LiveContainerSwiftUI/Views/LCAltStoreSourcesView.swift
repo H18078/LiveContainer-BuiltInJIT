@@ -496,54 +496,52 @@ struct LCSourcesView: View {
     @State private var isViewAppeared = false
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Group {
                 if viewModel.sources.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "link.badge.plus")
-                            .font(.system(size: 48))
-                            .foregroundColor(.secondary)
-                        Text("lc.sources.empty".loc)
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                    OutcomeScreen(
+                        outcome: .empty,
+                        title: "lc.tabView.sources".loc,
+                        message: "lc.sources.empty".loc,
+                        primaryTitle: "lc.sources.addSource".loc,
+                        primaryAction: { isManagingSources = true },
+                        style: .lc
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .lcPageBackground()
                 } else {
-                    ScrollView {
-                        LazyVStack(spacing: 16) {
-                            ForEach(viewModel.sources, id: \.id) { item in
-                                let apps = filteredApps(for: item)
-                                AltStoreSourceSectionView(
-                                    item: item,
-                                    filteredApps: apps,
-                                    isFiltering: isFiltering,
-                                    isExpanded: expandedSources.contains(item.id),
-                                    onRefresh: { Task { await viewModel.refreshSource(item) } },
-                                    onInstall: install(app:),
-                                    onRemove: { sourcePendingRemoval = item },
-                                    toggleExpanded: { toggleExpansion(for: item.id) }
-                                )
-                                .padding(.horizontal)
-                                .animation(.easeInOut, value: apps.count)
-                            }
-                            
-                            if totalFilteredAppCount == 0 {
-                                VStack(spacing: 8) {
-                                    Text("lc.sources.section.noApps".loc)
-                                        .foregroundStyle(.gray)
-                                        .multilineTextAlignment(.center)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: 160, alignment: .center)
-                                .padding(.horizontal)
-                            }
+                    LCPage(spacing: LCTheme.s6) {
+                        ForEach(viewModel.sources, id: \.id) { item in
+                            let apps = filteredApps(for: item)
+                            AltStoreSourceSectionView(
+                                item: item,
+                                filteredApps: apps,
+                                isFiltering: isFiltering,
+                                isExpanded: expandedSources.contains(item.id),
+                                onRefresh: { Task { await viewModel.refreshSource(item) } },
+                                onInstall: install(app:),
+                                onRemove: { sourcePendingRemoval = item },
+                                toggleExpanded: { toggleExpansion(for: item.id) }
+                            )
+                            .animation(.easeInOut, value: apps.count)
                         }
-                        .padding(.vertical)
+                        
+                        if totalFilteredAppCount == 0 {
+                            Text("lc.sources.section.noApps".loc)
+                                .font(LCFont.caption)
+                                .foregroundStyle(LCTheme.secondaryLabel)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, LCTheme.s6)
+                        }
+                    }
+                    .refreshable {
+                        await viewModel.refreshAllSources()
                     }
                 }
             }
             .navigationTitle("lc.tabView.sources".loc)
+            .searchable(text: $searchContext.query, placement: .navigationBarDrawer(displayMode: .always))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if viewModel.isRefreshingAll {
@@ -561,7 +559,6 @@ struct LCSourcesView: View {
                 }
             }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
         .alert("lc.common.error".loc, isPresented: Binding<Bool>(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } })
@@ -591,27 +588,15 @@ struct LCSourcesView: View {
             }
         }
         .sheet(isPresented: $isManagingSources) {
-            if #available(iOS 16.0, *) {
-                ManageSourcesSheet(
-                    viewModel: viewModel,
-                    isPresented: $isManagingSources,
-                    onAdd: { rawValue in
-                        await handleAddSource(rawValue)
-                    }
-                )
-                .presentationDetents([.large])
-            } else {
-                ManageSourcesSheet(
-                    viewModel: viewModel,
-                    isPresented: $isManagingSources,
-                    onAdd: { rawValue in
-                        await handleAddSource(rawValue)
-                    }
-                )
-            }
+            ManageSourcesSheet(
+                viewModel: viewModel,
+                isPresented: $isManagingSources,
+                onAdd: { rawValue in
+                    await handleAddSource(rawValue)
+                }
+            )
+            .presentationDetents([.large])
         }
-        .searchable(text: $searchContext.query, placement: .navigationBarDrawer(displayMode: .always))
-
         .onAppear {
             if sharedModel.selectedTab == .sources {
                 viewModel.loadSourcesIfNeeded()
@@ -624,16 +609,16 @@ struct LCSourcesView: View {
                 isViewAppeared = true
             }
         }
-        .onChange(of: sharedModel.selectedTab) { tab in
+        .onChange(of: sharedModel.selectedTab) { _, tab in
             if tab == .sources {
                 viewModel.loadSourcesIfNeeded()
             }
         }
-        .onChange(of: viewModel.sources) { newSources in
+        .onChange(of: viewModel.sources) { _, newSources in
             let newSet = Set(newSources.map { $0.id })
             expandedSources = expandedSources.intersection(newSet)
         }
-        .onChange(of: sharedModel.deepLink) { link in
+        .onChange(of: sharedModel.deepLink) { _, link in
             guard sharedModel.selectedTab == .sources, let link else { return }
             sharedModel.deepLink = nil
             handleURL(url: link)
@@ -695,15 +680,15 @@ struct LCSourcesView: View {
         withAnimation {
             DataManager.shared.model.selectedTab = .apps
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        // The apps tab takes the install request once it is up.
+        Task {
+            try? await Task.sleep(for: .milliseconds(500))
             NotificationCenter.default.post(name: NSNotification.InstallAppNotification, object: ["url": downloadURL])
         }
-
-
     }
     
     private func toggleExpansion(for id: URL) {
-        withAnimation(.easeInOut) {
+        withAnimation(.spring(duration: 0.35, bounce: 0)) {
             if expandedSources.contains(id) {
                 expandedSources.remove(id)
             } else {
@@ -741,70 +726,66 @@ private struct ManageSourcesSheet: View {
     @FocusState private var isManualFieldFocused: Bool
     
     var body: some View {
-        NavigationView {
-            List {
-                Section {
-                    if viewModel.sources.isEmpty {
-                        Text("lc.sources.empty".loc)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(viewModel.sources, id: \.id) { item in
-                            HStack(alignment: .top, spacing: 12) {
-                                SourceIconView(url: resolvedIconURL(for: item))
-                                    .frame(width: 36, height: 36)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(item.displayName)
-                                        .bold()
-                                    Text(item.url.absoluteString)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .textSelection(.enabled)
-                                }
-                            }
-                            .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) {
-                                    sourcePendingRemoval = item
-                                } label: {
-                                    Label("lc.sources.removeSource".loc, systemImage: "trash")
+        NavigationStack {
+            LCPage(spacing: LCTheme.s6) {
+                LCSection(title: "lc.sources.manage.current".loc) {
+                    LCRowGroup {
+                        if viewModel.sources.isEmpty {
+                            LCRow(title: "lc.sources.empty".loc)
+                                .foregroundStyle(LCTheme.secondaryLabel)
+                        } else {
+                            ForEach(Array(viewModel.sources.enumerated()), id: \.element.id) { index, item in
+                                sourceRow(item)
+                                if index != viewModel.sources.count - 1 {
+                                    LCDivider()
                                 }
                             }
                         }
                     }
-                } header: {
-                    Text("lc.sources.manage.current".loc)
                 }
                 
-                Section {
-                    VStack(alignment: .leading, spacing: 12) {
-                        TextField("https://example.com/source.json", text: $manualSourceValue)
-                            .textContentType(.URL)
-                            .keyboardType(.URL)
-                            .autocapitalization(.none)
-                            .disableAutocorrection(true)
-                            .focused($isManualFieldFocused)
-                        
-                        Button {
-                            attemptManualAdd()
-                        } label: {
-                            if isAddingManual {
-                                ProgressView()
-                                    .frame(maxWidth: .infinity)
-                            } else {
-                                Text("lc.sources.addSource".loc)
-                                    .frame(maxWidth: .infinity)
+                LCSection(title: "lc.sources.manage.manual".loc) {
+                    LCCard {
+                        VStack(alignment: .leading, spacing: LCTheme.s4) {
+                            HStack(spacing: LCTheme.s2) {
+                                Image(systemName: "link")
+                                    .foregroundStyle(LCTheme.accent)
+                                TextField("https://example.com/source.json", text: $manualSourceValue)
+                                    .textContentType(.URL)
+                                    .keyboardType(.URL)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                    .font(.subheadline)
+                                    .focused($isManualFieldFocused)
                             }
+                            .padding(.horizontal, LCTheme.s3)
+                            .frame(height: 48)
+                            .background(LCTheme.fill, in: RoundedRectangle(cornerRadius: LCTheme.controlRadius, style: .continuous))
+
+                            Button {
+                                attemptManualAdd()
+                            } label: {
+                                HStack(spacing: LCTheme.s2) {
+                                    if isAddingManual {
+                                        ProgressView()
+                                            .tint(LCTheme.onAccent)
+                                    } else {
+                                        Image(systemName: "plus")
+                                    }
+                                    Text("lc.sources.addSource".loc)
+                                }
+                                .font(.body.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.elastic(.lcPrimary))
+                            .disabled(manualSourceValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isAddingManual)
+                            .opacity(manualSourceValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isAddingManual ? 0.45 : 1)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(manualSourceValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isAddingManual)
                     }
-                    .padding(.vertical, 4)
-                } header: {
-                    Text("lc.sources.manage.manual".loc)
                 }
             }
-            .listStyle(.insetGrouped)
             .navigationTitle("lc.sources.addSource".loc)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("lc.common.close".loc) {
@@ -831,7 +812,41 @@ private struct ManageSourcesSheet: View {
         } message: { item in
             Text("lc.sources.removeConfirmation.message %@".localizeWithFormat(item.displayName))
         }
-        .navigationViewStyle(StackNavigationViewStyle())
+    }
+    
+    private func sourceRow(_ item: AltStoreSourcesViewModel.SourceItem) -> some View {
+        HStack(spacing: LCTheme.s3) {
+            SourceIconView(url: resolvedIconURL(for: item))
+                .frame(width: 40, height: 40)
+                .clipShape(RoundedRectangle(cornerRadius: 40 * 0.225, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.displayName)
+                    .font(LCFont.cardTitle)
+                    .foregroundStyle(LCTheme.label)
+                    .lineLimit(1)
+                Text(item.url.absoluteString)
+                    .font(LCFont.caption)
+                    .foregroundStyle(LCTheme.secondaryLabel)
+                    .lineLimit(1)
+                    .textSelection(.enabled)
+            }
+            Spacer(minLength: LCTheme.s2)
+            Button {
+                sourcePendingRemoval = item
+            } label: {
+                Image(systemName: "trash")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(LCTheme.destructive)
+                    .frame(width: 32, height: 32)
+                    .background(LCTheme.fill, in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("lc.sources.removeSource".loc)
+        }
+        .padding(.horizontal, LCTheme.cardPadding)
+        .padding(.vertical, 10)
     }
     
     private func resolvedIconURL(for item: AltStoreSourcesViewModel.SourceItem) -> URL? {
@@ -871,22 +886,45 @@ private struct AltStoreSourceSectionView: View {
     let onRemove: () -> Void
     let toggleExpanded: () -> Void
     
+    private var showsApps: Bool { isExpanded || isFiltering }
+    
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
+        VStack(alignment: .leading, spacing: LCTheme.s3) {
+            HStack(alignment: .center, spacing: LCTheme.s3) {
                 Button(action: toggleExpanded) {
-                    HStack(spacing: 10) {
-                        Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                            .foregroundStyle(.secondary)
+                    HStack(spacing: LCTheme.s3) {
                         SourceIconView(url: item.primaryIconURL)
-                            .frame(width: 36, height: 36)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                        Text(item.source?.name ?? item.displayName)
-                            .font(.system(.title2).bold())
+                            .frame(width: 44, height: 44)
+                            .clipShape(RoundedRectangle(cornerRadius: 44 * 0.225, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.source?.name ?? item.displayName)
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(LCTheme.label)
+                                .lineLimit(1)
+                            if let subtitle = item.source?.subtitle, !subtitle.isEmpty {
+                                Text(subtitle)
+                                    .font(LCFont.caption)
+                                    .foregroundStyle(LCTheme.secondaryLabel)
+                                    .lineLimit(1)
+                            } else if item.source == nil, let host = item.url.host {
+                                Text(host)
+                                    .font(LCFont.caption)
+                                    .foregroundStyle(LCTheme.secondaryLabel)
+                                    .lineLimit(1)
+                            }
+                        }
+                        Spacer(minLength: LCTheme.s2)
+                        Image(systemName: "chevron.down")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(LCTheme.tertiaryLabel)
+                            .rotationEffect(.degrees(showsApps ? 0 : -90))
                     }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                Spacer()
+                .accessibilityLabel(item.displayName)
+                .accessibilityHint("lc.sources.manage.current".loc)
+
                 if item.isLoading {
                     ProgressView()
                 } else {
@@ -896,38 +934,40 @@ private struct AltStoreSourceSectionView: View {
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .imageScale(.large)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(LCTheme.secondaryLabel)
+                            .frame(width: 32, height: 32)
                     }
+                    .accessibilityLabel(item.displayName)
                 }
             }
             
-            if let subtitle = item.source?.subtitle, !subtitle.isEmpty {
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            } else if item.source == nil, let host = item.url.host {
-                Text(host)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            if let description = item.source?.description, !description.isEmpty {
+                ExpandableText(description, lineLimit: 2, moreLabel: "lc.common.more", lessLabel: "lc.common.less", style: .lc)
+                    .font(LCFont.caption)
+                    .foregroundStyle(LCTheme.secondaryLabel)
             }
             
             if let error = item.error {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("lc.sources.section.error".loc)
-                        .font(.subheadline)
-                        .bold()
-                    Text(error)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    Button("lc.sources.refresh".loc, action: onRefresh)
-                        .font(.footnote)
+                LCCard {
+                    VStack(alignment: .leading, spacing: LCTheme.s2) {
+                        HStack(spacing: LCTheme.s2) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(LCTheme.warning)
+                            Text("lc.sources.section.error".loc)
+                                .font(LCFont.cardTitle)
+                                .foregroundStyle(LCTheme.label)
+                        }
+                        Text(error)
+                            .font(LCFont.caption)
+                            .foregroundStyle(LCTheme.secondaryLabel)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("lc.sources.refresh".loc, action: onRefresh)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(LCTheme.accent)
+                            .buttonStyle(.plain)
+                    }
                 }
-                .padding()
-                .background(
-                    RoundedRectangle(cornerRadius: 18)
-                        .fill(Color(uiColor: UIColor.secondarySystemBackground))
-                )
-            } else if let source = item.source, isExpanded || isFiltering {
+            } else if let source = item.source, showsApps {
                 VStack(spacing: 12) {
                     ForEach(filteredApps[0..<min(50, filteredApps.count)]) { app in
                         LCSourceAppBanner(app: app, source: source, installAction: onInstall)
@@ -935,20 +975,24 @@ private struct AltStoreSourceSectionView: View {
                     if filteredApps.isEmpty {
                         if source.apps.isEmpty || isFiltering {
                             Text("lc.sources.section.noApps".loc)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .font(LCFont.caption)
+                                .foregroundStyle(LCTheme.secondaryLabel)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     } else if filteredApps.count > 50 {
                         Text("lc.sources.section.tooManyApps".loc)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .font(LCFont.caption)
+                            .foregroundStyle(LCTheme.secondaryLabel)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
             } else if item.isLoading {
-                ProgressView("lc.sources.loading".loc)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: LCTheme.s2) {
+                    ProgressView()
+                    Text("lc.sources.loading".loc)
+                        .font(LCFont.caption)
+                        .foregroundStyle(LCTheme.secondaryLabel)
+                }
             }
         }
     }
@@ -960,21 +1004,10 @@ private struct LCSourceAppBanner: View {
     let installAction: (AltStoreSourceApp) -> Void
     
     @AppStorage("dynamicColors") private var dynamicColors = true
-    @Environment(\.colorScheme) var colorScheme
     
-    private var primaryColor: Color {
-        guard dynamicColors else { return Color("FontColor") }
-        return app.tintColor ?? source.tintColor ?? Color("FontColor")
-    }
-    
-    private var textColor: Color {
-        _ = colorScheme == .dark // trigger refresh
-        let color = dynamicColors ? primaryColor : Color("FontColor")
-        return color.readableTextColor()
-    }
-    
-    private var backgroundColor: Color {
-        dynamicColors ? primaryColor.opacity(0.5) : Color("AppBannerBG")
+    private var tint: Color? {
+        guard dynamicColors else { return nil }
+        return app.tintColor ?? source.tintColor
     }
     
     private var metadataText: String {
@@ -982,9 +1015,9 @@ private struct LCSourceAppBanner: View {
             return app.bundleIdentifier
         }
         if let build = latest.buildVersion, !build.isEmpty {
-            return "\(latest.version) (\(build)) • \(app.bundleIdentifier)"
+            return "\(latest.version) (\(build)) · \(app.bundleIdentifier)"
         }
-        return "\(latest.version) • \(app.bundleIdentifier)"
+        return "\(latest.version) · \(app.bundleIdentifier)"
     }
     
     private var subtitleText: String {
@@ -998,64 +1031,61 @@ private struct LCSourceAppBanner: View {
     }
     
     var body: some View {
-        HStack {
-            HStack(alignment: .center, spacing: 12) {
-                SourceIconView(url: app.iconURL)
-                    .frame(width: 60, height: 60)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        Text(app.name)
-                            .font(.system(size: 16)).bold()
-                        if app.isBeta {
-                            Text("lc.sources.badge.beta".loc.uppercased())
-                                .font(.system(size: 9, weight: .heavy))
-                                .foregroundColor(.white)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 3)
-                                .background(Capsule().fill(Color.orange))
-                        }
-                    }
-                    Text(metadataText)
-                        .font(.system(size: 12))
-                        .foregroundColor(textColor)
+        HStack(spacing: LCTheme.s3) {
+            SourceIconView(url: app.iconURL)
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 56 * 0.225, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 5) {
+                    Text(app.name)
+                        .font(LCFont.cardTitle)
+                        .foregroundStyle(LCTheme.label)
                         .lineLimit(1)
-                    if !subtitleText.isEmpty {
-                        Text(subtitleText)
-                            .font(.system(size: 11))
-                            .foregroundColor(textColor)
-                            .lineLimit(1)
+                        .layoutPriority(1)
+                    if app.isBeta {
+                        LCBadge("lc.sources.badge.beta".loc, tint: LCTheme.warning)
                     }
                 }
+                Text(metadataText)
+                    .font(LCFont.caption)
+                    .foregroundStyle(LCTheme.secondaryLabel)
+                    .lineLimit(1)
+                if !subtitleText.isEmpty {
+                    Text(subtitleText)
+                        .font(.caption)
+                        .foregroundStyle(LCTheme.tertiaryLabel)
+                        .lineLimit(1)
+                }
             }
-            .allowsHitTesting(false)
-            Spacer()
+            Spacer(minLength: LCTheme.s1)
             Button {
                 installAction(app)
             } label: {
-                Text("lc.common.install".loc)
-                    .bold()
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-                    .frame(height: 32)
-                    .minimumScaleFactor(0.1)
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.down.circle.fill")
+                    Text("lc.common.install".loc)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(LCTheme.onAccent)
+                .padding(.horizontal, 14)
+                .frame(height: 38)
+                .lcGlassChip(.capsule, tint: LCTheme.accent)
             }
-            .buttonStyle(BasicButtonStyle())
-            .padding()
-            .frame(idealWidth: 70)
-            .frame(height: 32)
-            .fixedSize()
-            .background(
-                Capsule().fill(dynamicColors ? primaryColor : Color("FontColor"))
-            )
-            .clipShape(Capsule())
+            .buttonStyle(.plain)
+            .accessibilityLabel("lc.common.install".loc + " " + app.name)
         }
-        .padding()
-        .frame(height: 88)
-        .background {
-            RoundedRectangle(cornerSize: CGSize(width: 22, height: 22))
-                .fill(backgroundColor)
-        }
+        .padding(14)
+        .background(
+            ZStack {
+                RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous)
+                    .fill(LCTheme.surface)
+                if let tint {
+                    LinearGradient(colors: [tint.opacity(0.18), tint.opacity(0.0)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        .clipShape(RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous))
+                }
+            }
+            .shadow(color: Color.black.opacity(0.06), radius: 16, x: 0, y: 8)
+        )
     }
 }
 
@@ -1063,22 +1093,25 @@ private struct SourceIconView: View {
     let url: URL?
     
     var body: some View {
-        if let url {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .empty:
-                    placeholder
-                case .success(let image):
-                    image.resizable().scaledToFill()
-                case .failure:
-                    placeholder
-                @unknown default:
-                    placeholder
+        Group {
+            if let url {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .empty:
+                        placeholder
+                    case .success(let image):
+                        image.resizable().scaledToFill()
+                    case .failure:
+                        placeholder
+                    @unknown default:
+                        placeholder
+                    }
                 }
+            } else {
+                placeholder
             }
-        } else {
-            placeholder
         }
+        .accessibilityHidden(true)
     }
     
     private var placeholder: some View {

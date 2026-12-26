@@ -39,21 +39,15 @@ struct InstallAnotherLCButton : View {
     
     var body: some View {
         Button {
-            Task { await delegate.installAnotherLC(name: lcName)}
+            Task { await delegate.installAnotherLC(name: lcName) }
         } label: {
-            HStack {
-                Text(lcName)
-                Spacer()
-                if detected {
-                    Text("✓")
-                        .foregroundStyle(.green)
-                } else {
-                    Text("✗")
-                        .foregroundStyle(.gray)
-                }
-
+            LCRow(title: lcName, systemImage: "shippingbox.fill") {
+                Image(systemName: detected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(detected ? LCTheme.success : LCTheme.tertiaryLabel)
             }
         }
+        .buttonStyle(.plain)
+        .accessibilityValue(detected ? "lc.settings.multiLCInstall.installed".loc : "lc.settings.multiLCInstall.notInstalled".loc)
         .onForeground {
             updateInstallStatus()
         }
@@ -80,39 +74,40 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
     let storeName = LCUtils.getStoreName()
 
     var body: some View {
-        Form {
-            Section {
-                InstallAnotherLCButton(lcName: "LiveContainer2", delegate: self)
-                InstallAnotherLCButton(lcName: "LiveContainer3", delegate: self)
-            } header: {
-                Text("lc.settings.multiLCInstall".loc)
+        LCPage(spacing: LCTheme.s6) {
+            LCSection(title: "lc.settings.multiLCInstall".loc) {
+                LCRowGroup {
+                    InstallAnotherLCButton(lcName: "LiveContainer2", delegate: self)
+                    LCDivider()
+                    InstallAnotherLCButton(lcName: "LiveContainer3", delegate: self)
+                }
             }
 
-            Section {
-                ForEach(launchPriorityItems) { item in
-                    Text(item.displayName)
+            LCSection(title: "lc.settings.multiLCLaunchPriority".loc, footer: "lc.settings.multiLCLaunchPriorityDesc".loc) {
+                LCRowGroup {
+                    ForEach(Array(launchPriorityItems.enumerated()), id: \.element.id) { index, item in
+                        priorityRow(item, index: index)
+                        if index != launchPriorityItems.count - 1 {
+                            LCDivider()
+                        }
+                    }
                 }
-                .onMove { source, destination in
-                    launchPriorityItems.move(fromOffsets: source, toOffset: destination)
-                    saveLaunchPriority()
-                }
-            } header: {
-                Text("lc.settings.multiLCLaunchPriority".loc)
-            } footer: {
-                Text("lc.settings.multiLCLaunchPriorityDesc".loc)
             }
-            Section {
-                Toggle(isOn: $useGameCategory) {
-                    Text("lc.settings.multiLCInstall.useGameCategory".loc)
+
+            LCSection(title: "lc.common.miscellaneous".loc) {
+                LCRowGroup {
+                    LiquidSwitch("lc.settings.multiLCInstall.useGameCategory".loc, isOn: $useGameCategory, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                    LCDivider(leadingInset: LCTheme.cardPadding)
+                    LiquidSwitch("lc.settings.multiLCInstall.allowGameMode".loc, isOn: $allowGameMode, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
                 }
-                Toggle(isOn: $allowGameMode) {
-                    Text("lc.settings.multiLCInstall.allowGameMode".loc)
-                }
-            } header: {
-                Text("lc.common.miscellaneous".loc)
             }
         }
-        .environment(\.editMode, .constant(.active))
+        .navigationTitle("lc.settings.multiLC".loc)
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             reloadLaunchPriorityItems()
         }
@@ -142,8 +137,52 @@ struct LCMultiLCManagementView : View, InstallAnotherLCButtonDelegate {
                 ActivityViewController(activityItems: [shareURL])
             }
         }
-        .navigationTitle("lc.settings.multiLC".loc)
-        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func priorityRow(_ item: LaunchPriorityLC, index: Int) -> some View {
+        HStack(spacing: LCTheme.s3) {
+            LCIconTile(systemImage: "app.badge", tint: LCTheme.accent)
+            Text(item.displayName)
+                .font(LCFont.rowTitle)
+                .foregroundStyle(LCTheme.label)
+            Spacer(minLength: LCTheme.s2)
+            Button {
+                moveLaunchPriority(index, offset: -1)
+            } label: {
+                Image(systemName: "chevron.up")
+                    .font(.footnote.weight(.semibold))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(index == 0)
+            .opacity(index == 0 ? 0.3 : 1)
+            .accessibilityLabel("lc.common.moveUp".loc)
+            Button {
+                moveLaunchPriority(index, offset: 1)
+            } label: {
+                Image(systemName: "chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(index == launchPriorityItems.count - 1)
+            .opacity(index == launchPriorityItems.count - 1 ? 0.3 : 1)
+            .accessibilityLabel("lc.common.moveDown".loc)
+        }
+        .foregroundStyle(LCTheme.secondaryLabel)
+        .padding(.horizontal, LCTheme.cardPadding)
+        .padding(.vertical, 6)
+    }
+
+    private func moveLaunchPriority(_ index: Int, offset: Int) {
+        let target = index + offset
+        guard launchPriorityItems.indices.contains(index), launchPriorityItems.indices.contains(target) else { return }
+        withAnimation(.spring(duration: 0.3, bounce: 0)) {
+            launchPriorityItems.swapAt(index, target)
+        }
+        saveLaunchPriority()
     }
     
     private func isInstalled(scheme: String) -> Bool {

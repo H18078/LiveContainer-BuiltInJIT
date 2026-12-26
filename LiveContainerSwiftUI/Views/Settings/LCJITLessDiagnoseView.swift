@@ -22,72 +22,76 @@ struct LCEntitlementView : View {
     
     var body: some View {
         if loaded {
-            Form {
-                Section {
-                    if !isLiveProcess {
-                        HStack {
-                            Text("lc.jitlessDiag.bundleId".loc)
-                            Spacer()
-                            Text(Bundle.main.bundleIdentifier ?? "lc.common.unknown".loc)
-                                .foregroundStyle(entitlementReadSuccess && teamId != nil ? (isBundleIdCorrect ? .green : .red): .gray)
-                                .textSelection(.enabled)
+            LCPage(spacing: LCTheme.s6) {
+                LCSection {
+                    LCRowGroup {
+                        if !isLiveProcess {
+                            LCRow(title: "lc.jitlessDiag.bundleId".loc) {
+                                Text(Bundle.main.bundleIdentifier ?? "lc.common.unknown".loc)
+                                    .font(.subheadline)
+                                    .foregroundStyle(entitlementReadSuccess && teamId != nil ? (isBundleIdCorrect ? LCTheme.success : LCTheme.destructive) : LCTheme.secondaryLabel)
+                                    .textSelection(.enabled)
+                            }
+                            LCDivider(leadingInset: LCTheme.cardPadding)
                         }
-                    }
-                    if entitlementReadSuccess {
-                        if !isLiveProcess && !isBundleIdCorrect && teamId != nil {
-                            HStack {
-                                Text("lc.jitlessDiag.bundleIdExpected".loc)
-                                Spacer()
-                                Text(correctBundleId ?? "lc.common.unknown".loc)
-                                    .foregroundStyle(.gray)
+                        if entitlementReadSuccess {
+                            if !isLiveProcess && !isBundleIdCorrect && teamId != nil {
+                                LCRow(title: "lc.jitlessDiag.bundleIdExpected".loc) {
+                                    Text(correctBundleId ?? "lc.common.unknown".loc).font(.subheadline).foregroundStyle(LCTheme.secondaryLabel)
+                                }
+                                LCDivider(leadingInset: LCTheme.cardPadding)
+                            }
+                            LCRow(title: "lc.jitlessDiag.teamId".loc) {
+                                Text(teamId ?? "lc.common.unknown".loc).font(.subheadline).foregroundStyle(LCTheme.secondaryLabel)
+                            }
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LCRow(title: "get-task-allow") {
+                                LCYesNoText(getTaskAllow)
+                            }
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LCRow(title: "com.apple.security.application-groups \("lc.common.correct".loc)") {
+                                LCYesNoText(appGroup)
+                            }
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LCRow(title: "keychain-access-groups \("lc.common.correct".loc)") {
+                                LCYesNoText(keyChainAccessGroup)
                             }
                         }
-                        HStack {
-                            Text("lc.jitlessDiag.teamId".loc)
-                            Spacer()
-                            Text(teamId ?? "lc.common.unknown".loc)
-                                .foregroundStyle(.gray)
-                        }
-                        HStack {
-                            Text("get-task-allow")
-                            Spacer()
-                            Text(getTaskAllow ? "lc.common.yes".loc : "lc.common.no".loc)
-                                .foregroundStyle(getTaskAllow ? .green : .red)
-                        }
-                        HStack {
-                            Text("com.apple.security.application-groups \("lc.common.correct".loc)")
-                            Spacer()
-                            Text(appGroup ? "lc.common.yes".loc : "lc.common.no".loc)
-                                .foregroundStyle(appGroup ? .green : .red)
-                        }
-                        HStack {
-                            Text("keychain-access-groups \("lc.common.correct".loc)")
-                            Spacer()
-                            Text(keyChainAccessGroup ? "lc.common.yes".loc : "lc.common.no".loc)
-                                .foregroundStyle(keyChainAccessGroup ? .green : .red)
-                        }
-
                     }
                 }
 
-                
-                Section {
-                    Button {
-                        UIPasteboard.general.string = entitlementContent
-                    } label: {
-                        Text("lc.common.copy".loc)
+                LCSection {
+                    LCRowGroup {
+                        Button {
+                            UIPasteboard.general.string = entitlementContent
+                        } label: {
+                            LCRow(title: "lc.common.copy".loc, systemImage: "doc.on.doc")
+                        }
+                        .buttonStyle(.plain)
                     }
-                    Text(entitlementContent)
-                        .font(.system(.subheadline, design: .monospaced))
+                    LCCard {
+                        Text(entitlementContent)
+                            .font(.system(.footnote, design: .monospaced))
+                            .foregroundStyle(LCTheme.secondaryLabel)
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .navigationTitle(isLiveProcess ? "LiveProcess Entitlements" : "LiveContainer Entitlements")
             .navigationBarTitleDisplayMode(.inline)
         } else {
-            Text("lc.common.loading".loc)
-                .onAppear() {
-                    onAppear()
-                }
+            VStack(spacing: LCTheme.s3) {
+                ProgressView()
+                Text("lc.common.loading".loc)
+                    .font(LCFont.caption)
+                    .foregroundStyle(LCTheme.secondaryLabel)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .lcPageBackground()
+            .onAppear() {
+                onAppear()
+            }
         }
     }
     
@@ -186,136 +190,112 @@ struct LCJITLessDiagnoseView : View {
     
     var body: some View {
         if loaded {
-            Form {
-                Section {
-                    HStack {
-                        Text("lc.jitlessDiag.bundleId".loc)
-                        Spacer()
-                        Text(Bundle.main.bundleIdentifier ?? "lc.common.unknown".loc)
-                            .foregroundStyle(.gray)
-                            .textSelection(.enabled)
-                    }
-
-                    HStack {
-                        Text("lc.jitlessDiag.appGroupId".loc)
-                        Spacer()
-                        Text(appGroupId)
-                            .foregroundStyle(appGroupIdColor)
-                    }
-                    HStack {
-                        Text("lc.jitlessDiag.appGroupAccessible".loc)
-                        Spacer()
-                        Text(appGroupAccessible ? "lc.common.yes".loc : "lc.common.no".loc)
-                            .foregroundStyle(appGroupAccessible ? .green : .red)
-                    }
-                    HStack {
-                        Text("lc.jitlessDiag.store".loc)
-                        Spacer()
-                        if store == .AltStore {
-                            Text("AltStore")
-                                .foregroundStyle(.gray)
-                        } else if store == .SideStore {
-                            Text("SideStore")
-                                .foregroundStyle(.gray)
-                        } else if store == .ADP {
-                            Text("lc.common.ADP".loc)
-                                .foregroundStyle(.gray)
-                        } else {
-                            Text("lc.common.unknown".loc)
-                                .foregroundStyle(.gray)
+            LCPage(spacing: LCTheme.s6) {
+                LCSection {
+                    LCRowGroup {
+                        LCRow(title: "lc.jitlessDiag.bundleId".loc) {
+                            Text(Bundle.main.bundleIdentifier ?? "lc.common.unknown".loc)
+                                .font(.subheadline)
+                                .foregroundStyle(LCTheme.secondaryLabel)
+                                .textSelection(.enabled)
                         }
-                        
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LCRow(title: "lc.jitlessDiag.appGroupId".loc) {
+                            Text(appGroupId)
+                                .font(.subheadline)
+                                .foregroundStyle(appGroupIdColor)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LCRow(title: "lc.jitlessDiag.appGroupAccessible".loc) {
+                            LCYesNoText(appGroupAccessible)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LCRow(title: "lc.jitlessDiag.store".loc) {
+                            Text(storeNameText)
+                                .font(.subheadline)
+                                .foregroundStyle(LCTheme.secondaryLabel)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LCNavLink(title: "LiveContainer Entitlements".loc, systemImage: "doc.text.magnifyingglass") {
+                            LCEntitlementView(isLiveProcess: false)
+                        }
+                        if sharedModel.multiLCStatus == 0 {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LCNavLink(title: "LiveProcess Entitlements".loc, systemImage: "doc.text.magnifyingglass") {
+                                LCEntitlementView(isLiveProcess: true)
+                            }
+                        }
                     }
-                    NavigationLink {
-                        LCEntitlementView(isLiveProcess: false)
-                    } label: {
-                        Text("LiveContainer Entitlements".loc)
+                }
+
+                LCSection {
+                    LCRowGroup {
+                        LCRow(title: "lc.jitlessDiag.certDataFound".loc) {
+                            LCYesNoText(certificateDataFound)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LCRow(title: "lc.jitlessDiag.certPassFound".loc) {
+                            LCYesNoText(certificatePasswordFound)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LCRow(title: "lc.jitlessDiag.certLastUpdate".loc) {
+                            if let certLastUpdateDateStr {
+                                Text(certLastUpdateDateStr).font(.subheadline).foregroundStyle(LCTheme.success)
+                            } else {
+                                Text("lc.common.unknown".loc).font(.subheadline).foregroundStyle(LCTheme.destructive)
+                            }
+                        }
+                        if certificateDataFound && certTeamId != nil && certTeamId != expectedTeamId {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LCRow(title: "lc.jitlessDiag.expectedTeamId".loc) {
+                                Text(expectedTeamId ?? "lc.common.unknown".loc).font(.subheadline).foregroundStyle(LCTheme.secondaryLabel)
+                            }
+                        }
+                        if certificateDataFound {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LCRow(title: "lc.jitlessDiag.certTeamId".loc) {
+                                Text(certTeamId ?? "lc.common.unknown".loc)
+                                    .font(.subheadline)
+                                    .foregroundStyle(certTeamId != nil && certTeamId == expectedTeamId ? LCTheme.success : LCTheme.destructive)
+                            }
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LCRow(title: "lc.jitlessDiag.certificateStatus".loc) {
+                                Text(certificateStatus == -1 ? "lc.jitlessDiag.checking".loc : getStatusText(status: certificateStatus))
+                                    .font(.subheadline)
+                                    .foregroundStyle(certificateStatus == 0 ? LCTheme.success : LCTheme.destructive)
+                            }
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LCRow(title: "lc.jitlessDiag.certificateValidateUntil".loc) {
+                                Text(certificateValidateUntil ?? "lc.common.unknown".loc)
+                                    .font(.subheadline)
+                                    .foregroundStyle(certificateStatus == 0 ? LCTheme.success : LCTheme.destructive)
+                            }
+                        }
                     }
-                    if sharedModel.multiLCStatus == 0 {
-                        NavigationLink {
-                            LCEntitlementView(isLiveProcess: true)
+                }
+
+                LCSection {
+                    LCRowGroup {
+                        Button {
+                            testJITLessMode()
                         } label: {
-                            Text("LiveProcess Entitlements".loc)
+                            LCRow(title: "lc.settings.testJitLess".loc, systemImage: "testtube.2", iconTint: LCTheme.accent) {
+                                if isJITLessTestInProgress { ProgressView() }
+                            }
                         }
+                        .buttonStyle(.plain)
+                        .disabled(isJITLessTestInProgress)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        Button {
+                            getHelp()
+                        } label: {
+                            LCRow(title: "lc.jitlessDiag.getHelp".loc, systemImage: "questionmark.circle", iconTint: LCTheme.secondaryLabel) {
+                                Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold))
+                            }
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-                    
-                Section() {
-                    HStack {
-                        Text("lc.jitlessDiag.certDataFound".loc)
-                        Spacer()
-                        Text(certificateDataFound ? "lc.common.yes".loc : "lc.common.no".loc)
-                            .foregroundStyle(certificateDataFound ? .green : .red)
-                        
-                    }
-                    HStack {
-                        Text("lc.jitlessDiag.certPassFound".loc)
-                        Spacer()
-                        Text(certificatePasswordFound ? "lc.common.yes".loc : "lc.common.no".loc)
-                            .foregroundStyle(certificatePasswordFound ? .green : .red)
-                    }
-                    
-                    HStack {
-                        Text("lc.jitlessDiag.certLastUpdate".loc)
-                        Spacer()
-                        if let certLastUpdateDateStr {
-                            Text(certLastUpdateDateStr)
-                                .foregroundStyle(.green)
-                        } else {
-                            Text("lc.common.unknown".loc)
-                                .foregroundStyle(.red)
-                        }
-                        
-                    }
-                    if certificateDataFound && certTeamId != nil && certTeamId != expectedTeamId {
-                        HStack {
-                            Text("lc.jitlessDiag.expectedTeamId".loc)
-                            Spacer()
-                            Text(expectedTeamId ?? "lc.common.unknown".loc)
-                                .foregroundStyle(.gray)
-                        }
-                    }
-                    if certificateDataFound {
-                        HStack {
-                            Text("lc.jitlessDiag.certTeamId".loc)
-                            Spacer()
-                            Text(certTeamId ?? "lc.common.unknown".loc)
-                                .foregroundStyle(certTeamId != nil && certTeamId == expectedTeamId ? .green : .red)
-                        }
-                        HStack {
-                            Text("lc.jitlessDiag.certificateStatus".loc)
-                            Spacer()
-                            Text(certificateStatus == -1 ? "lc.jitlessDiag.checking".loc : getStatusText(status: certificateStatus))
-                                .foregroundStyle(certificateStatus == 0 ? .green : .red)
-                        }
-                        HStack {
-                            Text("lc.jitlessDiag.certificateValidateUntil".loc)
-                            Spacer()
-                            Text(certificateValidateUntil != nil ? certificateValidateUntil! : "lc.common.unknown".loc)
-                                .foregroundStyle(certificateStatus == 0 ? .green : .red)
-                        }
-                    }
-                    
-                }
-                                
-                Section {
-                    Button {
-                        testJITLessMode()
-                    } label: {
-                        Text("lc.settings.testJitLess".loc)
-                    }
-                    .disabled(isJITLessTestInProgress)
-                    
-                    Button {
-                        getHelp()
-                    } label: {
-                        // we apply a super cool rainbow effect so people will never miss this button
-                        Text("lc.jitlessDiag.getHelp".loc)
-                            .bold()
-                            .rainbow()
-                    }
-                }
-
             }
             .navigationTitle("lc.settings.jitlessDiagnose".loc)
             .navigationBarTitleDisplayMode(.inline)
@@ -326,7 +306,6 @@ struct LCJITLessDiagnoseView : View {
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
-                    
                 }
             }
             .alert("lc.common.error".loc, isPresented: $errorShow){
@@ -337,14 +316,26 @@ struct LCJITLessDiagnoseView : View {
             } message: {
                 Text(successInfo)
             }
-            
         } else {
-            Text("lc.common.loading".loc)
-                .onAppear() {
-                    onAppear()
-                }
+            VStack(spacing: LCTheme.s3) {
+                ProgressView()
+                Text("lc.common.loading".loc)
+                    .font(LCFont.caption)
+                    .foregroundStyle(LCTheme.secondaryLabel)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .lcPageBackground()
+            .onAppear() {
+                onAppear()
+            }
         }
+    }
 
+    private var storeNameText: String {
+        if store == .AltStore { return "AltStore" }
+        if store == .SideStore { return "SideStore" }
+        if store == .ADP { return "lc.common.ADP".loc }
+        return "lc.common.unknown".loc
     }
     
     func onAppear() {
@@ -446,3 +437,4 @@ struct LCJITLessDiagnoseView : View {
         }
     }
 }
+

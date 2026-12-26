@@ -2,39 +2,37 @@
 //  LCAppSkeletonBanner.swift
 //  LiveContainerSwiftUI
 //
+//  The placeholder card for an app that is hidden behind Face ID: same shape
+//  as LCAppBanner in list layout, animated by the SwiftPieces SkeletonLoader.
+//
 
 import SwiftUI
 
 struct LCAppSkeletonBanner: View {
     var body: some View {
-        HStack {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.gray.opacity(0.3))
-                .frame(width: 60, height: 60)
-            
-            VStack(alignment: .leading, spacing: 5) {
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.gray.opacity(0.3))
-                    .frame(width: 100, height: 16)
-                
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.gray.opacity(0.3))
-                    .frame(width: 150, height: 12)
-                
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.gray.opacity(0.3))
-                    .frame(width: 120, height: 8)
+        HStack(spacing: LCTheme.s3) {
+            RoundedRectangle(cornerRadius: 56 * 0.225, style: .continuous)
+                .fill(LCTheme.fill)
+                .frame(width: 56, height: 56)
+            VStack(alignment: .leading, spacing: 7) {
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(LCTheme.fill)
+                    .frame(width: 128, height: 15)
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(LCTheme.fill)
+                    .frame(width: 176, height: 11)
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(LCTheme.fill)
+                    .frame(width: 96, height: 10)
             }
-            
-            Spacer()
-            
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color.gray.opacity(0.3))
-                .frame(width: 70, height: 32)
+            Spacer(minLength: 0)
+            Capsule()
+                .fill(LCTheme.fill)
+                .frame(width: 76, height: 38)
         }
-        .padding()
-        .frame(height: 88)
-        .background(RoundedRectangle(cornerRadius: 22).fill(Color.gray.opacity(0.1)))
+        .padding(14)
+        .lcCardSurface()
+        .skeleton(isLoading: true)
+        .accessibilityLabel("lc.common.loading".loc)
     }
-    
 }

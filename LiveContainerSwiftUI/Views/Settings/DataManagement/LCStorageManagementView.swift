@@ -7,7 +7,7 @@ struct LCStorageManagementView: View {
     @State private var refreshed: Bool = false
 
     var body: some View {
-        Form {
+        LCPage(spacing: LCTheme.s6) {
             LCStorageSummarySection(
                 breakdown: model.breakdown,
                 isCalculating: model.isCalculating,
@@ -17,12 +17,14 @@ struct LCStorageManagementView: View {
         }
         .navigationTitle("lc.settings.storageManagement".loc)
         .navigationBarTitleDisplayMode(.inline)
+        .refreshable {
+            await refresh()
+        }
         .task {
             if !refreshed {
                 await refresh()
                 refreshed = true
             }
-
         }
     }
 

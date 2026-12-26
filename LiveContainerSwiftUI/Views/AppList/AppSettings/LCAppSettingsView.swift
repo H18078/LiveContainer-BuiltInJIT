@@ -46,366 +46,366 @@ struct LCAppSettingsView: View {
     }
     
     var body: some View {
-        Form {
-            Section {
-                HStack {
-                    Text("lc.appSettings.bundleId".loc)
-                    Spacer()
-                    Text(appInfo.relativeBundlePath)
-                        .foregroundColor(.gray)
-                        .multilineTextAlignment(.trailing)
-                        .textSelection(.enabled)
-                }
-                HStack {
-                    Text("lc.appSettings.remark".loc)
-                    Spacer()
-                    TextField("lc.appSettings.remarkPlaceholder".loc, text: $model.uiRemark)
-                        .foregroundColor(.gray)
-                        .multilineTextAlignment(.trailing)
-                }
-                if !model.uiIsShared {
-                    Menu {
-                        Picker(selection: $model.uiTweakFolder , label: Text("")) {
-                            Label("lc.common.none".loc, systemImage: "nosign").tag(Optional<String>(nil))
-                            ForEach(sharedModel.tweakFolderNames, id:\.self) { folderName in
-                                Text(folderName).tag(Optional(folderName))
+        LCPage(spacing: LCTheme.s6) {
+            // MARK: Data
+            LCSection(title: "lc.common.data".loc) {
+                LCRowGroup {
+                    LCRow(title: "lc.appSettings.bundleId".loc) {
+                        Text(appInfo.relativeBundlePath)
+                            .font(.subheadline)
+                            .multilineTextAlignment(.trailing)
+                            .textSelection(.enabled)
+                    }
+                    LCDivider(leadingInset: LCTheme.cardPadding)
+                    HStack(spacing: LCTheme.s3) {
+                        Text("lc.appSettings.remark".loc)
+                            .font(LCFont.rowTitle)
+                            .foregroundStyle(LCTheme.label)
+                        Spacer(minLength: LCTheme.s2)
+                        TextField("lc.appSettings.remarkPlaceholder".loc, text: $model.uiRemark)
+                            .multilineTextAlignment(.trailing)
+                            .font(.subheadline)
+                    }
+                    .padding(.horizontal, LCTheme.cardPadding)
+                    .padding(.vertical, 14)
+                    LCDivider(leadingInset: LCTheme.cardPadding)
+
+                    if !model.uiIsShared {
+                        HStack(spacing: LCTheme.s3) {
+                            Text("lc.appSettings.tweakFolder".loc)
+                                .font(LCFont.rowTitle)
+                                .foregroundStyle(LCTheme.label)
+                            Spacer(minLength: LCTheme.s2)
+                            Menu {
+                                Picker(selection: $model.uiTweakFolder, label: Text("")) {
+                                    Label("lc.common.none".loc, systemImage: "nosign").tag(Optional<String>(nil))
+                                    ForEach(sharedModel.tweakFolderNames, id: \.self) { folderName in
+                                        Text(folderName).tag(Optional(folderName))
+                                    }
+                                }
+                            } label: {
+                                HStack(spacing: LCTheme.s1) {
+                                    Text(model.uiTweakFolder ?? "lc.common.none".loc)
+                                        .font(.subheadline)
+                                        .lineLimit(1)
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.caption.weight(.semibold))
+                                }
+                                .foregroundStyle(LCTheme.accent)
                             }
                         }
-                    } label: {
-                        HStack {
-                            Text("lc.appSettings.tweakFolder".loc)
-                                .foregroundColor(.primary)
-                            Spacer()
-                            Text(model.uiTweakFolder == nil ? "None" : model.uiTweakFolder!)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 14)
+                    } else {
+                        LCRow(title: "lc.appSettings.tweakFolder".loc) {
+                            Text(model.uiTweakFolder ?? "lc.common.none".loc)
+                                .font(.subheadline)
                                 .multilineTextAlignment(.trailing)
                         }
                     }
-                    
-                    
-                } else {
-                    HStack {
-                        Text("lc.appSettings.tweakFolder".loc)
-                            .foregroundColor(.primary)
-                        Spacer()
-                        Text(model.uiTweakFolder == nil ? "lc.common.none".loc : model.uiTweakFolder!)
-                            .foregroundColor(.gray)
-                            .multilineTextAlignment(.trailing)
-                    }
-                }
-                
-                if !model.uiIsShared {
-                    if LCUtils.isAppGroupAltStoreLike() || LCUtils.store() == .ADP {
-                        Button("lc.appSettings.toSharedApp".loc) {
-                            Task { await moveToAppGroup()}
-                        }
-                    }
-                } else if sharedModel.multiLCStatus != 2 {
-                    Button("lc.appSettings.toPrivateApp".loc) {
-                        Task { await movePrivateDoc() }
-                    }
-                }
-            } header: {
-                Text("lc.common.data".loc)
-            }
-            
-            Section {
-                List{
-                    ForEach(model.uiContainers.indices, id:\.self) { i in
-                        NavigationLink {
-                            LCContainerView(container: model.uiContainers[i], uiDefaultDataFolder: $model.uiDefaultDataFolder, delegate: self)
-                        } label: {
-                            Text(model.uiContainers[i].name)
-                        }
-                    }
-                }
-                if(model.uiContainers.count < SharedModel.keychainAccessGroupCount) {
-                    Button {
-                        Task{ await createFolder() }
-                    } label: {
-                        Text("lc.appSettings.newDataFolder".loc)
-                    }
-                    Button {
-                        choosingStorage = true
-                    } label: {
-                        Text("lc.appSettings.selectExternalStorage".loc)
-                    }
-                    if(!model.uiIsShared) {
-                        Button {
-                            selectUnusedContainerSheetShow = true
-                        } label: {
-                            Text("lc.container.selectUnused".loc)
-                        }
-                    }
-                }
-                
-            } header: {
-                Text("lc.common.container".loc)
-            }
-            
-            
-            Section {
-                Toggle(isOn: $model.uiHelperProcessesSupport) {
-                    Text("lc.appSettings.helperProcessesSupport".loc)
-                }
-                .disabled(model.uiIs32bit)
-                Toggle(isOn: $model.uiIsJITNeeded) {
-                    Text("lc.appSettings.launchWithJit".loc)
-                }
-                .disabled(model.uiIs32bit)
-                if #available(iOS 17.4, *), model.uiIsJITNeeded, !model.uiIs32bit {
-                    HStack {
-                        Text("lc.appSettings.jit26.script".loc)
-                        Spacer()
-                        if let base64String = model.jitLaunchScriptJs, !base64String.isEmpty {
-                            // Show a generic name since we're not storing the filename
-                            Text("lc.appSettings.jit26.scriptLoaded".loc)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .foregroundColor(.primary)
 
-                            Button(action: {
-                                model.jitLaunchScriptJs = nil
-                            }) {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundColor(.gray)
-                            }
-                            .buttonStyle(BorderlessButtonStyle())
-                        } else {
-                            Text("No file selected")
-                                .foregroundColor(.gray)
-                        }
-                        Button(action: {
-                            // This will trigger the file picker
-                            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.javaScript], asCopy: true)
-                            picker.allowsMultipleSelection = false
-                            documentPickerCoordinator.onDocumentPicked = { url in
-                                do {
-                                    let data = try Data(contentsOf: url)
-                                    // Store the Base64-encoded string of the file content
-                                    model.jitLaunchScriptJs = data.base64EncodedString()
-                                } catch {
-                                    errorInfo = "Failed to read file: \(error.localizedDescription)"
-                                    errorShow = true
-                                }
-                            }
-                            picker.delegate = documentPickerCoordinator
-
-                            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                               let rootViewController = windowScene.windows.first?.rootViewController {
-                                rootViewController.present(picker, animated: true)
-                            }
-                        }) {
-                            Text("lc.common.select".loc)
-                        }
-                    }
-                }
-                if model.uiIs32bit {
-                    Picker(selection: $model.uiSelected32BitEmulator) {
-                        ForEach(sharedModel.arm32EmuApps, id: \.self) { app in
-                            Text("lc.common.default".loc).tag("")
-                            Text(app.appInfo.displayName()).tag(app.appInfo.relativeBundlePath!)
-                        }
-                    } label: {
-                        Text("lc.appSettings.selected32BitEmulator".loc)
-                    }
-                }
-            } footer: {
-                    if #available(iOS 17.4, *), model.uiIsJITNeeded {
-                        Text("lc.appSettings.launchWithJitDesc".loc + "\n" + "lc.appSettings.jit26.scriptDesc".loc)
-
-                    } else {
-                        Text("lc.appSettings.launchWithJitDesc".loc)
-                    }
-            }
-
-            Section {
-                Toggle(isOn: $model.uiIsLocked) {
-                    Text("lc.appSettings.lockApp".loc)
-                }
-                .onChange(of: model.uiIsLocked, perform: { newValue in
-                    Task { await model.setLocked(newLockState: newValue) }
-                })
-
-                if model.uiIsLocked {
-                    Toggle(isOn: $model.uiIsHidden) {
-                        Text("lc.appSettings.hideApp".loc)
-                    }
-                    .onChange(of: model.uiIsHidden, perform: { _ in
-                        Task { await toggleHidden() }
-                    })
-                    .transition(.opacity.combined(with: .slide)) 
-                }
-            } footer: {
-                if model.uiIsLocked {
-                    Text("lc.appSettings.hideAppDesc".loc)
-                        .transition(.opacity.combined(with: .slide))
-                }
-            }
-            
-            if #available(iOS 16.0, *) {
-                Section {
-                    Picker(selection: $model.uiIsMultitaskModeSpecificed) {
-                        Text("lc.common.default".loc).tag(MultitaskSpecified.default)
-                        Text("lc.common.no".loc).tag(MultitaskSpecified.no)
-                        Text("lc.common.yes".loc).tag(MultitaskSpecified.yes)
-                    } label: {
-                        Text("lc.appBanner.multitask".loc)
-                    }
-                }
-            }
-            
-            Section {
-                NavigationLink {
-                    if let supportedLanguage = model.supportedLanguages {
-                        Form {
-                            Picker(selection: $model.uiSelectedLanguage) {
-                                Text("lc.common.auto".loc).tag("")
-                                
-                                ForEach(supportedLanguage, id:\.self) { language in
-                                    if language != "Base" {
-                                        VStack(alignment: .leading) {
-                                            Text(Locale(identifier: language).localizedString(forIdentifier: language) ?? language)
-                                            Text("\(Locale.current.localizedString(forIdentifier: language) ?? "") - \(language)")
-                                                .font(.footnote)
-                                                .foregroundStyle(.gray)
-                                        }
-                                        .tag(language)
-                                    }
-
-                                }
+                    if !model.uiIsShared {
+                        if LCUtils.isAppGroupAltStoreLike() || LCUtils.store() == .ADP {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            Button {
+                                Task { await moveToAppGroup() }
                             } label: {
-                                Text("lc.common.language".loc)
+                                LCRow(title: "lc.appSettings.toSharedApp".loc, systemImage: "arrow.up.right.square")
                             }
-                            .pickerStyle(.inline)
+                            .buttonStyle(.plain)
                         }
+                    } else if sharedModel.multiLCStatus != 2 {
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        Button {
+                            Task { await movePrivateDoc() }
+                        } label: {
+                            LCRow(title: "lc.appSettings.toPrivateApp".loc, systemImage: "arrow.down.left.square")
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
 
-                    } else {
-                        Text("lc.common.loading".loc)
-                            .onAppear() {
-                                Task{ loadSupportedLanguages() }
-                            }
+            // MARK: Containers
+            LCSection(title: "lc.common.container".loc) {
+                LCRowGroup {
+                    ForEach(Array(model.uiContainers.enumerated()), id: \.element) { _, container in
+                        LCNavLink(title: container.name, systemImage: "internaldrive") {
+                            LCContainerView(container: container, uiDefaultDataFolder: $model.uiDefaultDataFolder, delegate: self)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
                     }
-                } label: {
-                    HStack {
-                        Text("lc.common.language".loc)
-                        Spacer()
-                        if model.uiSelectedLanguage == "" {
-                            Text("lc.common.auto".loc)
-                                .foregroundStyle(.gray)
-                        } else {
-                            Text(Locale.current.localizedString(forIdentifier: model.uiSelectedLanguage) ?? model.uiSelectedLanguage)
-                                .foregroundStyle(.gray)
+                    if model.uiContainers.count < SharedModel.keychainAccessGroupCount {
+                        Button {
+                            Task { await createFolder() }
+                        } label: {
+                            LCRow(title: "lc.appSettings.newDataFolder".loc, systemImage: "folder.badge.plus")
+                        }
+                        .buttonStyle(.plain)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        Button {
+                            choosingStorage = true
+                        } label: {
+                            LCRow(title: "lc.appSettings.selectExternalStorage".loc, systemImage: "externaldrive")
+                        }
+                        .buttonStyle(.plain)
+                        if !model.uiIsShared {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            Button {
+                                selectUnusedContainerSheetShow = true
+                            } label: {
+                                LCRow(title: "lc.container.selectUnused".loc, systemImage: "checklist")
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
-                    
                 }
             }
-            
-            Section {
-                Toggle(isOn: $model.uiFixFilePickerNew) {
-                    Text("lc.appSettings.fixFilePickerNew".loc)
-                }
-                Toggle(isOn: $model.uiFixLocalNotification) {
-                    Text("lc.appSettings.fixLocalNotification".loc)
-                }
-                if #available(iOS 26.0, *) {
-                    Toggle(isOn: $model.uiFixBackgroundTaskIdentifiers) {
-                        Text("lc.appSettings.fixBackgroundTaskIdentifiers".loc)
+
+            // MARK: JIT
+            LCSection(footer: jitFooterText) {
+                LCRowGroup {
+                    LiquidSwitch("lc.appSettings.helperProcessesSupport".loc, isOn: $model.uiHelperProcessesSupport, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                        .disabled(model.uiIs32bit)
+                    LCDivider(leadingInset: LCTheme.cardPadding)
+                    LiquidSwitch("lc.appSettings.launchWithJit".loc, isOn: $model.uiIsJITNeeded, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                        .disabled(model.uiIs32bit)
+                    if #available(iOS 17.4, *), model.uiIsJITNeeded, !model.uiIs32bit {
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LCRow(title: "lc.appSettings.jit26.script".loc, systemImage: "curlybraces") {
+                            HStack(spacing: LCTheme.s2) {
+                                if let base64String = model.jitLaunchScriptJs, !base64String.isEmpty {
+                                    Text("lc.appSettings.jit26.scriptLoaded".loc)
+                                        .font(.footnote)
+                                        .foregroundStyle(LCTheme.secondaryLabel)
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                    Button {
+                                        model.jitLaunchScriptJs = nil
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .foregroundStyle(LCTheme.tertiaryLabel)
+                                            .frame(width: 44, height: 44)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("lc.common.remove".loc)
+                                } else {
+                                    Text("lc.common.noFileSelected".loc)
+                                        .font(.footnote)
+                                        .foregroundStyle(LCTheme.secondaryLabel)
+                                }
+                                Button {
+                                    presentScriptPicker()
+                                } label: {
+                                    Text("lc.common.select".loc)
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundStyle(LCTheme.accent)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    if model.uiIs32bit {
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        HStack(spacing: LCTheme.s3) {
+                            Text("lc.appSettings.selected32BitEmulator".loc)
+                                .font(LCFont.rowTitle)
+                                .foregroundStyle(LCTheme.label)
+                            Spacer(minLength: LCTheme.s2)
+                            Picker("", selection: $model.uiSelected32BitEmulator) {
+                                Text("lc.common.default".loc).tag("")
+                                ForEach(sharedModel.arm32EmuApps, id: \.self) { app in
+                                    Text(app.appInfo.displayName()).tag(app.appInfo.relativeBundlePath ?? "")
+                                }
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                            .tint(LCTheme.accent)
+                        }
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 8)
                     }
                 }
-                Toggle(isOn: $model.uiUseLCBundleId) {
-                    Text("lc.appSettings.useLCBundleId".loc)
-                }
-            } header: {
-                Text("lc.appSettings.fixes".loc)
-            } footer: {
-                Text("lc.appSettings.useLCBundleIdDesc".loc)
             }
-            
+
+            // MARK: Lock & hide
+            LCSection(footer: model.uiIsLocked ? "lc.appSettings.hideAppDesc".loc : nil) {
+                LCRowGroup {
+                    LiquidSwitch("lc.appSettings.lockApp".loc, isOn: $model.uiIsLocked, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                        .onChange(of: model.uiIsLocked) { _, newValue in
+                            Task { await model.setLocked(newLockState: newValue) }
+                        }
+                    if model.uiIsLocked {
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LiquidSwitch("lc.appSettings.hideApp".loc, isOn: $model.uiIsHidden, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
+                            .onChange(of: model.uiIsHidden) { _, _ in
+                                Task { await toggleHidden() }
+                            }
+                    }
+                }
+            }
+
+            // MARK: Multitask
+            LCSection {
+                LCRowGroup {
+                    HStack(spacing: LCTheme.s3) {
+                        Text("lc.appBanner.multitask".loc)
+                            .font(LCFont.rowTitle)
+                            .foregroundStyle(LCTheme.label)
+                        Spacer(minLength: LCTheme.s2)
+                        Picker("", selection: $model.uiIsMultitaskModeSpecificed) {
+                            Text("lc.common.default".loc).tag(MultitaskSpecified.default)
+                            Text("lc.common.no".loc).tag(MultitaskSpecified.no)
+                            Text("lc.common.yes".loc).tag(MultitaskSpecified.yes)
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .tint(LCTheme.accent)
+                    }
+                    .padding(.horizontal, LCTheme.cardPadding)
+                    .padding(.vertical, 8)
+                }
+            }
+
+            // MARK: Language
+            LCSection {
+                LCRowGroup {
+                    LCNavLink(title: "lc.common.language".loc, systemImage: "globe", value: languageDisplayValue) {
+                        LCAppLanguagePickerView(model: model, reload: { loadSupportedLanguages() })
+                    }
+                }
+            }
+
+            // MARK: Fixes
+            LCSection(title: "lc.appSettings.fixes".loc, footer: "lc.appSettings.useLCBundleIdDesc".loc) {
+                LCRowGroup {
+                    LiquidSwitch("lc.appSettings.fixFilePickerNew".loc, isOn: $model.uiFixFilePickerNew, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                    LCDivider(leadingInset: LCTheme.cardPadding)
+                    LiquidSwitch("lc.appSettings.fixLocalNotification".loc, isOn: $model.uiFixLocalNotification, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                    if #available(iOS 26.0, *) {
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LiquidSwitch("lc.appSettings.fixBackgroundTaskIdentifiers".loc, isOn: $model.uiFixBackgroundTaskIdentifiers, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
+                    }
+                    LCDivider(leadingInset: LCTheme.cardPadding)
+                    LiquidSwitch("lc.appSettings.useLCBundleId".loc, isOn: $model.uiUseLCBundleId, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                }
+            }
+
+            // MARK: Orientation
             if SharedModel.isPhone {
-                Section {
-                    Picker(selection: $model.uiOrientationLock) {
-                        Text("lc.common.disabled".loc).tag(LCOrientationLock.Disabled)
-                        Text("lc.apppSettings.orientationLock.landscape".loc).tag(LCOrientationLock.Landscape)
-                        Text("lc.apppSettings.orientationLock.portrait".loc).tag(LCOrientationLock.Portrait)
+                LCSection {
+                    LCRowGroup {
+                        HStack(spacing: LCTheme.s3) {
+                            Text("lc.apppSettings.orientationLock".loc)
+                                .font(LCFont.rowTitle)
+                                .foregroundStyle(LCTheme.label)
+                            Spacer(minLength: LCTheme.s2)
+                            Picker("", selection: $model.uiOrientationLock) {
+                                Text("lc.common.disabled".loc).tag(LCOrientationLock.Disabled)
+                                Text("lc.apppSettings.orientationLock.landscape".loc).tag(LCOrientationLock.Landscape)
+                                Text("lc.apppSettings.orientationLock.portrait".loc).tag(LCOrientationLock.Portrait)
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                            .tint(LCTheme.accent)
+                        }
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 8)
+                    }
+                }
+            }
+
+            // MARK: Hiding from the guest
+            LCSection(footer: "lc.appSettings.hideLiveContainerDesc".loc) {
+                LCRowGroup {
+                    LiquidSwitch("lc.appSettings.hideLiveContainer".loc, isOn: $model.uiHideLiveContainer, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                    LCDivider(leadingInset: LCTheme.cardPadding)
+                    LiquidSwitch("lc.appSettings.dontInjectTweakLoader".loc, isOn: $model.uiDontInjectTweakLoader, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                        .disabled(model.uiTweakLoaderInjectFailed)
+                    if model.uiDontInjectTweakLoader {
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LiquidSwitch("lc.appSettings.dontLoadTweakLoader".loc, isOn: $model.uiDontLoadTweakLoader, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
+                    }
+                }
+            }
+
+            // MARK: Classic mode
+            LCSection(footer: "lc.appSettings.classicModeDesc".loc) {
+                LCRowGroup {
+                    LiquidSwitch("lc.appSettings.classicMode".loc, isOn: $model.uiClassicMode, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                }
+            }
+
+            // MARK: SDK version
+            LCSection(footer: "lc.appSettings.fspoofSDKVersionDesc".loc) {
+                LCRowGroup {
+                    LiquidSwitch("lc.appSettings.spoofSDKVersion".loc, isOn: $model.uiSpoofSDKVersion, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                }
+            }
+
+            // MARK: Symlinked inbox
+            LCSection(footer: "lc.appSettings.fixFilePickerDesc".loc) {
+                LCRowGroup {
+                    LiquidSwitch("lc.appSettings.fixFilePicker".loc, isOn: $model.uiDoSymlinkInbox, style: .lc)
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 6)
+                }
+            }
+
+            // MARK: Force sign
+            LCSection(footer: "lc.appSettings.forceSignDesc".loc) {
+                LCRowGroup {
+                    Button {
+                        Task { await forceResign() }
                     } label: {
-                        Text("lc.apppSettings.orientationLock".loc)
+                        LCRow(title: "lc.appSettings.forceSign".loc, systemImage: "signature")
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(model.isAppRunning)
+                }
+            }
+
+            // MARK: Statistics
+            LCSection(title: "lc.common.statistics".loc) {
+                LCRowGroup {
+                    LCRow(title: "lc.appList.sort.lastLaunched".loc) {
+                        Text(formatDate(date: appInfo.lastLaunched))
+                            .font(.subheadline)
+                    }
+                    LCDivider(leadingInset: LCTheme.cardPadding)
+                    LCRow(title: "lc.appList.sort.installationDate".loc) {
+                        Text(formatDate(date: appInfo.installationDate))
+                            .font(.subheadline)
                     }
                 }
             }
-            
-            Section {
-                Toggle(isOn: $model.uiHideLiveContainer) {
-                    Text("lc.appSettings.hideLiveContainer".loc)
-                }
-
-                Toggle(isOn: $model.uiDontInjectTweakLoader) {
-                    Text("lc.appSettings.dontInjectTweakLoader".loc)
-                }.disabled(model.uiTweakLoaderInjectFailed)
-                
-                if model.uiDontInjectTweakLoader {
-                    Toggle(isOn: $model.uiDontLoadTweakLoader) {
-                        Text("lc.appSettings.dontLoadTweakLoader".loc)
-                    }
-                }
-                
-            } footer: {
-                Text("lc.appSettings.hideLiveContainerDesc".loc)
-            }
-            
-            if #available(iOS 16.0, *) {
-                Section {
-                    Toggle(isOn: $model.uiClassicMode) {
-                        Text("lc.appSettings.classicMode".loc)
-                    }
-                } footer: {
-                    Text("lc.appSettings.classicModeDesc".loc)
-                }
-            }
-            
-            Section {
-                Toggle(isOn: $model.uiSpoofSDKVersion) {
-                    Text("lc.appSettings.spoofSDKVersion".loc)
-                }
-            } footer: {
-                Text("lc.appSettings.fspoofSDKVersionDesc".loc)
-            }
-
-            
-            Section {
-                Toggle(isOn: $model.uiDoSymlinkInbox) {
-                    Text("lc.appSettings.fixFilePicker".loc)
-                }
-            } footer: {
-                Text("lc.appSettings.fixFilePickerDesc".loc)
-            }
-            
-            Section {
-                Button("lc.appSettings.forceSign".loc) {
-                    Task { await forceResign() }
-                }
-                .disabled(model.isAppRunning)
-            } footer: {
-                Text("lc.appSettings.forceSignDesc".loc)
-            }
-            
-            Section {
-                HStack {
-                    Text("lc.appList.sort.lastLaunched".loc)
-                    Spacer()
-                    Text(formatDate(date: appInfo.lastLaunched))
-                        .foregroundStyle(.gray)
-                }
-                HStack {
-                    Text("lc.appList.sort.installationDate".loc)
-                    Spacer()
-                    Text(formatDate(date: appInfo.installationDate))
-                        .foregroundStyle(.gray)
-                }
-            } header: {
-                Text("lc.common.statistics")
-            }
-
         }
         .navigationTitle(appInfo.displayName())
         .navigationBarTitleDisplayMode(.inline)
@@ -415,7 +415,6 @@ struct LCAppSettingsView: View {
         } message: {
             Text(errorInfo)
         }
-        
         .textFieldAlert(
             isPresented: $renameFolderInput.show,
             title: "lc.common.enterNewFolderName".loc,
@@ -484,6 +483,41 @@ struct LCAppSettingsView: View {
         }
     }
 
+    private var jitFooterText: String {
+        if #available(iOS 17.4, *), model.uiIsJITNeeded {
+            return "lc.appSettings.launchWithJitDesc".loc + "\n" + "lc.appSettings.jit26.scriptDesc".loc
+        }
+        return "lc.appSettings.launchWithJitDesc".loc
+    }
+
+    private var languageDisplayValue: String {
+        if model.uiSelectedLanguage == "" {
+            return "lc.common.auto".loc
+        }
+        return Locale.current.localizedString(forIdentifier: model.uiSelectedLanguage) ?? model.uiSelectedLanguage
+    }
+
+    private func presentScriptPicker() {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.javaScript], asCopy: true)
+        picker.allowsMultipleSelection = false
+        documentPickerCoordinator.onDocumentPicked = { url in
+            do {
+                let data = try Data(contentsOf: url)
+                // Store the Base64-encoded string of the file content
+                model.jitLaunchScriptJs = data.base64EncodedString()
+            } catch {
+                errorInfo = "Failed to read file: \(error.localizedDescription)"
+                errorShow = true
+            }
+        }
+        picker.delegate = documentPickerCoordinator
+
+        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+           let rootViewController = windowScene.windows.first?.rootViewController {
+            rootViewController.present(picker, animated: true)
+        }
+    }
+    
     func createFolder() async {
         let newName = NSUUID().uuidString
         guard let displayName = await renameFolderInput.open(initVal: newName), displayName != "" else {
@@ -891,5 +925,54 @@ extension LCAppSettingsView : LCSelectContainerViewDelegate {
         }
         appInfo.containers = model.uiContainers;
 
+    }
+}
+
+
+/// The language list pushed from the Language row: an inline picker over the
+/// app's own supported languages (or a spinner while they are read).
+private struct LCAppLanguagePickerView: View {
+    @ObservedObject var model: LCAppModel
+    let reload: () -> Void
+
+    var body: some View {
+        Group {
+            if let supportedLanguage = model.supportedLanguages {
+                List {
+                    Picker("lc.common.language".loc, selection: $model.uiSelectedLanguage) {
+                        Text("lc.common.auto".loc).tag("")
+                        ForEach(supportedLanguage, id: \.self) { language in
+                            if language != "Base" {
+                                VStack(alignment: .leading) {
+                                    Text(Locale(identifier: language).localizedString(forIdentifier: language) ?? language)
+                                    Text("\(Locale.current.localizedString(forIdentifier: language) ?? "") - \(language)")
+                                        .font(LCFont.caption)
+                                        .foregroundStyle(LCTheme.secondaryLabel)
+                                }
+                                .tag(language)
+                            }
+                        }
+                    }
+                    .pickerStyle(.inline)
+                }
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                .lcPageBackground()
+            } else {
+                VStack(spacing: LCTheme.s3) {
+                    ProgressView()
+                    Text("lc.common.loading".loc)
+                        .font(LCFont.caption)
+                        .foregroundStyle(LCTheme.secondaryLabel)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .lcPageBackground()
+                .onAppear {
+                    reload()
+                }
+            }
+        }
+        .navigationTitle("lc.common.language".loc)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

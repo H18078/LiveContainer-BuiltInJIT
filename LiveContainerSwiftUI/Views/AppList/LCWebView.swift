@@ -67,7 +67,7 @@ struct LCWebView: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
-        .background(Color(.systemBackground))
+        .background(LCTheme.background.ignoresSafeArea())
         .onAppear {
             if !didAppear {
                 onViewAppear()
@@ -118,7 +118,7 @@ struct LCWebView: View {
                 isPresent = false
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .medium))
+                    .font(.body.weight(.medium))
                     .frame(width: 44, height: 44)
                     .modifier(LCWebViewGlassBackground(shape: Circle(), isInteractive: true))
             }
@@ -131,7 +131,7 @@ struct LCWebView: View {
                 HStack(spacing: 4) {
                     if currentURL.scheme == "https" {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 9))
+                            .font(.caption2)
                     }
                     Text(currentURL.host ?? currentURL.absoluteString)
                         .font(.caption)
@@ -157,7 +157,7 @@ struct LCWebView: View {
                     Image(systemName: "arrow.clockwise")
                 }
             }
-            .font(.system(size: 20, weight: .medium))
+            .font(.title3.weight(.medium))
             .frame(width: 44, height: 44)
             .modifier(LCWebViewGlassBackground(shape: Circle(), isInteractive: true))
             
@@ -168,11 +168,12 @@ struct LCWebView: View {
         .overlay(alignment: .bottom) {
             ProgressView(value: uiLoadStatus)
                 .progressViewStyle(.linear)
+                .tint(LCTheme.accent)
                 .opacity(isLoading ? 1 : 0)
                 .scaleEffect(y: 0.5, anchor: .bottom)
                 .allowsHitTesting(false)
         }
-        .onChange(of: loadStatus) { newValue in
+        .onChange(of: loadStatus) { _, newValue in
             if newValue > uiLoadStatus {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     uiLoadStatus = newValue
@@ -215,7 +216,7 @@ struct LCWebView: View {
             }
             .disabled(!["http", "https"].contains(currentURL.scheme ?? ""))
         }
-        .font(.system(size: 20))
+        .font(.title3)
         .frame(maxWidth: 420)
         .padding(.horizontal, 12)
         .padding(.vertical, 2)

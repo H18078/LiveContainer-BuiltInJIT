@@ -68,74 +68,27 @@ struct LCTweakFolderView : View {
     }
 
     var body: some View {
-        List {
-            Section {
-                ForEach(tweakItems, id:\.self) { tweakItem in
-                    HStack {
-                        Group {
-                            if tweakItem.isFolder && !tweakItem.isFramework {
-                                // hidden link so the row navigates without the toggle triggering it
-                                ZStack {
-                                    NavigationLink {
-                                        LCTweakFolderView(baseUrl: tweakItem.fileUrl, isRoot: false)
-                                    } label: {
-                                        EmptyView()
-                                    }
-                                    .opacity(0)
-                                    HStack {
-                                        Label(tweakItem.displayName, systemImage: "folder.fill")
-                                        Spacer()
-                                        Image(systemName: "chevron.forward")
-                                            .font(.footnote.weight(.semibold))
-                                            .foregroundColor(.secondary)
-                                    }
+        LCPage(spacing: LCTheme.s5) {
+            LCSection(footer: isRoot ? "lc.tweakView.globalFolderDesc".loc : "lc.tweakView.appFolderDesc".loc) {
+                LCRowGroup {
+                    ForEach(Array(tweakItems.enumerated()), id: \.element) { index, tweakItem in
+                        tweakRow(tweakItem)
+                            .contextMenu {
+                                Button {
+                                    Task { await renameTweakItem(tweakItem: tweakItem) }
+                                } label: {
+                                    Label("lc.common.rename".loc, systemImage: "pencil")
                                 }
-                            } else if tweakItem.isFramework {
-                                Label(tweakItem.displayName, systemImage: "shippingbox.fill")
-                                Spacer()
-                            } else if tweakItem.isTweak {
-                                Label(tweakItem.displayName, systemImage: "building.columns.fill")
-                                Spacer()
-                            } else {
-                                Label(tweakItem.displayName, systemImage: "document.fill")
-                                Spacer()
+                                Button(role: .destructive) {
+                                    deleteTweakItem(tweakItem: tweakItem)
+                                } label: {
+                                    Label("lc.common.delete".loc, systemImage: "trash")
+                                }
                             }
-                        }
-                        .opacity(tweakItem.isEnabled ? 1 : 0.4)
-                        if tweakItem.displayName != "TweakLoader.dylib" {
-                            Toggle("", isOn: Binding(
-                                get: { tweakItem.isEnabled },
-                                set: { setTweakEnabled(tweakItem: tweakItem, enabled: $0) }
-                            ))
-                            .labelsHidden()
+                        if index != tweakItems.count - 1 {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
                         }
                     }
-                    .contextMenu {
-                        Button {
-                            Task { await renameTweakItem(tweakItem: tweakItem)}
-                        } label: {
-                            Label("lc.common.rename".loc, systemImage: "pencil")
-                        }
-
-                        Button(role: .destructive) {
-                            deleteTweakItem(tweakItem: tweakItem)
-                        } label: {
-                            Label("lc.common.delete".loc, systemImage: "trash")
-                        }
-                    }
-
-                }.onDelete { indexSet in
-                    deleteTweakItem(indexSet: indexSet)
-                }
-            } footer: {
-                if isRoot {
-                    Text("lc.tweakView.globalFolderDesc".loc)
-                        .foregroundStyle(.gray)
-                        .font(.system(size: 12))
-                } else {
-                    Text("lc.tweakView.appFolderDesc".loc)
-                        .foregroundStyle(.gray)
-                        .font(.system(size: 12))
                 }
             }
         }
@@ -149,18 +102,16 @@ struct LCTweakFolderView : View {
                         Label("sign".loc, systemImage: "signature")
                     }
                 }
-
             }
             ToolbarItem(placement: .topBarTrailing) {
                 if !isTweakSigning {
                     Menu {
                         Button {
-                            if choosingTweak {
-                                choosingTweak = false
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: {
-                                    choosingTweak = true
-                                })
-                            } else {
+                            Task { @MainActor in
+                                if choosingTweak {
+                                    choosingTweak = false
+                                    try? await Task.sleep(for: .milliseconds(100))
+                                }
                                 choosingTweak = true
                             }
                         } label: {
@@ -178,7 +129,6 @@ struct LCTweakFolderView : View {
                 } else {
                     ProgressView().progressViewStyle(.circular)
                 }
-
             }
         }
         .alert("lc.common.error".loc, isPresented: $errorShow) {
@@ -216,6 +166,43 @@ struct LCTweakFolderView : View {
         }, onDismiss: {
             choosingTweak = false
         })
+    }
+
+    private func tweakIcon(_ tweakItem: LCTweakItem) -> (systemImage: String, tint: Color) {
+        if tweakItem.isFolder && !tweakItem.isFramework {
+            return ("folder.fill", LCTheme.accent)
+        }
+        if tweakItem.isFramework {
+            return ("shippingbox.fill", LCTheme.secondaryLabel)
+        }
+        if tweakItem.isTweak {
+            return ("puzzlepiece.extension.fill", LCTheme.success)
+        }
+        return ("document.fill", LCTheme.secondaryLabel)
+    }
+
+    @ViewBuilder private func tweakRow(_ tweakItem: LCTweakItem) -> some View {
+        let icon = tweakIcon(tweakItem)
+        let row = LCRow(title: tweakItem.displayName, systemImage: icon.systemImage, iconTint: icon.tint) {
+            if tweakItem.displayName != "TweakLoader.dylib" {
+                LiquidSwitch(isOn: Binding(
+                    get: { tweakItem.isEnabled },
+                    set: { setTweakEnabled(tweakItem: tweakItem, enabled: $0) }
+                ), style: .lc)
+            }
+        }
+        .opacity(tweakItem.isEnabled ? 1 : 0.55)
+
+        if tweakItem.isFolder && !tweakItem.isFramework {
+            NavigationLink {
+                LCTweakFolderView(baseUrl: tweakItem.fileUrl, isRoot: false)
+            } label: {
+                row
+            }
+            .buttonStyle(.plain)
+        } else {
+            row
+        }
     }
     
     func setTweakEnabled(tweakItem: LCTweakItem, enabled: Bool) {
@@ -393,10 +380,8 @@ struct LCTweakFolderView : View {
 
 struct LCTweaksView: View {
     var body: some View {
-        NavigationView {
+        NavigationStack {
             LCTweakFolderView(baseUrl: LCPath.tweakPath, isRoot: true)
         }
-        .navigationViewStyle(StackNavigationViewStyle())
-
     }
 }

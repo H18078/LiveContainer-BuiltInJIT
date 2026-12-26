@@ -181,23 +181,43 @@ struct MultitaskAppWindow: View {
                     }
                 }
         } else {
-            VStack {
-                Text("lc.multitaskAppWindow.appTerminated".loc)
+            VStack(spacing: LCTheme.s5) {
+                Image(systemName: "exclamationmark.triangle.fill")
                     .font(.largeTitle)
+                    .foregroundStyle(LCTheme.warning)
+                Text("lc.multitaskAppWindow.appTerminated".loc)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(LCTheme.label)
+                    .multilineTextAlignment(.center)
                 if let errorMessage {
                     Text(errorMessage)
-                        .font(.system(.body, design: .monospaced))
-                    Button("lc.common.copy".loc) {
+                        .font(.system(.footnote, design: .monospaced))
+                        .foregroundStyle(LCTheme.secondaryLabel)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(LCTheme.s3)
+                        .background(LCTheme.fill, in: RoundedRectangle(cornerRadius: LCTheme.controlRadius, style: .continuous))
+                    Button {
                         UIPasteboard.general.string = errorMessage
                         requestSceneDestruction(isManual: true)
+                    } label: {
+                        Label("lc.common.copy".loc, systemImage: "doc.on.doc")
+                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.elastic(.lcSecondary))
                 }
-                Button("lc.common.close".loc) {
+                Button {
                     requestSceneDestruction(isManual: true)
+                } label: {
+                    Text("lc.common.close".loc)
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-            }.onAppear {
+                .buttonStyle(.elastic(.lcPrimary))
+            }
+            .padding(LCTheme.pagePadding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .lcPageBackground()
+            .onAppear {
                 // appInfo == nil indicates this is the first scene opened in this launch. We don't want this so we open lc's main scene and close this view
                 // however lc's main view may already be starting in another scene so we wait a bit before opening the main view
                 // also we have to keep the view open for a little bit otherwise lc will be killed by iOS

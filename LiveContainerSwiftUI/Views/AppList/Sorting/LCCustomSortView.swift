@@ -17,106 +17,100 @@ struct LCCustomSortView: View {
     @State private var localHiddenApps: [LCAppModel] = []
     
     var body: some View {
-        NavigationView {
-            Form {
-                // Visible apps section
+        NavigationStack {
+            List {
                 if !localApps.isEmpty {
+                    Section {
                         ForEach(localApps, id: \.self) { app in
-                            HStack {
-                                IconImageView(icon: app.appInfo.iconIsDarkIcon(darkModeIcon))
-                                    .frame(width: 60, height: 60)
-                                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                                
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(app.appInfo.displayName())
-                                        .font(.system(size: 16, weight: .bold))
-                                        .lineLimit(1)
-                                    Text("\(app.appInfo.version() ?? "?") - \(app.appInfo.bundleIdentifier() ?? "?")")
-                                        .font(.system(size: 12))
-                                        .foregroundColor(.secondary)
-                                        .lineLimit(1)
-                                    Text(app.uiSelectedContainer?.name ?? "lc.appBanner.noDataFolder".loc)
-                                        .font(.system(size: 10))
-                                        .foregroundColor(.secondary)
-                                        .lineLimit(1)
-                                }
-                                Spacer()
-                            }
-                            .padding(.vertical, 4)
+                            sortRow(app)
                         }
                         .onMove { source, destination in
                             localApps.move(fromOffsets: source, toOffset: destination)
                         }
+                    } header: {
+                        Text("lc.appList.myApps".loc)
+                    }
                 }
-                
-                // Hidden apps section
+
                 if sharedModel.isHiddenAppUnlocked && !localHiddenApps.isEmpty {
-                    Section("lc.appList.hiddenApps".loc) {
+                    Section {
                         ForEach(localHiddenApps, id: \.self) { app in
-                             HStack {
-                                 IconImageView(icon: app.appInfo.iconIsDarkIcon(darkModeIcon))
-                                    .frame(width: 60, height: 60)
-                                
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(app.appInfo.displayName())
-                                        .font(.system(size: 16, weight: .bold))
-                                        .lineLimit(1)
-                                    Text("\(app.appInfo.version() ?? "?") - \(app.appInfo.bundleIdentifier() ?? "?")")
-                                        .font(.system(size: 12))
-                                        .foregroundColor(.secondary)
-                                        .lineLimit(1)
-                                    Text(app.uiSelectedContainer?.name ?? "lc.appBanner.noDataFolder".loc)
-                                        .font(.system(size: 10))
-                                        .foregroundColor(.secondary)
-                                        .lineLimit(1)
-                                }
-                                
-                                Spacer()
-                            }
-                            .padding(.vertical, 4)
+                            sortRow(app)
                         }
                         .onMove { source, destination in
                             localHiddenApps.move(fromOffsets: source, toOffset: destination)
                         }
+                    } header: {
+                        Text("lc.appList.hiddenApps".loc)
                     }
                 }
-                
+
                 Section {
-                    Button("lc.common.reset".loc) {
-                        // Reset only affects local state
+                    Button {
                         resetToAlphabetical()
+                    } label: {
+                        Label("lc.common.reset".loc, systemImage: "arrow.counterclockwise")
+                            .foregroundStyle(LCTheme.warning)
                     }
-                    .foregroundColor(.orange)
                 } footer: {
                     Text("lc.appList.sort.customSortResetTip".loc)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(LCFont.caption)
+                        .foregroundStyle(LCTheme.secondaryLabel)
                 }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .lcPageBackground()
             .navigationTitle("lc.appList.sort.custom".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                // Cancel button
                 ToolbarItem(placement: .cancellationAction) {
                     Button("lc.common.cancel".loc) {
                         cancelChanges()
                     }
                 }
-                // Done button
                 ToolbarItem(placement: .confirmationAction) {
                     Button("lc.common.done".loc) {
                         saveChanges()
                     }
+                    .fontWeight(.semibold)
                 }
             }
             .environment(\.editMode, .constant(.active))
         }
         .onAppear {
-            // Initialize local state when view appears
             initializeLocalState()
         }
     }
-    
+
+    private func sortRow(_ app: LCAppModel) -> some View {
+        HStack(spacing: LCTheme.s3) {
+            Image(uiImage: app.appInfo.iconIsDarkIcon(darkModeIcon) ?? UIImage())
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 44, height: 44)
+                .clipShape(RoundedRectangle(cornerRadius: 44 * 0.225, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(app.appInfo.displayName())
+                    .font(LCFont.cardTitle)
+                    .foregroundStyle(LCTheme.label)
+                    .lineLimit(1)
+                Text("\(app.appInfo.version() ?? "?") · \(app.appInfo.bundleIdentifier() ?? "?")")
+                    .font(LCFont.caption)
+                    .foregroundStyle(LCTheme.secondaryLabel)
+                    .lineLimit(1)
+                Text(app.uiSelectedContainer?.name ?? "lc.appBanner.noDataFolder".loc)
+                    .font(.caption2)
+                    .foregroundStyle(LCTheme.tertiaryLabel)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 2)
+        .listRowBackground(LCTheme.surface)
+    }
+
     // MARK: - Private Methods
 
     private func initializeLocalState() {

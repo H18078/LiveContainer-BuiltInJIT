@@ -84,33 +84,37 @@ public final class DownloadHelper : ObservableObject {
 struct DownloadAlert : View {
     @StateObject var helper : DownloadHelper
     var body: some View {
-        
-        Color.black.opacity(0.2) // Semi-transparent grey background
-            .edgesIgnoringSafeArea(.all) // Covers entire screen
-        
-        VStack {
-            Text("lc.download.downloading".loc)
-                .font(.headline)
-                .padding(.top)
-            
-            ProgressView(value: helper.downloadProgress, total: 1)
-                .padding()
-            
-            Text("\(formatBytes(helper.downloadedSize)) / \(formatBytes(helper.totalSize))")
-                .font(.subheadline)
-                .padding(.bottom)
-            
-            Button(action: cancelDownload) {
-                Text("lc.common.cancel".loc)
-                    .foregroundColor(.red)
-                    .padding(.bottom)
+        ZStack {
+            Color.black.opacity(0.28)
+                .ignoresSafeArea()
+            VStack(spacing: LCTheme.s4) {
+                HStack(spacing: LCTheme.s2) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .foregroundStyle(LCTheme.accent)
+                    Text("lc.download.downloading".loc)
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(LCTheme.label)
+                }
+                ProgressView(value: helper.downloadProgress, total: 1)
+                    .tint(LCTheme.accent)
+                Text("\(formatBytes(helper.downloadedSize)) / \(formatBytes(helper.totalSize))")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(LCTheme.secondaryLabel)
+                Button(action: cancelDownload) {
+                    Text("lc.common.cancel".loc)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(LCTheme.destructive)
+                        .padding(.horizontal, 20)
+                        .frame(height: 40)
+                }
+                .buttonStyle(.plain)
             }
+            .padding(LCTheme.s5)
+            .frame(width: 300)
+            .glassSurface(.rect(cornerRadius: LCTheme.cardRadius), tint: nil, interactive: false)
+            .padding()
         }
-        .frame(width: 300)
-        .background(Color(UIColor.secondarySystemBackground))
-        .cornerRadius(12)
-        .shadow(radius: 10)
-        .padding()
+        .accessibilityElement(children: .contain)
     }
     
     private func formatBytes(_ bytes: Int64) -> String {
@@ -139,8 +143,8 @@ public struct DownloadAlertModifier: ViewModifier {
             }
             
         }
-        .onChange(of: helper.isDownloading) { newVal in
-            withAnimation(.easeInOut(duration: 0.1)) {
+        .onChange(of: helper.isDownloading) { _, newVal in
+            withAnimation(.spring(duration: 0.3, bounce: 0)) {
                 show = newVal
             }
         }

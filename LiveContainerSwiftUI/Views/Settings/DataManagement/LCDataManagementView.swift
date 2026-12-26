@@ -41,80 +41,111 @@ struct LCDataManagementView : View {
     }
     
     var body: some View {
-    
-        Form {
-            Section {
-                if sharedModel.multiLCStatus != 2 {
-                    Button {
-                        moveAppGroupFolderFromPrivateToAppGroup()
-                    } label: {
-                        Text("lc.settings.appGroupPrivateToShare".loc)
-                    }
-                    Button {
-                        moveAppGroupFolderFromAppGroupToPrivate()
-                    } label: {
-                        Text("lc.settings.appGroupShareToPrivate".loc)
-                    }
-
-                    Button {
-                        Task { await moveDanglingFolders() }
-                    } label: {
-                        Text("lc.settings.moveDanglingFolderOut".loc)
-                    }
-                    Button(role:.destructive) {
-                        Task { await cleanUpUnusedFolders() }
-                    } label: {
-                        Text("lc.settings.cleanDataFolder".loc)
-                    }
-                }
-
-                Button(role:.destructive) {
-                    Task { await removeKeyChain() }
-                } label: {
-                    Text("lc.settings.cleanKeychain".loc)
-                }
-
-                Button(role:.destructive) {
-                    Task { await clearTemporaryFiles() }
-                } label: {
-                    Text("lc.settings.cleanTmp".loc)
-                }
-                
-                Button(role:.destructive) {
-                    Task { await clearCacheFiles() }
-                } label: {
-                    Text("lc.settings.cleanCaches".loc) 
-                }
-
-            }
-            
-            Section {
-                Button {
-                    Task { await clearIconCache() }
-                } label: {
-                    Text("lc.settings.clearIconCache".loc)
-                }
-            }
-            
-            Section {
-                ForEach(folderPaths, id:\.desc) { path in
-                    HStack(spacing: 10) {
-                        Text(path.desc)
-                        Spacer()
-                        if filzaInstalled {
-                            Button {
-                                openInFilza(path: path.path)
-                            } label: {
-                                Text("Filza")
-                            }
-                            .buttonStyle(.bordered)
-                        }
+        LCPage(spacing: LCTheme.s6) {
+            LCSection {
+                LCRowGroup {
+                    if sharedModel.multiLCStatus != 2 {
                         Button {
-                            copy(text: path.path.path)
+                            moveAppGroupFolderFromPrivateToAppGroup()
                         } label: {
-                            Image(systemName: "doc.on.doc")
+                            LCRow(title: "lc.settings.appGroupPrivateToShare".loc, systemImage: "arrow.left.arrow.right")
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.plain)
+                        LCDivider()
+                        Button {
+                            moveAppGroupFolderFromAppGroupToPrivate()
+                        } label: {
+                            LCRow(title: "lc.settings.appGroupShareToPrivate".loc, systemImage: "arrow.left.arrow.right")
+                        }
+                        .buttonStyle(.plain)
+                        LCDivider()
+                        Button {
+                            Task { await moveDanglingFolders() }
+                        } label: {
+                            LCRow(title: "lc.settings.moveDanglingFolderOut".loc, systemImage: "folder.badge.minus")
+                        }
+                        .buttonStyle(.plain)
+                        LCDivider()
+                        Button(role: .destructive) {
+                            Task { await cleanUpUnusedFolders() }
+                        } label: {
+                            LCRow(title: "lc.settings.cleanDataFolder".loc, systemImage: "trash", iconTint: LCTheme.destructive)
+                        }
+                        .buttonStyle(.plain)
+                        LCDivider()
+                    }
+                    Button(role: .destructive) {
+                        Task { await removeKeyChain() }
+                    } label: {
+                        LCRow(title: "lc.settings.cleanKeychain".loc, systemImage: "key.fill", iconTint: LCTheme.destructive)
+                    }
+                    .buttonStyle(.plain)
+                    LCDivider()
+                    Button(role: .destructive) {
+                        Task { await clearTemporaryFiles() }
+                    } label: {
+                        LCRow(title: "lc.settings.cleanTmp".loc, systemImage: "clock.arrow.circlepath", iconTint: LCTheme.destructive)
+                    }
+                    .buttonStyle(.plain)
+                    LCDivider()
+                    Button(role: .destructive) {
+                        Task { await clearCacheFiles() }
+                    } label: {
+                        LCRow(title: "lc.settings.cleanCaches".loc, systemImage: "archivebox.fill", iconTint: LCTheme.destructive)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            LCSection {
+                LCRowGroup {
+                    Button {
+                        Task { await clearIconCache() }
+                    } label: {
+                        LCRow(title: "lc.settings.clearIconCache".loc, systemImage: "photo.stack")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            LCSection {
+                LCRowGroup {
+                    ForEach(Array(folderPaths.enumerated()), id: \.element.desc) { index, path in
+                        LCRow(title: path.desc, subtitle: path.path.path) {
+                            HStack(spacing: LCTheme.s2) {
+                                if filzaInstalled {
+                                    Button {
+                                        openInFilza(path: path.path)
+                                    } label: {
+                                        Text("Filza")
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(LCTheme.accent)
+                                            .padding(.horizontal, 10)
+                                            .frame(height: 30)
+                                            .background(LCTheme.fill, in: Capsule())
+                                            .frame(height: 44)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                Button {
+                                    copy(text: path.path.path)
+                                } label: {
+                                    Image(systemName: "doc.on.doc")
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundStyle(LCTheme.accent)
+                                        .frame(width: 32, height: 32)
+                                        .background(LCTheme.fill, in: Circle())
+                                        .frame(width: 44, height: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("lc.common.copy".loc)
+                            }
+                        }
+                        if index != folderPaths.count - 1 {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                        }
                     }
                 }
             }
@@ -176,19 +207,18 @@ struct LCDataManagementView : View {
             Text("lc.settings.cleanTmpConfirm".loc)
         }
         .alert("lc.settings.cleanCaches".loc, isPresented: $cacheRemovalAlert.show) {
-    Button(role: .destructive) {
-        cacheRemovalAlert.close(result: true)
-    } label: {
-        Text("lc.common.delete".loc)
-    }
+            Button(role: .destructive) {
+                cacheRemovalAlert.close(result: true)
+            } label: {
+                Text("lc.common.delete".loc)
+            }
 
-    Button("lc.common.cancel".loc, role: .cancel) {
-        cacheRemovalAlert.close(result: false)
-    }
-} message: {
-    Text("lc.settings.cleanCacheConfirm".loc) 
-}
-
+            Button("lc.common.cancel".loc, role: .cancel) {
+                cacheRemovalAlert.close(result: false)
+            }
+        } message: {
+            Text("lc.settings.cleanCacheConfirm".loc)
+        }
         .onAppear {
             onAppearFunc()
         }

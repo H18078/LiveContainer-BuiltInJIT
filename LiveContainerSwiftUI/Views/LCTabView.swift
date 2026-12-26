@@ -21,36 +21,64 @@ struct LCTabView: View {
 
     let pub = NotificationCenter.default.publisher(for: UIScene.didDisconnectNotification)
     
-    var body: some View {
-        TabView(selection: $sharedModel.selectedTab) {
-            if DataManager.shared.model.multiLCStatus != 2 {
-                LCSourcesView()
-                    .tabItem {
-                        Label("lc.tabView.sources".loc, systemImage: "books.vertical")
-                    }
-                    .tag(LCTabIdentifier.sources)
-            }
-            LCAppListView()
-                .tabItem {
-                    Label("lc.tabView.apps".loc, systemImage: "square.stack.3d.up.fill")
-                }
-                .tag(LCTabIdentifier.apps)
-            if DataManager.shared.model.multiLCStatus != 2 {
-                LCTweaksView()
-                    .tabItem{
-                        Label("lc.tabView.tweaks".loc, systemImage: "wrench.and.screwdriver")
-                    }
-                    .tag(LCTabIdentifier.tweaks)
-            }
-            
-            LCSettingsView()
-                .tabItem {
-                    Label("lc.tabView.settings".loc, systemImage: "gearshape.fill")
-                }
-                .tag(LCTabIdentifier.settings)
+    /// The tabs the dock shows, in order: the sources and tweaks tabs need the
+    /// primary LiveContainer (multiLCStatus 2 hides them).
+    private var tabOrder: [LCTabIdentifier] {
+        if sharedModel.multiLCStatus == 2 { return [.apps, .settings] }
+        return [.sources, .apps, .tweaks, .settings]
+    }
+
+    private func dockItem(_ tab: LCTabIdentifier) -> FloatingDock.Item {
+        switch tab {
+        case .sources: return .init("lc.tabView.sources".loc, systemImage: "books.vertical.fill")
+        case .apps: return .init("lc.tabView.apps".loc, systemImage: "square.stack.3d.up.fill")
+        case .tweaks: return .init("lc.tabView.tweaks".loc, systemImage: "wrench.and.screwdriver.fill")
+        case .settings: return .init("lc.tabView.settings".loc, systemImage: "gearshape.fill")
         }
-        .downloadAlert(helper: downloadHelper)
-        .environmentObject(downloadHelper)
+    }
+
+    /// The dock's selection, mapped onto the shared tab state (the dock
+    /// indexes the tabs it shows, not every case of the enum).
+    private var dockSelection: Binding<Int> {
+        Binding(
+            get: { tabOrder.firstIndex(of: sharedModel.selectedTab) ?? (tabOrder.count > 1 ? 1 : 0) },
+            set: { index in
+                guard tabOrder.indices.contains(index) else { return }
+                sharedModel.selectedTab = tabOrder[index]
+            }
+        )
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            // A TabView keeps each tab alive (and its navigation stack, scroll
+            // position and state) while the dock below is the visible tab bar.
+            TabView(selection: $sharedModel.selectedTab) {
+                if DataManager.shared.model.multiLCStatus != 2 {
+                    LCSourcesView()
+                        .tag(LCTabIdentifier.sources)
+                        .toolbar(.hidden, for: .tabBar)
+                }
+                LCAppListView()
+                    .tag(LCTabIdentifier.apps)
+                    .toolbar(.hidden, for: .tabBar)
+                if DataManager.shared.model.multiLCStatus != 2 {
+                    LCTweaksView()
+                        .tag(LCTabIdentifier.tweaks)
+                        .toolbar(.hidden, for: .tabBar)
+                }
+                LCSettingsView()
+                    .tag(LCTabIdentifier.settings)
+                    .toolbar(.hidden, for: .tabBar)
+            }
+            .downloadAlert(helper: downloadHelper)
+            .environmentObject(downloadHelper)
+
+            FloatingDock(items: tabOrder.map(dockItem), selection: dockSelection, tint: LCTheme.accent)
+                .padding(.bottom, LCTheme.s1)
+                .accessibilitySortPriority(1)
+        }
+        .lcPageBackground()
         .alert("lc.common.error".loc, isPresented: $errorShow){
             Button("lc.common.ok".loc, action: {
             })
@@ -61,27 +89,24 @@ struct LCTabView: View {
             Text(errorInfo)
         }
         .sheet(isPresented: $crashReportShow) {
-            NavigationView {
+            NavigationStack {
                 ScrollView {
                     Text(errorInfo)
-                        .font(.system(size: 12).monospaced())
-                        .fixedSize(horizontal: false, vertical: false)
+                        .font(.footnote.monospaced())
+                        .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(LCTheme.pagePadding)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal)
+                .lcPageBackground()
+                .navigationTitle("lc.common.error".loc)
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        if #available(iOS 16.0, *) {
-                            if let log = UserDefaults.lcShared().url(forKey: "LC32BitTranslationLayerLogFile") {
-                                ShareLink(item: log)
-                            } else {
-                                ShareLink(item: errorInfo)
-                            }
+                        if let log = UserDefaults.lcShared().url(forKey: "LC32BitTranslationLayerLogFile") {
+                            ShareLink(item: log)
                         } else {
-                            Button("lc.common.copy".loc) {
-                                copyError()
-                            }
+                            ShareLink(item: errorInfo)
                         }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
@@ -90,8 +115,6 @@ struct LCTabView: View {
                         })
                     }
                 }
-                .navigationTitle("lc.common.error".loc)
-                .navigationBarTitleDisplayMode(.inline)
             }
         }
         .task {

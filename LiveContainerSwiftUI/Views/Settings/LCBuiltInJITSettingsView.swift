@@ -43,118 +43,130 @@ struct LCBuiltInJITSettingsView: View {
     @State private var launchDiag: [String] = []
 
     var body: some View {
-        Form {
-            Section {
-                statusRow(ok: pairingImported, title: "lc.jit.builtin.pairing".loc,
-                          value: pairingImported ? "lc.jit.builtin.imported".loc : "lc.jit.builtin.notImported".loc)
-                Button(pairingImported ? "lc.jit.builtin.replacePairing".loc : "lc.jit.builtin.importPairing".loc) {
-                    importing = true
-                }
-            } footer: {
-                Text("lc.jit.builtin.pairingFooter".loc)
-            }
-
-            if pairingImported {
-                Section {
-                    Button(role: .destructive) {
-                        confirmRemove = true
-                    } label: {
-                        Text("lc.jit.builtin.removePairing".loc)
-                    }
-                }
-            }
-
-            Section {
-                statusRow(ok: tunnelStatus.ok, unknown: tunnelStatus.unknown,
-                          title: "lc.jit.builtin.vpn".loc, value: tunnelStatus.text)
-                Button {
-                    Task { await checkTunnel() }
-                } label: {
-                    HStack {
-                        Text("lc.jit.builtin.checkConnection".loc)
-                        Spacer()
-                        if checkingTunnel { ProgressView() }
-                    }
-                }
-                .disabled(checkingTunnel)
-                Button("lc.jit.builtin.openVPN".loc) {
-                    LCBuiltInJIT.connectLocalDevVPN()
-                }
-            } header: {
-                Text("lc.jit.builtin.vpn".loc)
-            } footer: {
-                Text("lc.jit.builtin.vpnFooter".loc)
-            }
-
-            Section {
-                statusRow(ok: txmPresent == true, unknown: txmPresent != true,
-                          title: "lc.jit.builtin.txm".loc, value: txmText)
-                statusRow(ok: ddiMounted == true, unknown: ddiMounted != true,
-                          title: "lc.jit.builtin.ddi".loc, value: ddiStateText)
-                statusRow(ok: ddiFiles > 0, unknown: ddiFiles == 0,
-                          title: "lc.jit.builtin.ddiCache".loc, value: cacheText)
-                Button {
-                    prepare()
-                } label: {
-                    HStack {
-                        Text(preparing ? "lc.jit.builtin.preparing".loc : (prepared == true ? "lc.jit.builtin.prepareAgain".loc : "lc.jit.builtin.prepare".loc))
-                        Spacer()
-                        if preparing { ProgressView() }
-                    }
-                }
-                .disabled(preparing || resetting || !pairingImported)
-                Button {
-                    resetDDI()
-                } label: {
-                    HStack {
-                        Text("lc.jit.builtin.resetDDI".loc)
-                        Spacer()
-                        if resetting { ProgressView() }
-                    }
-                }
-                .disabled(preparing || resetting || ddiFiles == 0)
-            } header: {
-                Text("lc.jit.builtin.ddi".loc)
-            } footer: {
-                // What is there right now: a disk image prepared in this visit,
-                // cached files, a disk image the iPhone already has (nothing
-                // gets downloaded then), or nothing at all.
-                Text(ddiFooterText)
-            }
-
-            Section {
-                Picker("lc.jit.builtin.defaultScript".loc, selection: $scriptKind) {
-                    Text("lc.jit.builtin.scriptAuto".loc).tag("auto")
-                    Text("lc.jit.builtin.scriptUniversal".loc).tag("universal")
-                    Text("lc.jit.builtin.scriptLegacy".loc).tag("legacy")
-                }
-            } header: {
-                Text("lc.jit.builtin.script".loc)
-            } footer: {
-                Text("lc.jit.builtin.scriptFooter".loc)
-            }
-
-            if !launchDiag.isEmpty {
-                Section {
-                    VStack(alignment: .leading, spacing: 3) {
-                        ForEach(Array(launchDiag.enumerated()), id: \.offset) { _, line in
-                            Text(line)
-                                .font(.footnote.monospaced())
-                                .foregroundColor(.secondary)
-                                .textSelection(.enabled)
-                                .fixedSize(horizontal: false, vertical: true)
+        NavigationStack {
+            LCPage(spacing: LCTheme.s6) {
+                LCSection(title: "lc.jit.builtin.pairing".loc, footer: "lc.jit.builtin.pairingFooter".loc) {
+                    LCRowGroup {
+                        statusRow(ok: pairingImported, title: "lc.jit.builtin.pairing".loc,
+                                  value: pairingImported ? "lc.jit.builtin.imported".loc : "lc.jit.builtin.notImported".loc)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        Button {
+                            importing = true
+                        } label: {
+                            LCRow(
+                                title: pairingImported ? "lc.jit.builtin.replacePairing".loc : "lc.jit.builtin.importPairing".loc,
+                                systemImage: "doc.badge.plus"
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        if pairingImported {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            Button(role: .destructive) {
+                                confirmRemove = true
+                            } label: {
+                                LCRow(title: "lc.jit.builtin.removePairing".loc, systemImage: "trash", iconTint: LCTheme.destructive)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
-                    .padding(.vertical, 2)
-                } header: {
-                    Text("lc.jit.builtin.lastLaunch".loc)
-                } footer: {
-                    Text("lc.jit.builtin.lastLaunchFooter".loc)
+                }
+
+                LCSection(title: "lc.jit.builtin.vpn".loc, footer: "lc.jit.builtin.vpnFooter".loc) {
+                    LCRowGroup {
+                        statusRow(ok: tunnelStatus.ok, unknown: tunnelStatus.unknown,
+                                  title: "lc.jit.builtin.vpn".loc, value: tunnelStatus.text)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        Button {
+                            Task { await checkTunnel() }
+                        } label: {
+                            LCRow(title: "lc.jit.builtin.checkConnection".loc, systemImage: "arrow.clockwise") {
+                                if checkingTunnel { ProgressView() }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(checkingTunnel)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        Button {
+                            LCBuiltInJIT.connectLocalDevVPN()
+                        } label: {
+                            LCRow(title: "lc.jit.builtin.openVPN".loc, systemImage: "arrow.up.forward.app")
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                LCSection(title: "lc.jit.builtin.ddi".loc, footer: ddiFooterText) {
+                    LCRowGroup {
+                        statusRow(ok: txmPresent == true, unknown: txmPresent != true,
+                                  title: "lc.jit.builtin.txm".loc, value: txmText)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        statusRow(ok: ddiMounted == true, unknown: ddiMounted != true,
+                                  title: "lc.jit.builtin.ddi".loc, value: ddiStateText)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        statusRow(ok: ddiFiles > 0, unknown: ddiFiles == 0,
+                                  title: "lc.jit.builtin.ddiCache".loc, value: cacheText)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        Button {
+                            prepare()
+                        } label: {
+                            LCRow(
+                                title: preparing ? "lc.jit.builtin.preparing".loc : (prepared == true ? "lc.jit.builtin.prepareAgain".loc : "lc.jit.builtin.prepare".loc),
+                                systemImage: "bolt.fill"
+                            ) {
+                                if preparing { ProgressView() }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(preparing || resetting || !pairingImported)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        Button {
+                            resetDDI()
+                        } label: {
+                            LCRow(title: "lc.jit.builtin.resetDDI".loc, systemImage: "arrow.counterclockwise", iconTint: LCTheme.secondaryLabel) {
+                                if resetting { ProgressView() }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(preparing || resetting || ddiFiles == 0)
+                    }
+                }
+
+                LCSection(title: "lc.jit.builtin.script".loc, footer: "lc.jit.builtin.scriptFooter".loc) {
+                    LCCard {
+                        GlassSegments(
+                            options: ["auto", "universal", "legacy"],
+                            selection: $scriptKind,
+                            style: .lc,
+                            label: { kind in
+                                switch kind {
+                                case "universal": return "Universal"
+                                case "legacy": return "Legacy"
+                                default: return "lc.common.auto".loc
+                                }
+                            }
+                        )
+                    }
+                }
+
+                if !launchDiag.isEmpty {
+                    LCSection(title: "lc.jit.builtin.lastLaunch".loc, footer: "lc.jit.builtin.lastLaunchFooter".loc) {
+                        LCCard {
+                            VStack(alignment: .leading, spacing: 3) {
+                                ForEach(Array(launchDiag.enumerated()), id: \.offset) { _, line in
+                                    Text(line)
+                                        .font(.footnote.monospaced())
+                                        .foregroundStyle(LCTheme.secondaryLabel)
+                                        .textSelection(.enabled)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                    }
                 }
             }
+            .navigationTitle("lc.jit.builtin.title".loc)
+            .navigationBarTitleDisplayMode(.inline)
         }
-        .navigationTitle("lc.jit.builtin.title".loc)
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             pairingImported = LCBuiltInJIT.hasPairing
             launchDiag = (UserDefaults.standard.array(forKey: "LCBuiltInJITDiag") as? [String]) ?? []
@@ -199,15 +211,16 @@ struct LCBuiltInJITSettingsView: View {
     // MARK: - Rows
 
     private func statusRow(ok: Bool, unknown: Bool = false, title: String, value: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: unknown ? "circle" : (ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill"))
-                .foregroundColor(unknown ? Color.secondary : (ok ? Color.green : Color.orange))
-            Text(title)
-            Spacer(minLength: 12)
-            Text(value)
-                .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+        LCRow(title: title) {
+            HStack(spacing: LCTheme.s2) {
+                Text(value)
+                    .font(.subheadline)
+                    .foregroundStyle(LCTheme.secondaryLabel)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Image(systemName: unknown ? "circle" : (ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"))
+                    .foregroundStyle(unknown ? LCTheme.tertiaryLabel : (ok ? LCTheme.success : LCTheme.warning))
+            }
         }
     }
 
@@ -271,9 +284,11 @@ struct LCBuiltInJITSettingsView: View {
 
     /// The helper's "status": TXM/SPTM and the developer disk image cache.
     private func refreshStatus() {
-        DispatchQueue.global(qos: .userInitiated).async {
+        // The helper call blocks (it waits for the app extension), so it runs
+        // off the main actor.
+        Task.detached(priority: .userInitiated) {
             let status = LCBuiltInJIT.helperStatusBlocking()
-            DispatchQueue.main.async {
+            await MainActor.run {
                 statusLoaded = true
                 txmPresent = status?.txmPresent
                 ddiMounted = status?.ddiMounted
@@ -286,9 +301,9 @@ struct LCBuiltInJITSettingsView: View {
     private func resetDDI() {
         guard !resetting, !preparing else { return }
         resetting = true
-        DispatchQueue.global(qos: .userInitiated).async {
+        Task.detached(priority: .userInitiated) {
             let result = LCBuiltInJIT.resetDDICacheBlocking()
-            DispatchQueue.main.async {
+            await MainActor.run {
                 resetting = false
                 if result.ok {
                     prepared = nil
@@ -309,9 +324,9 @@ struct LCBuiltInJITSettingsView: View {
         }
         preparing = true
         preparedText = ""
-        DispatchQueue.global(qos: .userInitiated).async {
+        Task.detached(priority: .userInitiated) {
             let result = LCBuiltInJIT.prepareBlocking(timeout: 600)
-            DispatchQueue.main.async {
+            await MainActor.run {
                 preparing = false
                 if result.ok {
                     prepared = true

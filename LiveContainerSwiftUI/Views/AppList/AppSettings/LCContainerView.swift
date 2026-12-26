@@ -46,129 +46,153 @@ struct LCContainerView : View {
     }
     
     var body: some View {
-        Form {
+        LCPage(spacing: LCTheme.s6) {
             if !(container.storageBookMark != nil && container.resolvedContainerURL == nil) {
-                
-                Section {
-                    HStack {
-                        Text("lc.container.containerName".loc)
-                        Spacer()
-                        TextField("lc.container.containerName".loc, text: $typingContainerName)
-                            .multilineTextAlignment(.trailing)
-                            .onSubmit {
-                                container.name = typingContainerName
+                LCSection(title: "lc.container.containerName".loc, footer: "lc.container.defaultContainerDesc".loc) {
+                    LCRowGroup {
+                        HStack(spacing: LCTheme.s3) {
+                            Text("lc.container.containerName".loc)
+                                .font(LCFont.rowTitle)
+                                .foregroundStyle(LCTheme.label)
+                            Spacer(minLength: LCTheme.s2)
+                            TextField("lc.container.containerName".loc, text: $typingContainerName)
+                                .multilineTextAlignment(.trailing)
+                                .font(.subheadline)
+                                .onSubmit {
+                                    container.name = typingContainerName
+                                    saveContainer()
+                                }
+                        }
+                        .padding(.horizontal, LCTheme.cardPadding)
+                        .padding(.vertical, 14)
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LCRow(title: "lc.container.containerFolderName".loc) {
+                            Text(container.folderName)
+                                .font(.subheadline)
+                                .lineLimit(1)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        LiquidSwitch("lc.container.isolateAppGroup".loc, isOn: $container.isolateAppGroup, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
+                            .onChange(of: container.isolateAppGroup) { _, _ in
                                 saveContainer()
                             }
-                    }
-                    HStack {
-                        Text("lc.container.containerFolderName".loc)
-                        Spacer()
-                        Text(container.folderName)
-                            .foregroundStyle(.gray)
-                    }
-                    Toggle(isOn: $container.isolateAppGroup) {
-                        Text("lc.container.isolateAppGroup".loc)
-                    }
-                    .onChange(of: container.isolateAppGroup) { newValue in
-                        saveContainer()
-                    }
-                    
-                    if let settingsBundle {
-                        NavigationLink {
-                            AppPreferenceView(bundleId: delegate.getBundleId(), settingsBundle: settingsBundle, containerURL: delegate.getContainerURL(container: container))
-                        } label: {
-                            Text("lc.container.preferences".loc)
+                        if let settingsBundle {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            LCNavLink(title: "lc.container.preferences".loc, systemImage: "slider.horizontal.3") {
+                                AppPreferenceView(bundleId: delegate.getBundleId(), settingsBundle: settingsBundle, containerURL: delegate.getContainerURL(container: container))
+                            }
                         }
-                    }
-                    if container.folderName == uiDefaultDataFolder {
-                        Text("lc.container.alreadyDefaultContainer".loc)
-                            .foregroundStyle(.gray)
-                    } else {
-                        Button {
-                            setAsDefault()
-                        } label: {
-                            Text("lc.container.setDefaultContainer".loc)
-                        }
-                    }
-                } footer: {
-                    Text("lc.container.defaultContainerDesc".loc)
-                }
-                
-                Section {
-                    Toggle(isOn: $container.spoofIdentifierForVendor) {
-                        Text("lc.container.spoofIdentifierForVendor".loc)
-                    }
-                    .onChange(of: container.spoofIdentifierForVendor) { newValue in
-                        saveContainer()
-                    }
-                    
-                    if container.spoofIdentifierForVendor {
-                        HStack {
-                            Text("UUID")
-                            TextField("lc.common.auto".loc, text: $typingIDFV)
-                                .multilineTextAlignment(.trailing)
-                                .onSubmit {
-                                    saveIDFV()
-                                }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                        if container.folderName == uiDefaultDataFolder {
+                            LCRow(title: "lc.container.alreadyDefaultContainer".loc) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(LCTheme.success)
+                            }
+                        } else {
+                            Button {
+                                setAsDefault()
+                            } label: {
+                                LCRow(title: "lc.container.setDefaultContainer".loc, systemImage: "star")
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
 
-                Section {
-                    if inUse {
-                        Text("lc.container.inUse".loc)
-                            .foregroundStyle(.gray)
-                        
-                    } else {
-                        if !container.isShared || container.storageBookMark != nil {
-                            Button {
-                                openDataFolder()
-                            } label: {
-                                Text("lc.appBanner.openDataFolder".loc)
+                LCSection {
+                    LCRowGroup {
+                        LiquidSwitch("lc.container.spoofIdentifierForVendor".loc, isOn: $container.spoofIdentifierForVendor, style: .lc)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 6)
+                            .onChange(of: container.spoofIdentifierForVendor) { _, _ in
+                                saveContainer()
                             }
-                            Button {
-                                unbindContainer()
+                        if container.spoofIdentifierForVendor {
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            HStack(spacing: LCTheme.s3) {
+                                Text("UUID")
+                                    .font(LCFont.rowTitle)
+                                    .foregroundStyle(LCTheme.label)
+                                Spacer(minLength: LCTheme.s2)
+                                TextField("lc.common.auto".loc, text: $typingIDFV)
+                                    .multilineTextAlignment(.trailing)
+                                    .font(.subheadline)
+                                    .onSubmit {
+                                        saveIDFV()
+                                    }
+                            }
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 14)
+                        }
+                    }
+                }
+
+                LCSection {
+                    LCRowGroup {
+                        if inUse {
+                            LCRow(title: "lc.container.inUse".loc, systemImage: "lock.fill", iconTint: LCTheme.warning)
+                        } else {
+                            if !container.isShared || container.storageBookMark != nil {
+                                Button {
+                                    openDataFolder()
+                                } label: {
+                                    LCRow(title: "lc.appBanner.openDataFolder".loc, systemImage: "folder")
+                                }
+                                .buttonStyle(.plain)
+                                LCDivider(leadingInset: LCTheme.cardPadding)
+                                Button {
+                                    unbindContainer()
+                                } label: {
+                                    LCRow(title: "lc.container.unbind".loc, systemImage: "link.badge.minus")
+                                }
+                                .buttonStyle(.plain)
+                                LCDivider(leadingInset: LCTheme.cardPadding)
+                            }
+                            Button(role: .destructive) {
+                                Task { await deleteData() }
                             } label: {
-                                Text("lc.container.unbind".loc)
+                                LCRow(title: "lc.container.deleteData".loc, systemImage: "trash", iconTint: LCTheme.destructive)
+                            }
+                            .buttonStyle(.plain)
+                            LCDivider(leadingInset: LCTheme.cardPadding)
+                            Button(role: .destructive) {
+                                Task { await cleanUpKeychain() }
+                            } label: {
+                                LCRow(title: "lc.settings.cleanKeychain".loc, systemImage: "key.fill", iconTint: LCTheme.destructive)
+                            }
+                            .buttonStyle(.plain)
+                            if container.storageBookMark == nil {
+                                LCDivider(leadingInset: LCTheme.cardPadding)
+                                Button(role: .destructive) {
+                                    Task { await removeContainer() }
+                                } label: {
+                                    LCRow(title: "lc.container.removeContainer".loc, systemImage: "xmark.circle", iconTint: LCTheme.destructive)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
-                        Button(role:.destructive) {
-                            Task { await deleteData() }
-                        } label: {
-                            Text("lc.container.deleteData".loc)
-                        }
-                        
-                        Button(role:.destructive) {
-                            Task { await cleanUpKeychain() }
-                        } label: {
-                            Text("lc.settings.cleanKeychain".loc)
-                        }
-                        
-                        if(container.storageBookMark == nil) {
-                            Button(role:.destructive) {
-                                Task { await removeContainer() }
-                            } label: {
-                                Text("lc.container.removeContainer".loc)
-                            }
-                        }
-                        
                     }
                 }
             } else {
-                Section {
-                    if container.bookmarkResolved {
-                        Text("lc.container.externalStorageUnavailable".loc)
-                    } else {
-                        Text("lc.container.bookmarkResolveInProgress".loc)
+                LCSection {
+                    LCRowGroup {
+                        LCRow(
+                            title: container.bookmarkResolved ? "lc.container.externalStorageUnavailable".loc : "lc.container.bookmarkResolveInProgress".loc,
+                            systemImage: "externaldrive.badge.questionmark",
+                            iconTint: LCTheme.warning
+                        )
                     }
-
                 }
-                
-                Section {
-                    Button(role:.destructive) {
-                        Task { await removeContainer() }
-                    } label: {
-                        Text("lc.container.removeContainer".loc)
+                LCSection {
+                    LCRowGroup {
+                        Button(role: .destructive) {
+                            Task { await removeContainer() }
+                        } label: {
+                            LCRow(title: "lc.container.removeContainer".loc, systemImage: "xmark.circle", iconTint: LCTheme.destructive)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -183,7 +207,6 @@ struct LCContainerView : View {
         } message: {
             Text(successInfo)
         }
-        
         .alert("lc.container.removeContainer".loc, isPresented: $removeContainerAlert.show) {
             Button(role: .destructive) {
                 removeContainerAlert.close(result: true)
@@ -196,7 +219,6 @@ struct LCContainerView : View {
         } message: {
             Text("lc.container.removeContainerDesc".loc)
         }
-        
         .alert("lc.container.deleteData".loc, isPresented: $deleteDataAlert.show) {
             Button(role: .destructive) {
                 deleteDataAlert.close(result: true)
@@ -209,7 +231,6 @@ struct LCContainerView : View {
         } message: {
             Text("lc.container.deleteDataDesc".loc)
         }
-        
         .alert("lc.settings.cleanKeychain".loc, isPresented: $removeKeychainAlert.show) {
             Button(role: .destructive) {
                 removeKeychainAlert.close(result: true)
@@ -231,7 +252,6 @@ struct LCContainerView : View {
             runningLC = LCSharedUtils.getContainerUsingLCScheme(withFolderName: container.folderName)
             inUse = runningLC != nil
         }
-        
     }
     
     func saveIDFV() {

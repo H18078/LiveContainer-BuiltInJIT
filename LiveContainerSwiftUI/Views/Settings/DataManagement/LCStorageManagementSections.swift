@@ -1,12 +1,37 @@
 import SwiftUI
 
-private enum LCStorageSummaryCategory {
+// MARK: - Summary
+
+private enum LCStorageSummaryCategory: CaseIterable {
     case appBundle
     case containers
     case appGroup
     case tweaks
     case temporaryFiles
     case other
+
+    var title: String {
+        switch self {
+        case .appBundle: return "lc.storage.appBundle".loc
+        case .containers: return "lc.storage.containers".loc
+        case .appGroup: return "lc.storage.appGroupData".loc
+        case .tweaks: return "lc.storage.tweaks".loc
+        case .temporaryFiles: return "lc.storage.temporaryFiles".loc
+        case .other: return "lc.storage.other".loc
+        }
+    }
+
+    /// One colour family, read as a scale from the accent to quiet grey.
+    var color: Color {
+        switch self {
+        case .appBundle: return LCTheme.accent
+        case .containers: return LCTheme.success
+        case .appGroup: return LCTheme.warning
+        case .tweaks: return LCTheme.accent.opacity(0.55)
+        case .temporaryFiles: return LCTheme.destructive
+        case .other: return LCTheme.tertiaryLabel
+        }
+    }
 }
 
 private struct LCStorageSummaryDisplayItem: Identifiable {
@@ -14,40 +39,8 @@ private struct LCStorageSummaryDisplayItem: Identifiable {
     let size: Int64
 
     var id: LCStorageSummaryCategory { category }
-
-    var title: String {
-        switch category {
-        case .appBundle:
-            return "lc.storage.appBundle".loc
-        case .containers:
-            return "lc.storage.containers".loc
-        case .appGroup:
-            return "lc.storage.appGroupData".loc
-        case .tweaks:
-            return "lc.storage.tweaks".loc
-        case .temporaryFiles:
-            return "lc.storage.temporaryFiles".loc
-        case .other:
-            return "lc.storage.other".loc
-        }
-    }
-
-    var color: Color {
-        switch category {
-        case .appBundle:
-            return .blue
-        case .containers:
-            return .green
-        case .appGroup:
-            return .purple
-        case .tweaks:
-            return .pink
-        case .temporaryFiles:
-            return .orange
-        case .other:
-            return .gray
-        }
-    }
+    var title: String { category.title }
+    var color: Color { category.color }
 }
 
 private struct LCStorageSummaryBarView: View {
@@ -62,25 +55,23 @@ private struct LCStorageSummaryBarView: View {
             GeometryReader { geometry in
                 HStack(spacing: 2) {
                     ForEach(items) { item in
-                        Rectangle()
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(item.color)
                             .frame(width: segmentWidth(for: item, totalWidth: geometry.size.width))
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .clipShape(Capsule())
             }
-            .frame(height: 8)
+            .frame(height: 10)
             .accessibilityHidden(true)
         }
     }
 
     private func segmentWidth(for item: LCStorageSummaryDisplayItem, totalWidth: CGFloat) -> CGFloat {
         guard totalSize > 0 else { return 0 }
-
         let spacing: CGFloat = 2
         let totalSpacing = max(0, CGFloat(items.count - 1) * spacing)
         let availableWidth = max(0, totalWidth - totalSpacing)
-
         return max(0, availableWidth * CGFloat(item.size) / CGFloat(totalSize))
     }
 }
@@ -91,146 +82,103 @@ struct LCStorageSummarySection: View {
     let errorInfo: String?
 
     var body: some View {
-        Section("lc.storage.totalStorage".loc) {
-            VStack(alignment: .leading, spacing: 12) {
-                if isCalculating {
-                    HStack {
-                        Spacer()
-                        ProgressView("lc.storage.calculating".loc)
-                            .controlSize(.regular)
-                        Spacer()
-                    }
-                }
-
-                if let breakdown {
-                    Text(formatStorageSize(breakdown.totalSize))
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                }
-
-                if let errorInfo {
-                    Text(errorInfo)
-                        .font(.footnote)
-                        .foregroundStyle(.red)
-                }
-
-                if let breakdown {
-                    let displayItems = self.displayItems
-
-                    if !displayItems.isEmpty {
-                        LCStorageSummaryBarView(items: displayItems)
-                            .padding(.top, 2)
-                    }
-
-                    // Keep the larger category set flattened into one settings-style summary so total-first scanning still works.
-                    VStack(spacing: 0) {
-                        // Hide zero-sized categories to keep the expanded summary readable even with the larger category set.
-                        ForEach(displayItems) { item in
-                            storageRow(title: item.title, size: item.size, color: item.color)
+        LCSection(title: "lc.storage.totalStorage".loc) {
+            LCCard {
+                VStack(alignment: .leading, spacing: LCTheme.s4) {
+                    if isCalculating && breakdown == nil {
+                        HStack(spacing: LCTheme.s3) {
+                            ProgressView()
+                            Text("lc.storage.calculating".loc)
+                                .font(LCFont.caption)
+                                .foregroundStyle(LCTheme.secondaryLabel)
                         }
                     }
-                    .padding(.top, 4)
+
+                    if let breakdown {
+                        Text(formatStorageSize(breakdown.totalSize))
+                            .font(LCFont.metric)
+                            .foregroundStyle(LCTheme.label)
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+                    } else if !isCalculating {
+                        Text("lc.common.unknown".loc)
+                            .font(LCFont.metric)
+                            .foregroundStyle(LCTheme.secondaryLabel)
+                    }
+
+                    if let errorInfo {
+                        Text(errorInfo)
+                            .font(LCFont.caption)
+                            .foregroundStyle(LCTheme.destructive)
+                    }
+
+                    if let breakdown {
+                        let displayItems = self.displayItems
+                        if !displayItems.isEmpty {
+                            LCStorageSummaryBarView(items: displayItems)
+                            VStack(spacing: 0) {
+                                ForEach(Array(displayItems.enumerated()), id: \.element.id) { index, item in
+                                    storageRow(title: item.title, size: item.size, color: item.color)
+                                    if index != displayItems.count - 1 {
+                                        Rectangle()
+                                            .fill(LCTheme.separator)
+                                            .frame(height: 1)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            .padding(.vertical, 2)
         }
     }
 
     private var displayItems: [LCStorageSummaryDisplayItem] {
-        guard let breakdown else {
-            return []
-        }
-
+        guard let breakdown else { return [] }
         var items: [LCStorageSummaryDisplayItem] = []
-
-        if breakdown.appBundleSize > 0 {
-            items.append(
-                LCStorageSummaryDisplayItem(
-                    category: .appBundle,
-                    size: breakdown.appBundleSize
-                )
-            )
+        let entries: [(LCStorageSummaryCategory, Int64)] = [
+            (.appBundle, breakdown.appBundleSize),
+            (.containers, breakdown.containersSize),
+            (.temporaryFiles, breakdown.temporaryFilesSize),
+            (.appGroup, breakdown.appGroupSize),
+            (.tweaks, breakdown.tweaksSize),
+            (.other, breakdown.otherSize),
+        ]
+        for (category, size) in entries where size > 0 {
+            items.append(LCStorageSummaryDisplayItem(category: category, size: size))
         }
-
-        if breakdown.containersSize > 0 {
-            items.append(
-                LCStorageSummaryDisplayItem(
-                    category: .containers,
-                    size: breakdown.containersSize
-                )
-            )
-        }
-
-        if breakdown.temporaryFilesSize > 0 {
-            items.append(
-                LCStorageSummaryDisplayItem(
-                    category: .temporaryFiles,
-                    size: breakdown.temporaryFilesSize
-                )
-            )
-        }
-
-        if breakdown.appGroupSize > 0 {
-            items.append(
-                LCStorageSummaryDisplayItem(
-                    category: .appGroup,
-                    size: breakdown.appGroupSize
-                )
-            )
-        }
-
-        if breakdown.tweaksSize > 0 {
-            items.append(
-                LCStorageSummaryDisplayItem(
-                    category: .tweaks,
-                    size: breakdown.tweaksSize
-                )
-            )
-        }
-
-        // Treat Other as the residual bucket now that more explicit categories are broken out above.
-        if breakdown.otherSize > 0 {
-            items.append(
-                LCStorageSummaryDisplayItem(
-                    category: .other,
-                    size: breakdown.otherSize
-                )
-            )
-        }
-
         return items
     }
 
-    @ViewBuilder
-    private func storageRow(title: String, size: Int64, color: Color?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(color ?? .clear)
-                    .frame(width: 8, height: 8)
-                    .opacity(color == nil ? 0 : 1)
-                    .accessibilityHidden(true)
-
-                Text(title)
-            }
-
-            Spacer(minLength: 12)
-
+    private func storageRow(title: String, size: Int64, color: Color) -> some View {
+        HStack(spacing: LCTheme.s3) {
+            Circle()
+                .fill(color)
+                .frame(width: 8, height: 8)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(LCTheme.label)
+            Spacer(minLength: LCTheme.s3)
             Text(formatStorageSize(size))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.trailing)
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(LCTheme.secondaryLabel)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 8)
     }
 }
+
+// MARK: - Installed apps
 
 struct LCInstalledAppsSection: View {
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
     let breakdown: LCStorageBreakdown?
 
     var body: some View {
-        Section("lc.storage.installedApps".loc) {
-            content
+        LCSection(title: "lc.storage.installedApps".loc) {
+            LCRowGroup {
+                content
+            }
         }
     }
 
@@ -238,12 +186,19 @@ struct LCInstalledAppsSection: View {
     private var content: some View {
         if let breakdown {
             if breakdown.appItems.isEmpty {
-                Text("lc.storage.noAppStorageData".loc)
-                    .foregroundStyle(.secondary)
+                LCRow(title: "lc.storage.noAppStorageData".loc)
+                    .foregroundStyle(LCTheme.secondaryLabel)
             } else {
-                ForEach(breakdown.appItems, id: \.id) { appItem in
+                ForEach(Array(breakdown.appItems.enumerated()), id: \.element.id) { index, appItem in
                     appRow(appItem)
+                    if index != breakdown.appItems.count - 1 {
+                        LCDivider()
+                    }
                 }
+            }
+        } else {
+            LCRow(title: "lc.storage.calculating".loc, systemImage: "hourglass") {
+                ProgressView()
             }
         }
     }
@@ -252,33 +207,42 @@ struct LCInstalledAppsSection: View {
         NavigationLink {
             LCAppStorageDetailView(appItem: appItem)
         } label: {
-            HStack(spacing: 12) {
-                IconImageView(icon: appItem.appModel.appInfo.iconIsDarkIcon(darkModeIcon))
-                    .frame(width: 28, height: 28)
-
+            HStack(spacing: LCTheme.s3) {
+                Image(uiImage: appItem.appModel.appInfo.iconIsDarkIcon(darkModeIcon) ?? UIImage())
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 40 * 0.225, style: .continuous))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(appItem.appModel.displayName)
+                        .font(LCFont.cardTitle)
+                        .foregroundStyle(LCTheme.label)
                         .lineLimit(1)
                         .truncationMode(.tail)
-
                     if let lastUsedAt = appItem.appModel.appInfo.lastLaunched {
-                        Text("lc.appList.sort.lastLaunched".loc + ": \(formatStorageDate(lastUsedAt))")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        Text("lc.appList.sort.lastLaunched".loc + ": " + formatStorageDate(lastUsedAt))
+                            .font(LCFont.caption)
+                            .foregroundStyle(LCTheme.secondaryLabel)
                             .lineLimit(1)
                             .truncationMode(.tail)
                     }
                 }
-
-                Spacer()
-
+                Spacer(minLength: LCTheme.s2)
                 Text(formatStorageSize(appItem.totalSize))
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(LCTheme.secondaryLabel)
                     .lineLimit(1)
                     .layoutPriority(1)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(LCTheme.tertiaryLabel)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, LCTheme.cardPadding)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 }
 
@@ -287,36 +251,35 @@ private struct LCAppStorageSummaryHeaderView: View {
 
     @ScaledMetric(relativeTo: .title) private var iconSize: CGFloat = 58
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
-    
-    var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            IconImageView(icon: appItem.appModel.appInfo.iconIsDarkIcon(darkModeIcon))
-                .frame(width: iconSize, height: iconSize)
 
-            VStack(alignment: .leading) {
+    var body: some View {
+        HStack(alignment: .center, spacing: LCTheme.s3) {
+            Image(uiImage: appItem.appModel.appInfo.iconIsDarkIcon(darkModeIcon) ?? UIImage())
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: iconSize, height: iconSize)
+                .clipShape(RoundedRectangle(cornerRadius: iconSize * 0.225, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(appItem.appModel.displayName)
-                    .font(.headline)
+                    .font(LCFont.cardTitle)
+                    .foregroundStyle(LCTheme.label)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-
                 Text(appItem.appModel.version)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(LCFont.caption)
+                    .foregroundStyle(LCTheme.secondaryLabel)
                     .lineLimit(1)
-
                 if let bundleIdentifier = appItem.appModel.appInfo.bundleIdentifier() {
                     Text(bundleIdentifier)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LCTheme.tertiaryLabel)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
             }
-            .padding([.leading], 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 2)
     }
 }
 
@@ -324,42 +287,46 @@ private struct LCAppStorageDetailView: View {
     let appItem: LCAppStorageItem
 
     var body: some View {
-        Form {
-            Section {
-                LCAppStorageSummaryHeaderView(appItem: appItem)
+        LCPage(spacing: LCTheme.s6) {
+            LCSection {
+                LCCard {
+                    LCAppStorageSummaryHeaderView(appItem: appItem)
+                }
+            }
 
-                if let bundleSize = appItem.bundleSize {
-                    HStack(spacing: 12) {
-                        Text("lc.storage.appBundle".loc)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-
-                        Spacer(minLength: 12)
-
-                        Text(formatStorageSize(bundleSize))
-                            .strikethrough(appItem.appModel.appInfo is BuiltInSideStoreAppInfo)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+            LCSection {
+                LCRowGroup {
+                    if let bundleSize = appItem.bundleSize {
+                        LCRow(title: "lc.storage.appBundle".loc) {
+                            Text(formatStorageSize(bundleSize))
+                                .font(.subheadline.monospacedDigit())
+                                .strikethrough(appItem.appModel.appInfo is BuiltInSideStoreAppInfo)
+                                .foregroundStyle(LCTheme.secondaryLabel)
+                        }
+                        LCDivider(leadingInset: LCTheme.cardPadding)
+                    }
+                    LCRow(title: "lc.storage.containers".loc) {
+                        Text(formatStorageSize(appItem.containersSize))
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(LCTheme.secondaryLabel)
                     }
                 }
-                HStack(spacing: 12) {
-                    Text("lc.storage.containers".loc)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-
-                    Spacer(minLength: 12)
-
-                    Text(formatStorageSize(appItem.containersSize))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-
             }
 
             if !appItem.containerDetails.isEmpty {
-                Section("lc.storage.containers".loc) {
-                    ForEach(appItem.containerDetails, id: \.id) { container in
-                        appContainerRow(container)
+                LCSection(title: "lc.storage.containers".loc) {
+                    LCRowGroup {
+                        ForEach(Array(appItem.containerDetails.enumerated()), id: \.element.id) { index, container in
+                            LCRow(title: container.name) {
+                                Text(formatStorageSize(container.size))
+                                    .font(.subheadline.monospacedDigit())
+                                    .strikethrough(container.isExternalContainer)
+                                    .foregroundStyle(LCTheme.secondaryLabel)
+                            }
+                            if index != appItem.containerDetails.count - 1 {
+                                LCDivider(leadingInset: LCTheme.cardPadding)
+                            }
+                        }
                     }
                 }
             }
@@ -367,23 +334,6 @@ private struct LCAppStorageDetailView: View {
         .navigationTitle(appItem.appModel.displayName)
         .navigationBarTitleDisplayMode(.inline)
     }
-}
-
-private func appContainerRow(_ container: LCAppStorageContainerItem) -> some View {
-    HStack(spacing: 12) {
-        Text(container.name)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .truncationMode(.tail)
-
-        Spacer(minLength: 12)
-
-        Text(formatStorageSize(container.size))
-            .strikethrough(container.isExternalContainer)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-    }
-    .padding(.vertical, 2)
 }
 
 private func formatStorageDate(_ date: Date) -> String {

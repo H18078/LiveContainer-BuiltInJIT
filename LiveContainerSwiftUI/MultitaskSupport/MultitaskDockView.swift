@@ -982,37 +982,22 @@ struct CollapsedDockView: View {
     
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(
-                    LinearGradient(
-                        gradient: Gradient(colors: [
-                            Color.blue.opacity(isHidden ? 0.4 : 0.8),
-                            Color.blue.opacity(isHidden ? 0.3 : 0.6)
-                        ]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+            Color.clear
                 .frame(width: dockManager.adaptiveIconSize, height: dockManager.adaptiveIconSize)
-            
+                .glassSurface(.rect(cornerRadius: LCTheme.controlRadius), tint: LCTheme.accent, interactive: true)
+
             Group {
                 if isHidden {
                     Image(systemName: "eye.slash")
-                        .foregroundColor(.white.opacity(0.8))
-                        .font(.system(size: dockManager.adaptiveIconSize * 0.35, weight: .bold))
+                        .foregroundStyle(LCTheme.onAccent.opacity(0.85))
+                        .font(.headline.weight(.bold))
                 } else {
                     Image(systemName: "chevron.up")
-                        .foregroundColor(.white)
-                        .font(.system(size: dockManager.adaptiveIconSize * 0.4, weight: .bold))
+                        .foregroundStyle(LCTheme.onAccent)
+                        .font(.title3.weight(.bold))
                 }
             }
-            .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
         }
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color.white.opacity(isHidden ? 0.2 : 0.3), lineWidth: 1)
-        )
-        .shadow(color: .black.opacity(0.3), radius: 3, x: 0, y: 2)
         .scaleEffect(isHidden ? 0.9 : 1.0)
         .animation(.easeInOut(duration: 0.2), value: isHidden)
         .animation(.spring(response: MultitaskDockManager.Constants.longAnimationDuration, dampingFraction: MultitaskDockManager.Constants.standardSpringDamping), value: dockManager.adaptiveIconSize)
@@ -1026,18 +1011,14 @@ struct CollapseButtonView: View {
     
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8)  
-                .fill(Color.gray.opacity(0.8))
+            Color.clear
                 .frame(width: dockManager.adaptiveIconSize, height: dockManager.adaptiveIconSize)
-            
+                .glassSurface(.rect(cornerRadius: LCTheme.controlRadius), interactive: true)
+
             Image(systemName: "chevron.down")
-                .foregroundColor(.white)
-                .font(.system(size: dockManager.adaptiveIconSize * 0.4, weight: .semibold))
+                .foregroundStyle(LCTheme.label)
+                .font(.headline.weight(.semibold))
         }
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)  
-                .stroke(Color.white.opacity(0.2), lineWidth: 1)
-        )
         .animation(.spring(response: MultitaskDockManager.Constants.longAnimationDuration, dampingFraction: MultitaskDockManager.Constants.standardSpringDamping), value: dockManager.adaptiveIconSize)
     }
 }
@@ -1049,18 +1030,14 @@ struct MinimizeAllButtonView: View {
     
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color.gray.opacity(0.8))
+            Color.clear
                 .frame(width: dockManager.adaptiveIconSize, height: dockManager.adaptiveIconSize)
-            
+                .glassSurface(.rect(cornerRadius: LCTheme.controlRadius), interactive: true)
+
             Image(systemName: "rectangle.stack.badge.minus")
-                .foregroundColor(.white)
-                .font(.system(size: dockManager.adaptiveIconSize * 0.4, weight: .semibold))
+                .foregroundStyle(LCTheme.label)
+                .font(.headline.weight(.semibold))
         }
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color.white.opacity(0.2), lineWidth: 1)
-        )
     }
 }
 
@@ -1111,8 +1088,8 @@ struct AppIconView: View {
             } else if let icon = appIcon {
                 IconImageView(icon: icon)
             } else {
-                RoundedRectangle(cornerRadius: 16)
-                .fill(Color.gray.opacity(0.3))
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(LCTheme.fill)
             }
         }
         .frame(width: iconSize, height: iconSize)
@@ -1189,12 +1166,11 @@ extension View {
 struct LoadingIconView: View {
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color.gray.opacity(0.3))
-            
+            RoundedRectangle(cornerRadius: LCTheme.tileRadius, style: .continuous)
+                .fill(LCTheme.fill)
+
             ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                .scaleEffect(1.2)
+                .tint(LCTheme.accent)
         }
     }
 }
