@@ -323,7 +323,9 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     }
 
     @ViewBuilder private var headerControls: some View {
-        HStack(spacing: LCTheme.s3) {
+        // Bottom-aligned: the ViewToggle pill lines up with the SelectMenu pill,
+        // not with its title above it.
+        HStack(alignment: .bottom, spacing: LCTheme.s3) {
             SelectMenu(
                 "lc.appList.sort".loc,
                 selection: $sharedAppSortManager.appSortType,
