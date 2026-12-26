@@ -218,29 +218,33 @@ struct LCSettingsView: View {
                             }
                         }
                     }
+                    // Above the section's own footer text while the list is open.
+                    .zIndex(2)
                 }
                 .zIndex(3)
 
-                // MARK: 32-bit emulator
-                LCSection {
-                    LCRowGroup {
-                        HStack(spacing: LCTheme.s3) {
-                            Text("lc.settings.selected32BitEmulator".loc)
-                                .font(LCFont.rowTitle)
-                                .foregroundStyle(LCTheme.label)
-                            Spacer(minLength: LCTheme.s2)
-                            Picker("", selection: $selected32BitEmulator) {
-                                Text("lc.common.none".loc).tag("")
-                                ForEach(sharedModel.arm32EmuApps, id: \.self) { app in
-                                    Text(app.appInfo.displayName()).tag(app.appInfo.relativeBundlePath ?? "")
+                // MARK: 32-bit emulator (only once there is one to pick)
+                if !sharedModel.arm32EmuApps.isEmpty {
+                    LCSection {
+                        LCRowGroup {
+                            HStack(spacing: LCTheme.s3) {
+                                Text("lc.settings.selected32BitEmulator".loc)
+                                    .font(LCFont.rowTitle)
+                                    .foregroundStyle(LCTheme.label)
+                                Spacer(minLength: LCTheme.s2)
+                                Picker("", selection: $selected32BitEmulator) {
+                                    Text("lc.common.none".loc).tag("")
+                                    ForEach(sharedModel.arm32EmuApps, id: \.self) { app in
+                                        Text(app.appInfo.displayName()).tag(app.appInfo.relativeBundlePath ?? "")
+                                    }
                                 }
+                                .labelsHidden()
+                                .pickerStyle(.menu)
+                                .tint(LCTheme.accent)
                             }
-                            .labelsHidden()
-                            .pickerStyle(.menu)
-                            .tint(LCTheme.accent)
+                            .padding(.horizontal, LCTheme.cardPadding)
+                            .padding(.vertical, 8)
                         }
-                        .padding(.horizontal, LCTheme.cardPadding)
-                        .padding(.vertical, 8)
                     }
                 }
 

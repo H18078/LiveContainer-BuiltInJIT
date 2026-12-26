@@ -6404,6 +6404,96 @@
             "state" : "translated",
             "value" : "(Experimental) Guides the system to display the app at the appropriate resolution. On iPad OS, the app will be displayed in iPhone mode if it does not natively support iPad."
           }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(تجريبي) يوجّه النظام لعرض التطبيق بالدقة المناسبة. على iPadOS، سيُعرض التطبيق بوضع iPhone إذا لم يدعم iPad أصلاً."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Experimentell) Weist das System an, die App in der passenden Auflösung anzuzeigen. Auf iPadOS wird die App im iPhone-Modus angezeigt, wenn sie iPad nicht nativ unterstützt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Experimental) Indica al sistema que muestre la app con la resolución adecuada. En iPadOS, la app se mostrará en modo iPhone si no es compatible con iPad de forma nativa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Expérimental) Indique au système d’afficher l’app à la résolution appropriée. Sous iPadOS, l’app s’affiche en mode iPhone si elle ne prend pas en charge l’iPad nativement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Sperimentale) Indica al sistema di mostrare l’app alla risoluzione adatta. Su iPadOS, l’app viene mostrata in modalità iPhone se non supporta nativamente l’iPad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（実験的）システムに適切な解像度で App を表示させます。iPadOS では、App が iPad にネイティブ対応していない場合、iPhone モードで表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(실험적) 시스템이 앱을 적절한 해상도로 표시하도록 안내합니다. iPadOS에서는 앱이 iPad를 기본 지원하지 않으면 iPhone 모드로 표시됩니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Eksperymentalne) Nakazuje systemowi wyświetlanie aplikacji w odpowiedniej rozdzielczości. W iPadOS aplikacja będzie wyświetlana w trybie iPhone, jeśli nie obsługuje natywnie iPada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Experimental) Orienta o sistema a exibir o app na resolução adequada. No iPadOS, o app será exibido em modo iPhone se não tiver suporte nativo a iPad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Экспериментально) Указывает системе отображать приложение в подходящем разрешении. В iPadOS приложение будет показано в режиме iPhone, если оно не поддерживает iPad изначально."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Experimentellt) Låter systemet visa appen i lämplig upplösning. I iPadOS visas appen i iPhone-läge om den inte stöder iPad nativt."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Deneysel) Sistemin uygulamayı uygun çözünürlükte göstermesini sağlar. iPadOS'ta uygulama iPad'i doğal olarak desteklemiyorsa iPhone modunda gösterilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Thử nghiệm) Hướng dẫn hệ thống hiển thị ứng dụng ở độ phân giải phù hợp. Trên iPadOS, ứng dụng sẽ hiển thị ở chế độ iPhone nếu không hỗ trợ iPad gốc."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（实验性）引导系统以合适的分辨率显示应用。在 iPadOS 上，如果应用本身不支持 iPad，将以 iPhone 模式显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（實驗性）引導系統以合適的解析度顯示 App。在 iPadOS 上，若 App 本身不支援 iPad，將以 iPhone 模式顯示。"
+          }
         }
       }
     },
@@ -8719,6 +8809,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "32-bit emulator"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محاكي 32-بت"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32-Bit-Emulator"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulador de 32 bits"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Émulateur 32 bits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulatore 32-bit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32 ビットエミュレーター"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32비트 에뮬레이터"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulator 32-bitowy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulador de 32 bits"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эмулятор 32-бит"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32-bitarsemulator"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32-bit emülatörü"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trình giả lập 32-bit"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32 位模拟器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32 位元模擬器"
           }
         }
       }
@@ -27190,6 +27370,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default 32-bit emulator"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محاكي 32-بت الافتراضي"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard-32-Bit-Emulator"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulador de 32 bits predeterminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Émulateur 32 bits par défaut"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulatore 32-bit predefinito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトの 32 ビットエミュレーター"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 32비트 에뮬레이터"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domyślny emulator 32-bitowy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emulador de 32 bits padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эмулятор 32-бит по умолчанию"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard 32-bitarsemulator"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılan 32-bit emülatörü"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trình giả lập 32-bit mặc định"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认 32 位模拟器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設 32 位元模擬器"
           }
         }
       }
