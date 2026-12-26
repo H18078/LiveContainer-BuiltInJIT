@@ -212,7 +212,7 @@ struct MultitaskAppWindow: View {
                     Text("lc.common.close".loc)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.elastic(.signal))
+                .buttonStyle(.elastic(.lcAccent))
             }
             .padding(LCTheme.pagePadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -385,7 +385,8 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 if sharedModel.multiLCStatus != 2 {
                     choosingIPA = true
                 }
-            }
+            },
+            style: .lc
         )
         .frame(maxWidth: .infinity)
         .padding(.vertical, LCTheme.s6)

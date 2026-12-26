@@ -504,7 +504,8 @@ struct LCSourcesView: View {
                         title: "lc.tabView.sources".loc,
                         message: "lc.sources.empty".loc,
                         primaryTitle: "lc.sources.addSource".loc,
-                        primaryAction: { isManagingSources = true }
+                        primaryAction: { isManagingSources = true },
+                        style: .lc
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .lcPageBackground()
@@ -768,7 +769,7 @@ private struct ManageSourcesSheet: View {
                                 HStack(spacing: LCTheme.s2) {
                                     if isAddingManual {
                                         ProgressView()
-                                            .tint(LCTheme.onInk)
+                                            .tint(LCTheme.onAccent)
                                     } else {
                                         Image(systemName: "plus")
                                     }
@@ -777,9 +778,7 @@ private struct ManageSourcesSheet: View {
                                 .font(.body.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.elastic(.signal))
-                            .disabled(manualSourceValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isAddingManual)
-                            .opacity(manualSourceValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isAddingManual ? 0.45 : 1)
+                            .buttonStyle(.elastic(.lcAccent))
                     }
                 }
             }
