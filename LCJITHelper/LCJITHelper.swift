@@ -180,7 +180,7 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
     /// has TXM/SPTM (nil when StikJIT can't tell), and what the developer disk
     /// image cache holds (how many of its five files are there, and their size).
     private struct HelperStatus {
-        let summary: String
+        var summary: String
         var fields: [String: Any] = [:]
     }
 
