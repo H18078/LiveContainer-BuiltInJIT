@@ -14,7 +14,7 @@
 // The script for an app: its own jitLaunchScriptJs (base64, the .js picked in
 // the app's settings) as "js:<base64>"; else the default picked in Settings >
 // JIT, "universal" (StikJIT's universal.js, brk #0xf00d) or "legacy" (legacy.js,
-// brk #0x69, for crate and the other legacy-script apps).
+// brk #0x69, for the apps that use the legacy breakpoint).
 
 import Foundation
 import Network
@@ -140,22 +140,32 @@ enum LCBuiltInJIT {
     }
 
     /// What the helper reports for Settings > JIT (op "status"): whether the
-    /// device has TXM/SPTM (nil when it can't tell) and what the developer
-    /// disk image cache holds.
+    /// device has TXM/SPTM (nil when it can't tell), whether it already has a
+    /// developer disk image mounted (nil without a pairing file or when the
+    /// tunnel doesn't answer) and what the disk image cache holds.
     struct HelperStatus {
         let txmPresent: Bool?
+        let ddiMounted: Bool?
         let ddiFiles: Int
         let ddiBytes: Int64
     }
 
     /// Asks the helper for its status. Blocking: call off the main thread.
-    static func helperStatusBlocking(timeout: TimeInterval = 15) -> HelperStatus? {
+    static func helperStatusBlocking(timeout: TimeInterval = 20) -> HelperStatus? {
+        var request: [AnyHashable: Any] = ["op": "status"]
+        // With the pairing file the helper can also ask the iPhone whether it
+        // already has a developer disk image; a quick tunnel check comes first.
+        if let pairing = pairingData { request["pairing"] = pairing }
+        if let port = UserDefaults.standard.object(forKey: portKey) as? Int, port > 0, port <= 65535 {
+            request["port"] = port
+        }
         var error: NSError?
-        guard let reply = LCJITHelperRun(["op": "status"], timeout, &error) else { return nil }
+        guard let reply = LCJITHelperRun(request, timeout, &error) else { return nil }
         let txm = reply["txm"] as? Bool
+        let mounted = reply["ddiMounted"] as? Bool
         let files = (reply["ddiFiles"] as? NSNumber)?.intValue ?? 0
         let bytes = (reply["ddiBytes"] as? NSNumber)?.int64Value ?? 0
-        return HelperStatus(txmPresent: txm, ddiFiles: files, ddiBytes: bytes)
+        return HelperStatus(txmPresent: txm, ddiMounted: mounted, ddiFiles: files, ddiBytes: bytes)
     }
 
     /// Asks the helper to forget the cached developer disk image files
@@ -177,10 +187,10 @@ enum LCBuiltInJIT {
     private static let legacyBreakpoint: [UInt8] = [0x20, 0x0D, 0x20, 0xD4]
 
     /// Which bundled script a guest app expects, read from its code: an app
-    /// with `brk #0xf00d` (Henge, most emulators and games; its `brk #0x69`
-    /// probe does not count) wants universal.js; one that only has `brk #0x69`
-    /// (crate) wants legacy.js. The main executable first, then the dylibs and
-    /// frameworks beside it. nil when neither instruction is there.
+    /// with `brk #0xf00d` (its `brk #0x69` probe does not count) wants
+    /// universal.js; one that only has `brk #0x69` wants legacy.js. The main
+    /// executable first, then the dylibs and frameworks beside it. nil when
+    /// neither instruction is there.
     static func detectedScriptKind(appBundlePath: String?) -> String? {
         guard let bundlePath = appBundlePath else { return nil }
         let fm = FileManager.default
@@ -206,8 +216,8 @@ enum LCBuiltInJIT {
             guard let data = try? Data(contentsOf: url, options: .alwaysMapped) else { continue }
             if data.range(of: universal) != nil { return "universal" }
             if data.range(of: legacy) != nil {
-                // The main executable decides on its own: crate's `brk #0x69`
-                // there means legacy, whatever an embedded framework holds.
+                // The main executable decides on its own: its `brk #0x69`
+                // means legacy, whatever an embedded framework holds.
                 if index == 0 { return "legacy" }
                 sawLegacy = true
             }

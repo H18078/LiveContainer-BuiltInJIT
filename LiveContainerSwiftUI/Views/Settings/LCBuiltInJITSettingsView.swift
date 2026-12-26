@@ -25,11 +25,12 @@ struct LCBuiltInJITSettingsView: View {
     @State private var prepared: Bool? = nil
     @State private var preparedText = ""
 
-    /// From the helper's "status" op: TXM/SPTM (nil = unknown when answered,
-    /// before the first answer statusLoaded is false) and the developer disk
-    /// image cache.
+    /// From the helper's "status" op: TXM/SPTM and whether the iPhone already
+    /// has a developer disk image (nil = unknown when answered, before the
+    /// first answer statusLoaded is false), and the disk image cache.
     @State private var statusLoaded = false
     @State private var txmPresent: Bool? = nil
+    @State private var ddiMounted: Bool? = nil
     @State private var ddiFiles = 0
     @State private var ddiBytes: Int64 = 0
     @State private var resetting = false
@@ -86,10 +87,10 @@ struct LCBuiltInJITSettingsView: View {
             }
 
             Section {
-                statusRow(ok: prepared == true, unknown: prepared == nil,
-                          title: "lc.jit.builtin.ddi".loc, value: preparedValue)
                 statusRow(ok: txmPresent == true, unknown: txmPresent != true,
                           title: "lc.jit.builtin.txm".loc, value: txmText)
+                statusRow(ok: ddiMounted == true, unknown: ddiMounted != true,
+                          title: "lc.jit.builtin.ddi".loc, value: ddiStateText)
                 statusRow(ok: ddiFiles > 0, unknown: ddiFiles == 0,
                           title: "lc.jit.builtin.ddiCache".loc, value: cacheText)
                 Button {
@@ -115,11 +116,10 @@ struct LCBuiltInJITSettingsView: View {
             } header: {
                 Text("lc.jit.builtin.ddi".loc)
             } footer: {
-                if prepared == true && !preparedText.isEmpty {
-                    Text("lc.jit.builtin.ddiReady %@".localizeWithFormat(preparedText))
-                } else {
-                    Text("lc.jit.builtin.ddiFooter".loc)
-                }
+                // What is there right now: a disk image prepared in this visit,
+                // cached files, a disk image the iPhone already has (nothing
+                // gets downloaded then), or nothing at all.
+                Text(ddiFooterText)
             }
 
             Section {
@@ -223,9 +223,28 @@ struct LCBuiltInJITSettingsView: View {
         return (false, true, "lc.jit.builtin.notChecked".loc)
     }
 
-    private var preparedValue: String {
+    private var ddiStateText: String {
         if preparing { return "lc.jit.builtin.preparing".loc }
-        return prepared == true ? "lc.jit.builtin.ready".loc : "lc.jit.builtin.notPrepared".loc
+        guard statusLoaded else { return "lc.jit.builtin.checking".loc }
+        guard let ddiMounted else { return "lc.jit.builtin.unknown".loc }
+        return ddiMounted ? "lc.jit.builtin.mounted".loc : "lc.jit.builtin.notMounted".loc
+    }
+
+    private var cacheSizeText: String {
+        ByteCountFormatter.string(fromByteCount: ddiBytes, countStyle: .file)
+    }
+
+    private var ddiFooterText: String {
+        if prepared == true && !preparedText.isEmpty {
+            return "lc.jit.builtin.ddiReady %@".localizeWithFormat(preparedText)
+        }
+        if ddiFiles > 0 {
+            return "lc.jit.builtin.cacheFooter %@".localizeWithFormat(cacheSizeText)
+        }
+        if ddiMounted == true {
+            return "lc.jit.builtin.ddiMountedFooter".loc
+        }
+        return "lc.jit.builtin.ddiFooter".loc
     }
 
     private var txmText: String {
@@ -237,8 +256,7 @@ struct LCBuiltInJITSettingsView: View {
     private var cacheText: String {
         guard statusLoaded else { return "lc.jit.builtin.checking".loc }
         guard ddiFiles > 0 else { return "lc.jit.builtin.cacheNone".loc }
-        let size = ByteCountFormatter.string(fromByteCount: ddiBytes, countStyle: .file)
-        return "lc.jit.builtin.cacheValue %@".localizeWithFormat(size)
+        return "lc.jit.builtin.cacheValue %@".localizeWithFormat(cacheSizeText)
     }
 
     // MARK: - Actions
@@ -258,6 +276,7 @@ struct LCBuiltInJITSettingsView: View {
             DispatchQueue.main.async {
                 statusLoaded = true
                 txmPresent = status?.txmPresent
+                ddiMounted = status?.ddiMounted
                 ddiFiles = status?.ddiFiles ?? 0
                 ddiBytes = status?.ddiBytes ?? 0
             }

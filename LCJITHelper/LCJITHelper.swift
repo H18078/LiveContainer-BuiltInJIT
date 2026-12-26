@@ -16,8 +16,9 @@
 // item's userInfo:
 //
 //   in:  "op": "enable" (the default), "prepare", "resetddi" (removes the
-//        cached developer disk image files) or "status" (TXM/SPTM presence and
-//        the cache's file count and size, for Settings); "pairing", the pairing
+//        cached developer disk image files) or "status" (TXM/SPTM presence,
+//        whether the iPhone already has the disk image, and the cache's file
+//        count and size, for Settings); "pairing", the pairing
 //        file's bytes; "port", the Remote Pairing service's port, when
 //        LiveContainer has found it (otherwise StikJIT looks for it itself);
 //        for enable, "pid", the process to attach to, and "script":
@@ -39,6 +40,7 @@
 // disk image when needed, attaches, and runs the script.
 
 import Foundation
+import Network
 #if canImport(StikJIT)
 import StikJIT
 #endif
@@ -59,7 +61,7 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
                 case "prepare": reply["summary"] = try Self.prepare(request, log: log)
                 case "resetddi": reply["summary"] = try Self.resetDDI(log: log)
                 case "status":
-                    let status = Self.status()
+                    let status = Self.status(request, log: log)
                     reply["summary"] = status.summary
                     reply.merge(status.fields) { _, new in new }
                 default: reply["summary"] = try Self.enable(request, log: log)
@@ -161,8 +163,8 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
             }
             switch readiness {
             case .ready(let security):
-                let txm = security.isTXMPresent.map { $0 ? "TXM present" : "no TXM" } ?? "TXM unknown"
-                return "ready, \(txm)"
+                // Settings shows this in its "ready (%@)" line, next to TXM / SPTM.
+                return security.isTXMPresent.map { $0 ? "TXM present" : "no TXM" } ?? "TXM unknown"
             case .unreachable(let reason):
                 throw LCJITHelperError("couldn't reach this iPhone through LocalDevVPN: \(reason)")
             case .preparationFailed(let reason):
@@ -177,14 +179,16 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
     }
 
     /// Settings > JIT asks this when it opens (op "status"): whether the device
-    /// has TXM/SPTM (nil when StikJIT can't tell), and what the developer disk
-    /// image cache holds (how many of its five files are there, and their size).
+    /// has TXM/SPTM (nil when StikJIT can't tell), whether it already has a
+    /// developer disk image (nil when it can't be asked: no pairing file, or
+    /// the tunnel doesn't answer), and what the cache holds (how many of its
+    /// five files are there, and their size).
     private struct HelperStatus {
         var summary: String
         var fields: [String: Any] = [:]
     }
 
-    private static func status() -> HelperStatus {
+    private static func status(_ request: [AnyHashable: Any], log: (String) -> Void) -> HelperStatus {
         var status = HelperStatus(summary: "status")
         #if canImport(StikJIT)
         if let txm = StikJIT.isTXMPresent {
@@ -202,15 +206,66 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
         }
         status.fields["ddiFiles"] = files
         status.fields["ddiBytes"] = bytes
+        var mountedText = "unknown"
+        if let pairing = request["pairing"] as? Data, !pairing.isEmpty {
+            // The cache stays empty when the iPhone already has the image:
+            // StikJIT downloads one only then. Only ask when the tunnel
+            // answers, so a disconnected LocalDevVPN can't stall Settings.
+            var config = configuration(request, log: log)
+            if request["port"] == nil {
+                // No port from LiveContainer: don't let StikJIT search for one
+                // here, a status check should stay quick.
+                config = StikJIT.Configuration(rsdPort: config.rsdPort, automaticallyDiscoverRSDPort: false)
+            }
+            if endpointAnswers(host: config.deviceAddress, port: config.rsdPort) {
+                do {
+                    let mounted = try withPairingFile(request) { pairingURL in
+                        try StikJIT.isDDIMounted(pairingFile: pairingURL, configuration: config)
+                    }
+                    status.fields["ddiMounted"] = mounted
+                    mountedText = mounted ? "mounted" : "not mounted"
+                } catch {
+                    log("status: couldn't ask about the developer disk image: \(error.localizedDescription)")
+                }
+            } else {
+                log("status: the tunnel didn't answer, not asking about the developer disk image")
+            }
+        }
         let txm: String
         if let present = status.fields["txm"] as? Bool {
             txm = present ? "present" : "not present"
         } else {
             txm = "unknown"
         }
-        status.summary = "txm \(txm), ddi cache \(files) file(s), \(bytes) bytes"
+        status.summary = "txm \(txm), ddi \(mountedText), ddi cache \(files) file(s), \(bytes) bytes"
         #endif
         return status
+    }
+
+    /// Whether something at host:port takes a TCP connection within `timeout`.
+    /// The tunnel's address doesn't answer without LocalDevVPN, and StikJIT's
+    /// own endpoint check would wait out its own timeout.
+    private static func endpointAnswers(host: String, port: UInt16, timeout: TimeInterval = 1.5) -> Bool {
+        guard let endpointPort = NWEndpoint.Port(rawValue: port) else { return false }
+        let answer = AnswerBox()
+        let semaphore = DispatchSemaphore(value: 0)
+        let connection = NWConnection(host: NWEndpoint.Host(host), port: endpointPort, using: .tcp)
+        let queue = DispatchQueue(label: "com.kdt.livecontainer.jithelper.endpoint")
+        connection.stateUpdateHandler = { state in
+            switch state {
+            case .ready:
+                if answer.set(true) { semaphore.signal() }
+            case .failed, .waiting:
+                if answer.set(false) { semaphore.signal() }
+            default:
+                break
+            }
+        }
+        connection.start(queue: queue)
+        _ = semaphore.wait(timeout: .now() + timeout)
+        connection.stateUpdateHandler = nil
+        connection.cancel()
+        return answer.value
     }
 
     /// Settings > JIT's Reset Developer Disk Image: removes the cached files
@@ -257,4 +312,27 @@ final class LCJITHelper: NSObject, NSExtensionRequestHandling {
 struct LCJITHelperError: LocalizedError {
     let errorDescription: String?
     init(_ message: String) { errorDescription = message }
+}
+
+/// The first answer a connection's state updates give (the rest are ignored).
+final class AnswerBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var answered = false
+    private var stored = false
+
+    /// True for the caller that got there first.
+    func set(_ value: Bool) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !answered else { return false }
+        answered = true
+        stored = value
+        return true
+    }
+
+    var value: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return stored
+    }
 }

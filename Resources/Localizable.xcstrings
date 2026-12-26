@@ -32727,114 +32727,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT المدمج (تجريبي)"
+            "value" : "Built-in StikJIT"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Integriertes StikJIT (Beta)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Built-in StikJIT (beta)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StikJIT integrado (beta)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StikJIT intégré (bêta)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StikJIT integrato (beta)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内蔵 StikJIT（ベータ）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내장 StikJIT (베타)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wbudowany StikJIT (beta)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StikJIT integrado (beta)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Встроенный StikJIT (бета)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inbyggd StikJIT (beta)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yerleşik StikJIT (beta)"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StikJIT tích hợp (bản beta)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内置 StikJIT（测试版）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "內建 StikJIT（測試版）"
-          }
-        }
-      }
-    },
-    "lc.jit.builtin.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StikJIT المدمج"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Integriertes StikJIT"
+            "value" : "Built-in StikJIT"
           }
         },
         "en" : {
@@ -32846,79 +32745,180 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrado"
+            "value" : "Built-in StikJIT"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT intégré"
+            "value" : "Built-in StikJIT"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrato"
+            "value" : "Built-in StikJIT"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内蔵 StikJIT"
+            "value" : "Built-in StikJIT"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내장 StikJIT"
+            "value" : "Built-in StikJIT"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wbudowany StikJIT"
+            "value" : "Built-in StikJIT"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrado"
+            "value" : "Built-in StikJIT"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Встроенный StikJIT"
+            "value" : "Built-in StikJIT"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inbyggd StikJIT"
+            "value" : "Built-in StikJIT"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yerleşik StikJIT"
+            "value" : "Built-in StikJIT"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT tích hợp"
+            "value" : "Built-in StikJIT"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内置 StikJIT"
+            "value" : "Built-in StikJIT"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "內建 StikJIT"
+            "value" : "Built-in StikJIT"
+          }
+        }
+      }
+    },
+    "lc.jit.builtin.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in StikJIT"
           }
         }
       }
@@ -32929,13 +32929,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إعدادات StikJIT المدمج"
+            "value" : "إعدادات Built-in StikJIT"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen für Integriertes StikJIT"
+            "value" : "Einstellungen für Built-in StikJIT"
           }
         },
         "en" : {
@@ -32947,79 +32947,79 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustes de StikJIT integrado"
+            "value" : "Ajustes de Built-in StikJIT"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réglages StikJIT intégré"
+            "value" : "Réglages Built-in StikJIT"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impostazioni StikJIT integrato"
+            "value" : "Impostazioni Built-in StikJIT"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内蔵 StikJIT の設定"
+            "value" : "Built-in StikJIT の設定"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내장 StikJIT 설정"
+            "value" : "Built-in StikJIT 설정"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustawienia wbudowanego StikJIT"
+            "value" : "Ustawienia Built-in StikJIT"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustes do StikJIT integrado"
+            "value" : "Ajustes do Built-in StikJIT"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настройки встроенного StikJIT"
+            "value" : "Настройки Built-in StikJIT"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inställningar för inbyggd StikJIT"
+            "value" : "Inställningar för Built-in StikJIT"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yerleşik StikJIT Ayarları"
+            "value" : "Built-in StikJIT Ayarları"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cài đặt StikJIT tích hợp"
+            "value" : "Cài đặt Built-in StikJIT"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内置 StikJIT 设置"
+            "value" : "Built-in StikJIT 设置"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "內建 StikJIT 設定"
+            "value" : "Built-in StikJIT 設定"
           }
         }
       }
@@ -33030,13 +33030,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يُرفق StikJIT المدمج مصحّحًا بالتطبيق الذي تشغّله. افتح إعدادات StikJIT المدمج لإعداده."
+            "value" : "يُرفق Built-in StikJIT مصحّحًا بالتطبيق الذي تشغّله. افتح إعدادات Built-in StikJIT لإعداده."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Integriertes StikJIT hängt einen Debugger an die App an, die du startest. Öffne die Einstellungen für Integriertes StikJIT, um es einzurichten."
+            "value" : "Built-in StikJIT hängt einen Debugger an die App an, die du startest. Öffne die Einstellungen für Built-in StikJIT, um es einzurichten."
           }
         },
         "en" : {
@@ -33048,79 +33048,79 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrado adjunta un depurador a la app que inicias. Abre Ajustes de StikJIT integrado para configurarlo."
+            "value" : "Built-in StikJIT adjunta un depurador a la app que inicias. Abre Ajustes de Built-in StikJIT para configurarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT intégré attache un débogueur à l’app que vous lancez. Ouvrez Réglages StikJIT intégré pour le configurer."
+            "value" : "Built-in StikJIT attache un débogueur à l’app que vous lancez. Ouvrez Réglages Built-in StikJIT pour le configurer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrato collega un debugger all’app che avvii. Apri Impostazioni StikJIT integrato per configurarlo."
+            "value" : "Built-in StikJIT collega un debugger all’app che avvii. Apri Impostazioni Built-in StikJIT per configurarlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内蔵 StikJIT は起動する App にデバッガをアタッチします。セットアップは「内蔵 StikJIT の設定」を開いてください。"
+            "value" : "Built-in StikJIT は起動する App にデバッガをアタッチします。セットアップは「Built-in StikJIT の設定」を開いてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내장 StikJIT은 실행하는 앱에 디버거를 연결합니다. 내장 StikJIT 설정에서 구성하세요."
+            "value" : "Built-in StikJIT은 실행하는 앱에 디버거를 연결합니다. Built-in StikJIT 설정에서 구성하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wbudowany StikJIT dołącza debugger do uruchamianej aplikacji. Otwórz Ustawienia wbudowanego StikJIT, aby go skonfigurować."
+            "value" : "Built-in StikJIT dołącza debugger do uruchamianej aplikacji. Otwórz Ustawienia Built-in StikJIT, aby go skonfigurować."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O StikJIT integrado anexa um depurador ao app que você inicia. Abra Ajustes do StikJIT integrado para configurá-lo."
+            "value" : "O Built-in StikJIT anexa um depurador ao app que você inicia. Abra Ajustes do Built-in StikJIT para configurá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Встроенный StikJIT подключает отладчик к запускаемому приложению. Откройте «Настройки встроенного StikJIT», чтобы его настроить."
+            "value" : "Built-in StikJIT подключает отладчик к запускаемому приложению. Откройте «Настройки Built-in StikJIT», чтобы его настроить."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inbyggd StikJIT kopplar en debugger till appen du startar. Öppna Inställningar för inbyggd StikJIT för att ställa in den."
+            "value" : "Built-in StikJIT kopplar en debugger till appen du startar. Öppna Inställningar för Built-in StikJIT för att ställa in den."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yerleşik StikJIT başlattığınız uygulamaya bir hata ayıklayıcı ekler. Kurulum için Yerleşik StikJIT Ayarları'nı açın."
+            "value" : "Built-in StikJIT başlattığınız uygulamaya bir hata ayıklayıcı ekler. Kurulum için Built-in StikJIT Ayarları'nı açın."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT tích hợp sẽ gắn trình gỡ lỗi vào ứng dụng bạn khởi chạy. Mở Cài đặt StikJIT tích hợp để thiết lập."
+            "value" : "Built-in StikJIT sẽ gắn trình gỡ lỗi vào ứng dụng bạn khởi chạy. Mở Cài đặt Built-in StikJIT để thiết lập."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内置 StikJIT 会在启动应用时附加调试器。打开“内置 StikJIT 设置”进行配置。"
+            "value" : "Built-in StikJIT 会在启动应用时附加调试器。打开“Built-in StikJIT 设置”进行配置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "內建 StikJIT 會在啟動 App 時附加偵錯器。打開「內建 StikJIT 設定」進行設定。"
+            "value" : "Built-in StikJIT 會在啟動 App 時附加偵錯器。打開「Built-in StikJIT 設定」進行設定。"
           }
         }
       }
@@ -34646,13 +34646,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يصل StikJIT المدمج إلى خدمة تصحيح الأخطاء في هذا الـ iPhone عبر نفق LocalDevVPN. صِلْه، واسمح بالوصول إلى الشبكة المحلية لـ LiveContainer."
+            "value" : "يصل Built-in StikJIT إلى خدمة تصحيح الأخطاء في هذا الـ iPhone عبر نفق LocalDevVPN. صِلْه، واسمح بالوصول إلى الشبكة المحلية لـ LiveContainer."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Integriertes StikJIT erreicht den Debugging-Dienst dieses iPhones über den Tunnel von LocalDevVPN. Verbinde es und erlaube LiveContainer den Zugriff auf das lokale Netzwerk."
+            "value" : "Built-in StikJIT erreicht den Debugging-Dienst dieses iPhones über den Tunnel von LocalDevVPN. Verbinde es und erlaube LiveContainer den Zugriff auf das lokale Netzwerk."
           }
         },
         "en" : {
@@ -34664,79 +34664,79 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrado llega al servicio de depuración de este iPhone a través del túnel de LocalDevVPN. Conéctalo y permite el acceso a la red local para LiveContainer."
+            "value" : "Built-in StikJIT llega al servicio de depuración de este iPhone a través del túnel de LocalDevVPN. Conéctalo y permite el acceso a la red local para LiveContainer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT intégré accède au service de débogage de cet iPhone par le tunnel de LocalDevVPN. Connectez-le et autorisez l’accès au réseau local pour LiveContainer."
+            "value" : "Built-in StikJIT accède au service de débogage de cet iPhone par le tunnel de LocalDevVPN. Connectez-le et autorisez l’accès au réseau local pour LiveContainer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrato raggiunge il servizio di debug di questo iPhone tramite il tunnel di LocalDevVPN. Connettilo e consenti l’accesso alla rete locale per LiveContainer."
+            "value" : "Built-in StikJIT raggiunge il servizio di debug di questo iPhone tramite il tunnel di LocalDevVPN. Connettilo e consenti l’accesso alla rete locale per LiveContainer."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内蔵 StikJIT は LocalDevVPN のトンネル経由でこの iPhone のデバッグサービスに接続します。接続して、LiveContainer にローカルネットワークへのアクセスを許可してください。"
+            "value" : "Built-in StikJIT は LocalDevVPN のトンネル経由でこの iPhone のデバッグサービスに接続します。接続して、LiveContainer にローカルネットワークへのアクセスを許可してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내장 StikJIT은 LocalDevVPN 터널을 통해 이 iPhone의 디버깅 서비스에 연결합니다. 연결하고 LiveContainer에 로컬 네트워크 접근을 허용하세요."
+            "value" : "Built-in StikJIT은 LocalDevVPN 터널을 통해 이 iPhone의 디버깅 서비스에 연결합니다. 연결하고 LiveContainer에 로컬 네트워크 접근을 허용하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wbudowany StikJIT łączy się z usługą debugowania tego iPhone’a przez tunel LocalDevVPN. Połącz go i zezwól LiveContainer na dostęp do sieci lokalnej."
+            "value" : "Built-in StikJIT łączy się z usługą debugowania tego iPhone’a przez tunel LocalDevVPN. Połącz go i zezwól LiveContainer na dostęp do sieci lokalnej."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O StikJIT integrado alcança o serviço de depuração deste iPhone pelo túnel do LocalDevVPN. Conecte-o e permita o acesso à rede local para o LiveContainer."
+            "value" : "O Built-in StikJIT alcança o serviço de depuração deste iPhone pelo túnel do LocalDevVPN. Conecte-o e permita o acesso à rede local para o LiveContainer."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Встроенный StikJIT обращается к службе отладки этого iPhone через туннель LocalDevVPN. Подключите её и разрешите LiveContainer доступ к локальной сети."
+            "value" : "Built-in StikJIT обращается к службе отладки этого iPhone через туннель LocalDevVPN. Подключите её и разрешите LiveContainer доступ к локальной сети."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inbyggd StikJIT når denna iPhones felsökningstjänst via LocalDevVPN:s tunnel. Anslut den och tillåt lokal nätverksåtkomst för LiveContainer."
+            "value" : "Built-in StikJIT når denna iPhones felsökningstjänst via LocalDevVPN:s tunnel. Anslut den och tillåt lokal nätverksåtkomst för LiveContainer."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yerleşik StikJIT, bu iPhone'un hata ayıklama hizmetine LocalDevVPN tüneli üzerinden ulaşır. Bağlayın ve LiveContainer için Yerel Ağ erişimine izin verin."
+            "value" : "Built-in StikJIT, bu iPhone'un hata ayıklama hizmetine LocalDevVPN tüneli üzerinden ulaşır. Bağlayın ve LiveContainer için Yerel Ağ erişimine izin verin."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT tích hợp kết nối tới dịch vụ gỡ lỗi của iPhone này qua đường hầm LocalDevVPN. Hãy kết nối và cho phép LiveContainer truy cập mạng cục bộ."
+            "value" : "Built-in StikJIT kết nối tới dịch vụ gỡ lỗi của iPhone này qua đường hầm LocalDevVPN. Hãy kết nối và cho phép LiveContainer truy cập mạng cục bộ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内置 StikJIT 通过 LocalDevVPN 的隧道访问此 iPhone 的调试服务。请连接它，并为 LiveContainer 允许本地网络访问。"
+            "value" : "Built-in StikJIT 通过 LocalDevVPN 的隧道访问此 iPhone 的调试服务。请连接它，并为 LiveContainer 允许本地网络访问。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "內建 StikJIT 透過 LocalDevVPN 的通道存取此 iPhone 的偵錯服務。請連線它，並為 LiveContainer 允許本機網路存取。"
+            "value" : "Built-in StikJIT 透過 LocalDevVPN 的通道存取此 iPhone 的偵錯服務。請連線它，並為 LiveContainer 允許本機網路存取。"
           }
         }
       }
@@ -35145,305 +35145,103 @@
         }
       }
     },
-    "lc.jit.builtin.ready" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جاهز"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bereit"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prêt"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "準備完了"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "준비됨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gotowe"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronto"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Готово"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hazır"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sẵn sàng"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "就绪"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "就緒"
-          }
-        }
-      }
-    },
-    "lc.jit.builtin.notPrepared" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "غير مُحضّر"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht vorbereitet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not Prepared"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin preparar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non préparé"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non preparato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未準備"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "준비 안 됨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie przygotowano"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não preparado"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не подготовлено"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inte förberedd"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hazırlanmadı"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa chuẩn bị"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未准备"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未準備"
-          }
-        }
-      }
-    },
     "lc.jit.builtin.ddiReady %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "صورة قرص المطوّر من Apple جاهزة (%@). ينساها iOS عند كل إعادة تشغيل: حضّرها مرة أخرى حينها إن لم يُرفق JIT."
+            "value" : "صورة قرص المطوّر جاهزة (%@). إذا توقف JIT عن الإرفاق بعد إعادة التشغيل، فحضّرها مرة أخرى."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apples Developer Disk Image ist bereit (%@). iOS vergisst es bei jedem Neustart: bereite es dann erneut vor, falls JIT sich nicht verbindet."
+            "value" : "Developer Disk Image ist bereit (%@). Wenn JIT nach einem Neustart nicht mehr anhängt, bereite es erneut vor."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple's developer disk image is ready (%@). iOS forgets it at each restart: prepare it again then, if JIT doesn't attach."
+            "value" : "Developer disk image ready (%@). If JIT stops attaching after a restart, prepare it again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La imagen de disco de desarrollador de Apple está lista (%@). iOS la olvida en cada reinicio: vuelve a prepararla entonces si JIT no se conecta."
+            "value" : "Imagen de disco de desarrollador lista (%@). Si JIT deja de adjuntarse tras reiniciar, vuelve a prepararla."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’image de disque développeur d’Apple est prête (%@). iOS l’oublie à chaque redémarrage : préparez-la à nouveau alors, si JIT ne s’attache pas."
+            "value" : "Image de disque développeur prête (%@). Si JIT ne s’attache plus après un redémarrage, préparez-la à nouveau."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’immagine disco sviluppatore di Apple è pronta (%@). iOS la dimentica a ogni riavvio: prepàrala di nuovo in quel caso, se JIT non si collega."
+            "value" : "Immagine disco sviluppatore pronta (%@). Se JIT non si collega più dopo un riavvio, prepàrala di nuovo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple の開発者用ディスクイメージは準備完了です（%@）。iOS は再起動のたびに忘れます。JIT がアタッチされない場合は再度準備してください。"
+            "value" : "開発者用ディスクイメージの準備ができました（%@）。再起動後に JIT がアタッチされなくなった場合は、もう一度準備してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple의 개발자 디스크 이미지가 준비되었습니다(%@). iOS는 재시동할 때마다 잊어버립니다. JIT이 연결되지 않으면 그때 다시 준비하세요."
+            "value" : "개발자 디스크 이미지가 준비되었습니다(%@). 재시동 후 JIT이 연결되지 않으면 다시 준비하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obraz dysku dewelopera Apple jest gotowy (%@). iOS zapomina go przy każdym restarcie: przygotuj go ponownie, jeśli JIT nie będzie się łączyć."
+            "value" : "Obraz dysku dewelopera gotowy (%@). Jeśli po restarcie JIT przestanie się łączyć, przygotuj go ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A imagem de disco de desenvolvedor da Apple está pronta (%@). O iOS a esquece a cada reinício: prepare-a novamente se o JIT não conectar."
+            "value" : "Imagem de disco de desenvolvedor pronta (%@). Se o JIT deixar de conectar após reiniciar, prepare-a novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Образ диска разработчика Apple готов (%@). iOS забывает его при каждой перезагрузке: подготовьте его снова, если JIT не подключится."
+            "value" : "Образ диска разработчика готов (%@). Если после перезапуска JIT перестанет подключаться, подготовьте его снова."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apples utvecklardiskavbildning är klar (%@). iOS glömmer den vid varje omstart: förbered den igen då, om JIT inte ansluter."
+            "value" : "Utvecklardiskavbildningen är klar (%@). Om JIT slutar ansluta efter en omstart, förbered den igen."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple'ın geliştirici disk görüntüsü hazır (%@). iOS her yeniden başlatmada bunu unutur: JIT bağlanmazsa o zaman yeniden hazırlayın."
+            "value" : "Geliştirici disk görüntüsü hazır (%@). Yeniden başlatmadan sonra JIT bağlanmazsa yeniden hazırlayın."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ảnh đĩa nhà phát triển của Apple đã sẵn sàng (%@). iOS quên nó sau mỗi lần khởi động lại: hãy chuẩn bị lại khi đó nếu JIT không kết nối được."
+            "value" : "Ảnh đĩa nhà phát triển đã sẵn sàng (%@). Nếu sau khi khởi động lại JIT không còn kết nối, hãy chuẩn bị lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 的开发者磁盘映像已就绪（%@）。iOS 每次重启都会忘记它：如果 JIT 无法附加，届时请重新准备。"
+            "value" : "开发者磁盘映像已就绪（%@）。如果重启后 JIT 无法附加，请重新准备。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 的開發者磁碟映像已就緒（%@）。iOS 每次重新啟動都會忘記它：如果 JIT 無法附加，屆時請重新準備。"
+            "value" : "開發者磁碟映像已就緒（%@）。如果重新啟動後 JIT 無法附加，請重新準備。"
           }
         }
       }
@@ -35454,97 +35252,97 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "صورة قرص المطوّر من Apple، ينزّلها المساعد ويثبّتها أول مرة. ينساها iOS عند كل إعادة تشغيل."
+            "value" : "لا توجد صورة قرص مطوّر مخزّنة مؤقتًا. لا ينزّلها «تحضير JIT» إلا إذا لم يكن هذا الـ iPhone يملك واحدة بعد، ويحتفظ بالملفات هنا للمرة التالية."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apples Developer Disk Image, beim ersten Mal vom Helfer geladen und installiert. iOS vergisst es bei jedem Neustart."
+            "value" : "Kein Developer Disk Image im Cache. JIT vorbereiten lädt eines nur herunter, wenn dieses iPhone noch keins hat, und behält die Dateien für das nächste Mal hier."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple's developer disk image, downloaded and installed by the helper the first time. iOS forgets it at each restart."
+            "value" : "No developer disk image is cached. Prepare JIT downloads one only when this iPhone doesn't already have it, and keeps the files here for next time."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La imagen de disco de desarrollador de Apple; el helper la descarga e instala la primera vez. iOS la olvida en cada reinicio."
+            "value" : "No hay ninguna imagen de disco de desarrollador en caché. Preparar JIT solo la descarga si este iPhone no tiene ya una, y guarda los archivos aquí para la próxima vez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’image de disque développeur d’Apple, téléchargée et installée par l’assistant la première fois. iOS l’oublie à chaque redémarrage."
+            "value" : "Aucune image de disque développeur en cache. Préparer JIT n’en télécharge une que si cet iPhone n’en a pas déjà, et conserve les fichiers ici pour la prochaine fois."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’immagine disco sviluppatore di Apple, scaricata e installata dall’helper la prima volta. iOS la dimentica a ogni riavvio."
+            "value" : "Nessuna immagine disco sviluppatore in cache. Prepara JIT ne scarica una solo se questo iPhone non ne ha già, e conserva i file qui per la volta successiva."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple の開発者用ディスクイメージ。初回はヘルパーがダウンロードしてインストールします。iOS は再起動のたびに忘れます。"
+            "value" : "開発者用ディスクイメージはキャッシュされていません。JIT を準備 は、この iPhone にまだ無い場合にだけダウンロードし、ファイルを次回用にここへ保存します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple의 개발자 디스크 이미지로, 처음에 헬퍼가 내려받아 설치합니다. iOS는 재시동할 때마다 잊어버립니다."
+            "value" : "캐시된 개발자 디스크 이미지가 없습니다. JIT 준비는 이 iPhone에 아직 없을 때만 내려받고, 파일을 다음을 위해 여기에 보관합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obraz dysku dewelopera Apple, za pierwszym razem pobierany i instalowany przez pomocnika. iOS zapomina go przy każdym restarcie."
+            "value" : "Brak obrazu dysku dewelopera w pamięci podręcznej. Przygotuj JIT pobiera go tylko wtedy, gdy ten iPhone jeszcze go nie ma, i zachowuje pliki tutaj na następny raz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A imagem de disco de desenvolvedor da Apple, baixada e instalada pelo auxiliar na primeira vez. O iOS a esquece a cada reinício."
+            "value" : "Nenhuma imagem de disco de desenvolvedor em cache. O Preparar JIT só baixa uma quando este iPhone ainda não tem, e mantém os arquivos aqui para a próxima vez."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Образ диска разработчика Apple: при первом запуске его скачивает и устанавливает помощник. iOS забывает его при каждой перезагрузке."
+            "value" : "Образ диска разработчика не кэширован. Подготовить JIT скачивает его, только если на этом iPhone его ещё нет, и хранит файлы здесь до следующего раза."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apples utvecklardiskavbildning, nedladdad och installerad av hjälparen första gången. iOS glömmer den vid varje omstart."
+            "value" : "Ingen utvecklardiskavbildning är cachad. Förbered JIT hämtar bara en när denna iPhone inte redan har en, och behåller filerna här till nästa gång."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple'ın geliştirici disk görüntüsü; ilk seferde yardımcı tarafından indirilip yüklenir. iOS her yeniden başlatmada bunu unutur."
+            "value" : "Önbellekte geliştirici disk görüntüsü yok. JIT'i Hazırla bunu yalnızca bu iPhone'da henüz yoksa indirir ve dosyaları bir sonraki sefere burada tutar."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ảnh đĩa nhà phát triển của Apple, được trình trợ giúp tải và cài đặt lần đầu. iOS quên nó sau mỗi lần khởi động lại."
+            "value" : "Chưa lưu đệm ảnh đĩa nhà phát triển. Chuẩn bị JIT chỉ tải nó khi iPhone này chưa có, và giữ các tệp ở đây cho lần sau."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 的开发者磁盘映像，首次由 helper 下载并安装。iOS 每次重启都会忘记它。"
+            "value" : "尚未缓存开发者磁盘映像。只有在此 iPhone 还没有时，准备 JIT 才会下载，并把文件保存在这里供下次使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 的開發者磁碟映像，首次由 helper 下載並安裝。iOS 每次重新啟動都會忘記它。"
+            "value" : "尚未快取開發者磁碟映像。只有在這台 iPhone 還沒有時，準備 JIT 才會下載，並把檔案保存在這裡供下次使用。"
           }
         }
       }
@@ -35959,97 +35757,97 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "النص الذي تحصل عليه التطبيقات التي لا تملك نصًا خاصًا بها. تلقائي (الافتراضي) يقرأ شيفرة التطبيق: Universal للتطبيقات التي تطلب JIT عبر brk #0xf00d (Henge ومعظم المحاكيات والألعاب)، وLegacy للتطبيقات التي تستخدم brk #0x69 (crate). Universal وLegacy يفرضان اختيارًا واحدًا. النص المختار في إعدادات التطبيق له الأولوية. تبقى نصوص Universal مرفقة: أبقِ LiveContainer في المقدمة."
+            "value" : "النص الذي تحصل عليه التطبيقات التي لا تملك نصًا خاصًا بها. تلقائي (الافتراضي) يقرأ شيفرة التطبيق: Universal للتطبيقات التي تطلب JIT عبر brk #0xf00d، وLegacy للتطبيقات التي تستخدم brk #0x69. Universal وLegacy يفرضان اختيارًا واحدًا. النص المختار في إعدادات التطبيق له الأولوية. تبقى نصوص Universal مرفقة: أبقِ LiveContainer في المقدمة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Skript für Apps ohne eigenes. Automatisch (Standard) liest den Code der App: Universal für Apps, die JIT mit brk #0xf00d anfordern (Henge, die meisten Emulatoren und Spiele), Legacy für Apps mit brk #0x69 (crate). Universal und Legacy erzwingen eine Wahl. Ein in den App-Einstellungen gewähltes Skript hat Vorrang. Universal-Skripte bleiben verbunden: Lass LiveContainer im Vordergrund."
+            "value" : "Das Skript für Apps ohne eigenes. Automatisch (Standard) liest den Code der App: Universal für Apps, die JIT mit brk #0xf00d anfordern, Legacy für Apps mit brk #0x69. Universal und Legacy erzwingen eine Wahl. Ein in den App-Einstellungen gewähltes Skript hat Vorrang. Universal-Skripte bleiben verbunden: Lass LiveContainer im Vordergrund."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The script apps without one of their own get. Auto (the default) reads the app's code: Universal for apps that ask for JIT with brk #0xf00d (Henge, most emulators and games), Legacy for apps that use brk #0x69 (crate). Universal and Legacy force one choice. A script picked in an app's settings wins. Universal scripts stay attached: keep LiveContainer in the foreground."
+            "value" : "The script apps without one of their own get. Auto (the default) reads the app's code: Universal for apps that ask for JIT with brk #0xf00d, Legacy for apps that use brk #0x69. Universal and Legacy force one choice. A script picked in an app's settings wins. Universal scripts stay attached: keep LiveContainer in the foreground."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El script que reciben las apps sin uno propio. Automático (por defecto) lee el código de la app: Universal para apps que piden JIT con brk #0xf00d (Henge, la mayoría de emuladores y juegos), Legacy para apps que usan brk #0x69 (crate). Universal y Legacy fuerzan una opción. Si una app elige un script en sus ajustes, se usa ese. Los scripts Universal siguen adjuntos: mantén LiveContainer en primer plano."
+            "value" : "El script que reciben las apps sin uno propio. Automático (por defecto) lee el código de la app: Universal para apps que piden JIT con brk #0xf00d, Legacy para apps que usan brk #0x69. Universal y Legacy fuerzan una opción. Si una app elige un script en sus ajustes, se usa ese. Los scripts Universal siguen adjuntos: mantén LiveContainer en primer plano."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le script que reçoivent les apps qui n’ont pas le leur. Automatique (par défaut) lit le code de l’app : Universal pour les apps demandant JIT avec brk #0xf00d (Henge, la plupart des émulateurs et jeux), Legacy pour les apps utilisant brk #0x69 (crate). Universal et Legacy forcent un choix. Un script choisi dans les réglages de l’app prime. Les scripts Universal restent attachés : gardez LiveContainer au premier plan."
+            "value" : "Le script que reçoivent les apps qui n’ont pas le leur. Automatique (par défaut) lit le code de l’app : Universal pour les apps demandant JIT avec brk #0xf00d, Legacy pour les apps utilisant brk #0x69. Universal et Legacy forcent un choix. Un script choisi dans les réglages de l’app prime. Les scripts Universal restent attachés : gardez LiveContainer au premier plan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo script per le app senza uno proprio. Automatico (predefinito) legge il codice dell’app: Universal per le app che chiedono JIT con brk #0xf00d (Henge, la maggior parte di emulatori e giochi), Legacy per le app che usano brk #0x69 (crate). Universal e Legacy forzano una scelta. Uno script scelto nelle impostazioni dell’app ha la precedenza. Gli script Universal restano collegati: tieni LiveContainer in primo piano."
+            "value" : "Lo script per le app senza uno proprio. Automatico (predefinito) legge il codice dell’app: Universal per le app che chiedono JIT con brk #0xf00d, Legacy per le app che usano brk #0x69. Universal e Legacy forzano una scelta. Uno script scelto nelle impostazioni dell’app ha la precedenza. Gli script Universal restano collegati: tieni LiveContainer in primo piano."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "独自のスクリプトを持たない App に使われるスクリプトです。自動（デフォルト）は App のコードを読み取ります：brk #0xf00d で JIT を要求する App（Henge、ほとんどのエミュレータやゲーム）には Universal、brk #0x69 を使う App（crate）には Legacy。Universal と Legacy は選択を固定します。App の設定で選んだスクリプトが優先されます。Universal スクリプトは接続を維持するため、LiveContainer を前面に置いてください。"
+            "value" : "独自のスクリプトを持たない App に使われるスクリプトです。自動（デフォルト）は App のコードを読み取ります：brk #0xf00d で JIT を要求する App には Universal、brk #0x69 を使う App には Legacy。Universal と Legacy は選択を固定します。App の設定で選んだスクリプトが優先されます。Universal スクリプトは接続を維持するため、LiveContainer を前面に置いてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자체 스크립트가 없는 앱에 적용되는 스크립트입니다. 자동(기본)은 앱의 코드를 읽습니다: brk #0xf00d로 JIT을 요청하는 앱(Henge, 대부분의 에뮬레이터와 게임)에는 Universal, brk #0x69를 사용하는 앱(crate)에는 Legacy. Universal과 Legacy는 선택을 고정합니다. 앱 설정에서 고른 스크립트가 우선합니다. Universal 스크립트는 연결을 유지하므로 LiveContainer를 앞에 두세요."
+            "value" : "자체 스크립트가 없는 앱에 적용되는 스크립트입니다. 자동(기본)은 앱의 코드를 읽습니다: brk #0xf00d로 JIT을 요청하는 앱에는 Universal, brk #0x69를 사용하는 앱에는 Legacy. Universal과 Legacy는 선택을 고정합니다. 앱 설정에서 고른 스크립트가 우선합니다. Universal 스크립트는 연결을 유지하므로 LiveContainer를 앞에 두세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skrypt dla aplikacji, które nie mają własnego. Automatycznie (domyślnie) czyta kod aplikacji: Universal dla aplikacji proszących o JIT przez brk #0xf00d (Henge, większość emulatorów i gier), Legacy dla aplikacji używających brk #0x69 (crate). Universal i Legacy wymuszają jeden wybór. Skrypt wybrany w ustawieniach aplikacji ma pierwszeństwo. Skrypty Universal pozostają dołączone: trzymaj LiveContainer na pierwszym planie."
+            "value" : "Skrypt dla aplikacji, które nie mają własnego. Automatycznie (domyślnie) czyta kod aplikacji: Universal dla aplikacji proszących o JIT przez brk #0xf00d, Legacy dla aplikacji używających brk #0x69. Universal i Legacy wymuszają jeden wybór. Skrypt wybrany w ustawieniach aplikacji ma pierwszeństwo. Skrypty Universal pozostają dołączone: trzymaj LiveContainer na pierwszym planie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O script para apps sem um próprio. Automático (padrão) lê o código do app: Universal para apps que pedem JIT com brk #0xf00d (Henge, a maioria dos emuladores e jogos), Legacy para apps que usam brk #0x69 (crate). Universal e Legacy forçam uma escolha. Um script escolhido nos ajustes do app tem prioridade. Scripts Universal ficam conectados: mantenha o LiveContainer em primeiro plano."
+            "value" : "O script para apps sem um próprio. Automático (padrão) lê o código do app: Universal para apps que pedem JIT com brk #0xf00d, Legacy para apps que usam brk #0x69. Universal e Legacy forçam uma escolha. Um script escolhido nos ajustes do app tem prioridade. Scripts Universal ficam conectados: mantenha o LiveContainer em primeiro plano."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скрипт для приложений без собственного. Авто (по умолчанию) читает код приложения: Universal для приложений, запрашивающих JIT через brk #0xf00d (Henge, большинство эмуляторов и игр), Legacy для приложений с brk #0x69 (crate). Universal и Legacy задают один скрипт. Скрипт, выбранный в настройках приложения, важнее. Скрипты Universal остаются подключёнными: держите LiveContainer на переднем плане."
+            "value" : "Скрипт для приложений без собственного. Авто (по умолчанию) читает код приложения: Universal для приложений, запрашивающих JIT через brk #0xf00d, Legacy для приложений с brk #0x69. Universal и Legacy задают один скрипт. Скрипт, выбранный в настройках приложения, важнее. Скрипты Universal остаются подключёнными: держите LiveContainer на переднем плане."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skriptet som appar utan eget får. Automatisk (standard) läser appens kod: Universal för appar som ber om JIT med brk #0xf00d (Henge, de flesta emulatorer och spel), Legacy för appar som använder brk #0x69 (crate). Universal och Legacy tvingar ett val. Ett skript valt i appens inställningar går före. Universal-skript förblir anslutna: håll LiveContainer i förgrunden."
+            "value" : "Skriptet som appar utan eget får. Automatisk (standard) läser appens kod: Universal för appar som ber om JIT med brk #0xf00d, Legacy för appar som använder brk #0x69. Universal och Legacy tvingar ett val. Ett skript valt i appens inställningar går före. Universal-skript förblir anslutna: håll LiveContainer i förgrunden."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kendi betiği olmayan uygulamaların alacağı betik. Otomatik (varsayılan) uygulamanın kodunu okur: JIT'i brk #0xf00d ile isteyen uygulamalar (Henge, çoğu emülatör ve oyun) için Universal, brk #0x69 kullanan uygulamalar (crate) için Legacy. Universal ve Legacy tek bir seçimi zorlar. Uygulamanın ayarlarında seçilen betik önceliklidir. Universal betikler bağlı kalır: LiveContainer'ı ön planda tutun."
+            "value" : "Kendi betiği olmayan uygulamaların alacağı betik. Otomatik (varsayılan) uygulamanın kodunu okur: JIT'i brk #0xf00d ile isteyen uygulamalar için Universal, brk #0x69 kullanan uygulamalar için Legacy. Universal ve Legacy tek bir seçimi zorlar. Uygulamanın ayarlarında seçilen betik önceliklidir. Universal betikler bağlı kalır: LiveContainer'ı ön planda tutun."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tập lệnh dành cho ứng dụng không có tập lệnh riêng. Tự động (mặc định) đọc mã của ứng dụng: Universal cho ứng dụng yêu cầu JIT bằng brk #0xf00d (Henge, hầu hết trình giả lập và trò chơi), Legacy cho ứng dụng dùng brk #0x69 (crate). Universal và Legacy buộc chọn một. Tập lệnh chọn trong cài đặt ứng dụng được ưu tiên. Tập lệnh Universal giữ kết nối: hãy để LiveContainer ở tiền cảnh."
+            "value" : "Tập lệnh dành cho ứng dụng không có tập lệnh riêng. Tự động (mặc định) đọc mã của ứng dụng: Universal cho ứng dụng yêu cầu JIT bằng brk #0xf00d, Legacy cho ứng dụng dùng brk #0x69. Universal và Legacy buộc chọn một. Tập lệnh chọn trong cài đặt ứng dụng được ưu tiên. Tập lệnh Universal giữ kết nối: hãy để LiveContainer ở tiền cảnh."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "适用于没有自带脚本的应用。自动（默认）会读取应用代码：用 brk #0xf00d 请求 JIT 的应用（Henge、大多数模拟器和游戏）用 Universal，用 brk #0x69 的应用（crate）用 Legacy。Universal / Legacy 则强制指定。在应用设置里单独选择的脚本优先。Universal 脚本会保持附加：请让 LiveContainer 保持在前台。"
+            "value" : "适用于没有自带脚本的应用。自动（默认）会读取应用代码：用 brk #0xf00d 请求 JIT 的应用使用 Universal，用 brk #0x69 的应用使用 Legacy。Universal / Legacy 则强制指定。在应用设置里单独选择的脚本优先。Universal 脚本会保持附加：请让 LiveContainer 保持在前台。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "適用於沒有自帶腳本的 App。自動（預設）會讀取 App 程式碼：用 brk #0xf00d 要求 JIT 的 App（Henge、大多數模擬器與遊戲）用 Universal，用 brk #0x69 的 App（crate）用 Legacy。Universal / Legacy 則強制指定。在 App 設定裡單獨選擇的腳本優先。Universal 腳本會保持附加：請讓 LiveContainer 保持在前景。"
+            "value" : "適用於沒有自帶腳本的 App。自動（預設）會讀取 App 程式碼：用 brk #0xf00d 要求 JIT 的 App 使用 Universal，用 brk #0x69 的 App 使用 Legacy。Universal / Legacy 則強制指定。在 App 設定裡單獨選擇的腳本優先。Universal 腳本會保持附加：請讓 LiveContainer 保持在前景。"
           }
         }
       }
@@ -36464,13 +36262,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يوجد ملف اقتران لـ StikJIT المدمج. استورده من الإعدادات › JIT."
+            "value" : "لا يوجد ملف اقتران لـ Built-in StikJIT. استورده من الإعدادات › JIT."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Integriertes StikJIT hat keine Pairing-Datei. Importiere eine in Einstellungen › JIT."
+            "value" : "Built-in StikJIT hat keine Pairing-Datei. Importiere eine in Einstellungen › JIT."
           }
         },
         "en" : {
@@ -36482,79 +36280,79 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrado no tiene archivo de emparejamiento. Importa uno en Ajustes › JIT."
+            "value" : "Built-in StikJIT no tiene archivo de emparejamiento. Importa uno en Ajustes › JIT."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT intégré n’a pas de fichier d’appairage. Importez-en un dans Réglages › JIT."
+            "value" : "Built-in StikJIT n’a pas de fichier d’appairage. Importez-en un dans Réglages › JIT."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrato non ha un file di abbinamento. Importane uno in Impostazioni › JIT."
+            "value" : "Built-in StikJIT non ha un file di abbinamento. Importane uno in Impostazioni › JIT."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内蔵 StikJIT にペアリングファイルがありません。「設定 › JIT」でインポートしてください。"
+            "value" : "Built-in StikJIT にペアリングファイルがありません。「設定 › JIT」でインポートしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내장 StikJIT에 페어링 파일이 없습니다. 설정 › JIT에서 가져오세요."
+            "value" : "Built-in StikJIT에 페어링 파일이 없습니다. 설정 › JIT에서 가져오세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wbudowany StikJIT nie ma pliku parowania. Zaimportuj go w Ustawieniach › JIT."
+            "value" : "Built-in StikJIT nie ma pliku parowania. Zaimportuj go w Ustawieniach › JIT."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O StikJIT integrado não tem arquivo de pareamento. Importe um em Ajustes › JIT."
+            "value" : "O Built-in StikJIT não tem arquivo de pareamento. Importe um em Ajustes › JIT."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У встроенного StikJIT нет файла сопряжения. Импортируйте его в «Настройки › JIT»."
+            "value" : "У Built-in StikJIT нет файла сопряжения. Импортируйте его в «Настройки › JIT»."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inbyggd StikJIT har ingen parningsfil. Importera en i Inställningar › JIT."
+            "value" : "Built-in StikJIT har ingen parningsfil. Importera en i Inställningar › JIT."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yerleşik StikJIT'te eşleştirme dosyası yok. Ayarlar › JIT'ten içe aktarın."
+            "value" : "Built-in StikJIT'te eşleştirme dosyası yok. Ayarlar › JIT'ten içe aktarın."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT tích hợp chưa có tệp ghép nối. Hãy nhập trong Cài đặt › JIT."
+            "value" : "Built-in StikJIT chưa có tệp ghép nối. Hãy nhập trong Cài đặt › JIT."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内置 StikJIT 还没有配对文件。请在设置 › JIT 中导入。"
+            "value" : "Built-in StikJIT 还没有配对文件。请在设置 › JIT 中导入。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "內建 StikJIT 還沒有配對檔案。請在設定 › JIT 中匯入。"
+            "value" : "Built-in StikJIT 還沒有配對檔案。請在設定 › JIT 中匯入。"
           }
         }
       }
@@ -36565,13 +36363,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يتطلب StikJIT المدمج iOS 17.4 أو أحدث."
+            "value" : "يتطلب Built-in StikJIT iOS 17.4 أو أحدث."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Integriertes StikJIT benötigt iOS 17.4 oder neuer."
+            "value" : "Built-in StikJIT benötigt iOS 17.4 oder neuer."
           }
         },
         "en" : {
@@ -36583,79 +36381,79 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrado requiere iOS 17.4 o posterior."
+            "value" : "Built-in StikJIT requiere iOS 17.4 o posterior."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT intégré nécessite iOS 17.4 ou version ultérieure."
+            "value" : "Built-in StikJIT nécessite iOS 17.4 ou version ultérieure."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrato richiede iOS 17.4 o versioni successive."
+            "value" : "Built-in StikJIT richiede iOS 17.4 o versioni successive."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内蔵 StikJIT には iOS 17.4 以降が必要です。"
+            "value" : "Built-in StikJIT には iOS 17.4 以降が必要です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내장 StikJIT에는 iOS 17.4 이상이 필요합니다."
+            "value" : "Built-in StikJIT에는 iOS 17.4 이상이 필요합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wbudowany StikJIT wymaga iOS 17.4 lub nowszego."
+            "value" : "Built-in StikJIT wymaga iOS 17.4 lub nowszego."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O StikJIT integrado requer iOS 17.4 ou posterior."
+            "value" : "O Built-in StikJIT requer iOS 17.4 ou posterior."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Встроенному StikJIT нужна iOS 17.4 или новее."
+            "value" : "Built-in StikJIT нужна iOS 17.4 или новее."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inbyggd StikJIT kräver iOS 17.4 eller senare."
+            "value" : "Built-in StikJIT kräver iOS 17.4 eller senare."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yerleşik StikJIT için iOS 17.4 veya sonrası gerekir."
+            "value" : "Built-in StikJIT için iOS 17.4 veya sonrası gerekir."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT tích hợp cần iOS 17.4 trở lên."
+            "value" : "Built-in StikJIT cần iOS 17.4 trở lên."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内置 StikJIT 需要 iOS 17.4 或更高版本。"
+            "value" : "Built-in StikJIT 需要 iOS 17.4 或更高版本。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "內建 StikJIT 需要 iOS 17.4 或以上版本。"
+            "value" : "Built-in StikJIT 需要 iOS 17.4 或以上版本。"
           }
         }
       }
@@ -36963,120 +36761,19 @@
         }
       }
     },
-    "lc.jit.builtin.tunnelOff" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الوصول إلى الشبكة المحلية متوقف"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zugriff auf lokales Netzwerk ist aus"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local Network access is off"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acceso a la red local desactivado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accès au réseau local désactivé"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accesso alla rete locale disattivato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカルネットワークへのアクセスがオフ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "로컬 네트워크 접근 꺼짐"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dostęp do sieci lokalnej wyłączony"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acesso à rede local desativado"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доступ к локальной сети выключен"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lokal nätverksåtkomst är av"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yerel Ağ erişimi kapalı"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quyền truy cập mạng cục bộ đang tắt"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本地网络访问已关闭"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本機網路存取已關閉"
-          }
-        }
-      }
-    },
     "lc.jit.builtin.attachFailed %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تعذّر على StikJIT المدمج الإرفاق: %@"
+            "value" : "تعذّر على Built-in StikJIT الإرفاق: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Integriertes StikJIT konnte sich nicht verbinden: %@"
+            "value" : "Built-in StikJIT konnte sich nicht verbinden: %@"
           }
         },
         "en" : {
@@ -37088,79 +36785,79 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrado no pudo adjuntarse: %@"
+            "value" : "Built-in StikJIT no pudo adjuntarse: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT intégré n’a pas pu s’attacher : %@"
+            "value" : "Built-in StikJIT n’a pas pu s’attacher : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT integrato non è riuscito a collegarsi: %@"
+            "value" : "Built-in StikJIT non è riuscito a collegarsi: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内蔵 StikJIT がアタッチできませんでした：%@"
+            "value" : "Built-in StikJIT がアタッチできませんでした：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내장 StikJIT이 연결하지 못했습니다: %@"
+            "value" : "Built-in StikJIT이 연결하지 못했습니다: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wbudowany StikJIT nie mógł się połączyć: %@"
+            "value" : "Built-in StikJIT nie mógł się połączyć: %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O StikJIT integrado não conseguiu anexar: %@"
+            "value" : "O Built-in StikJIT não conseguiu anexar: %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Встроенный StikJIT не смог подключиться: %@"
+            "value" : "Built-in StikJIT не смог подключиться: %@"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inbyggd StikJIT kunde inte ansluta: %@"
+            "value" : "Built-in StikJIT kunde inte ansluta: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yerleşik StikJIT bağlanamadı: %@"
+            "value" : "Built-in StikJIT bağlanamadı: %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT tích hợp không thể kết nối: %@"
+            "value" : "Built-in StikJIT không thể kết nối: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内置 StikJIT 无法附加：%@"
+            "value" : "Built-in StikJIT 无法附加：%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "內建 StikJIT 無法附加：%@"
+            "value" : "Built-in StikJIT 無法附加：%@"
           }
         }
       }
@@ -38171,6 +37868,511 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動 — 從 App 辨識"
+          }
+        }
+      }
+    },
+    "lc.jit.builtin.cacheFooter %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صورة قرص المطوّر مخزّنة مؤقتًا (%@). يعيد «تحضير JIT» استخدامها دون تنزيلها مجددًا؛ و«إعادة تعيين صورة قرص المطوّر» يحذف الملفات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Developer Disk Image ist im Cache (%@). JIT vorbereiten verwendet es erneut, ohne neu zu laden; Zurücksetzen entfernt die Dateien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The developer disk image is cached (%@). Prepare JIT reuses it without downloading again; Reset Developer Disk Image removes the files."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La imagen de disco de desarrollador está en caché (%@). Preparar JIT la reutiliza sin volver a descargarla; Restablecer imagen de disco de desarrollador elimina los archivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’image de disque développeur est en cache (%@). Préparer JIT la réutilise sans la retélécharger ; Réinitialiser l’image de disque développeur supprime les fichiers."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’immagine disco sviluppatore è in cache (%@). Prepara JIT la riutilizza senza riscaricarla; Ripristina immagine disco sviluppatore elimina i file."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開発者用ディスクイメージはキャッシュ済みです（%@）。JIT を準備 は再ダウンロードせずに再利用します。開発者用ディスクイメージをリセットするとファイルを削除します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개발자 디스크 이미지가 캐시되었습니다(%@). JIT 준비는 다시 내려받지 않고 재사용합니다. 개발자 디스크 이미지 재설정은 파일을 삭제합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obraz dysku dewelopera jest w pamięci podręcznej (%@). Przygotuj JIT używa go ponownie bez pobierania; Zresetuj obraz dysku dewelopera usuwa pliki."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A imagem de disco de desenvolvedor está em cache (%@). O Preparar JIT a reutiliza sem baixar de novo; Redefinir imagem de disco de desenvolvedor remove os arquivos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Образ диска разработчика в кэше (%@). Подготовить JIT использует его повторно без загрузки; Сбросить образ диска разработчика удаляет файлы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utvecklardiskavbildningen är cachad (%@). Förbered JIT återanvänder den utan att hämta igen; Återställ utvecklarens diskavbildning tar bort filerna."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geliştirici disk görüntüsü önbellekte (%@). JIT'i Hazırla yeniden indirmeden kullanır; Geliştirici Disk Görüntüsünü Sıfırla dosyaları siler."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh đĩa nhà phát triển đã được lưu đệm (%@). Chuẩn bị JIT dùng lại mà không tải lại; Đặt lại ảnh đĩa nhà phát triển sẽ xóa các tệp."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开发者磁盘映像已缓存（%@）。准备 JIT 会直接复用，不会重新下载；重置开发者磁盘映像会删除这些文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開發者磁碟映像已快取（%@）。準備 JIT 會直接重複使用，不會重新下載；重置開發者磁碟映像會刪除這些檔案。"
+          }
+        }
+      }
+    },
+    "lc.jit.builtin.ddiMountedFooter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الـ iPhone يملك صورة قرص مطوّر بالفعل، لذا لا يُنزَّل شيء ولا يُخزَّن مؤقتًا. يكتفي «تحضير JIT» بالتحقق منها وتركيبها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses iPhone hat bereits ein Developer Disk Image, daher wird nichts heruntergeladen oder zwischengespeichert. JIT vorbereiten prüft es nur und hängt es ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iPhone already has a developer disk image, so nothing gets downloaded or cached. Prepare JIT only checks it and mounts it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone ya tiene una imagen de disco de desarrollador, así que no se descarga ni se guarda en caché nada. Preparar JIT solo la comprueba y la monta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet iPhone dispose déjà d’une image de disque développeur : rien n’est téléchargé ni mis en cache. Préparer JIT ne fait que la vérifier et la monter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo iPhone ha già un’immagine disco sviluppatore, quindi non viene scaricato né messo in cache nulla. Prepara JIT la controlla e la monta soltanto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この iPhone には開発者用ディスクイメージが既にあるため、ダウンロードもキャッシュもされません。JIT を準備 は確認してマウントするだけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPhone에는 이미 개발자 디스크 이미지가 있어 내려받거나 캐시되지 않습니다. JIT 준비는 확인하고 마운트만 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten iPhone ma już obraz dysku dewelopera, więc nic nie jest pobierane ani zapisywane w pamięci podręcznej. Przygotuj JIT tylko go sprawdza i montuje."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone já tem uma imagem de disco de desenvolvedor, então nada é baixado ou guardado em cache. O Preparar JIT apenas verifica e monta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом iPhone уже есть образ диска разработчика, поэтому ничего не скачивается и не кэшируется. Подготовить JIT только проверяет и монтирует его."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna iPhone har redan en utvecklardiskavbildning, så inget hämtas eller cachas. Förbered JIT kontrollerar och monterar den bara."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone'da zaten bir geliştirici disk görüntüsü var, bu yüzden hiçbir şey indirilmez veya önbelleğe alınmaz. JIT'i Hazırla yalnızca kontrol eder ve bağlar."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone này đã có ảnh đĩa nhà phát triển, nên không có gì được tải về hay lưu đệm. Chuẩn bị JIT chỉ kiểm tra và gắn nó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iPhone 已有开发者磁盘映像，无需下载或缓存。准备 JIT 只会检查并挂载它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台 iPhone 已有開發者磁碟映像，無需下載或快取。準備 JIT 只會檢查並裝載它。"
+          }
+        }
+      }
+    },
+    "lc.jit.builtin.mounted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثبّتة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingehängt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mounted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マウント済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마운트됨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamontowany"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смонтирован"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monterad"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlı"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã gắn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已挂载"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已裝載"
+          }
+        }
+      }
+    },
+    "lc.jit.builtin.notMounted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مثبّتة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht eingehängt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Mounted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No montada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non montée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non montata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未マウント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마운트 안 됨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niezamontowany"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não montada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не смонтирован"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte monterad"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlı değil"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa gắn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未挂载"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未裝載"
+          }
+        }
+      }
+    },
+    "lc.jit.builtin.unknown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير معروف"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconocido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inconnu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sconosciuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알 수 없음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieznany"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconhecido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестно"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okänt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilinmiyor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không rõ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
           }
         }
       }
