@@ -121,7 +121,7 @@ struct LCAppBanner: View {
             RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous)
                 .stroke(LCTheme.separator, lineWidth: 0.5)
         )
-        .onTapGesture { openSettings() }
+        .onTapGesture(count: 2) { openSettings() }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text("lc.tabView.settings".loc)) { openSettings() }
     }
@@ -194,7 +194,7 @@ struct LCAppBanner: View {
         .frame(maxWidth: .infinity, minHeight: 158, alignment: .topLeading)
         .background(gridCardBackground)
         .contentShape(RoundedRectangle(cornerRadius: LCTheme.cardRadius, style: .continuous))
-        .onTapGesture { openSettings() }
+        .onTapGesture(count: 2) { openSettings() }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text("lc.tabView.settings".loc)) { openSettings() }
     }

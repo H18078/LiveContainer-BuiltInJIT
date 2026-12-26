@@ -18,6 +18,9 @@ struct LCTabView: View {
     @State var shouldToggleMainWindowOpen = false
     @Environment(\.scenePhase) var scenePhase
     @StateObject var downloadHelper = DownloadHelper()
+    /// True while guest apps run in the multitask layer (their windows live in
+    /// this window, so the dock hides).
+    @State private var multitaskActive = false
 
     let pub = NotificationCenter.default.publisher(for: UIScene.didDisconnectNotification)
     
@@ -36,6 +39,18 @@ struct LCTabView: View {
     private var tabOrder: [LCTabIdentifier] {
         if sharedModel.multiLCStatus == 2 { return [.apps, .settings] }
         return [.sources, .apps, .tweaks, .settings]
+    }
+
+    /// One tab's page: visible, hittable and readable by VoiceOver only while
+    /// it is the selected tab.
+    @ViewBuilder
+    private func tabPage<Content: View>(_ content: Content, tab: LCTabIdentifier) -> some View {
+        let active = sharedModel.selectedTab == tab
+        content
+            .opacity(active ? 1 : 0)
+            .allowsHitTesting(active)
+            .accessibilityHidden(!active)
+            .zIndex(active ? 1 : 0)
     }
 
     private func dockItem(_ tab: LCTabIdentifier) -> FloatingDock.Item {
@@ -61,32 +76,30 @@ struct LCTabView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            // A TabView keeps each tab alive (and its navigation stack, scroll
-            // position and state) while the dock below is the visible tab bar.
-            TabView(selection: $sharedModel.selectedTab) {
-                if DataManager.shared.model.multiLCStatus != 2 {
-                    LCSourcesView()
-                        .tag(LCTabIdentifier.sources)
-                        .toolbar(.hidden, for: .tabBar)
+            // Every tab stays mounted (its navigation stack, scroll position and
+            // state survive switches); only the selected one is visible. No
+            // TabView: its hidden bar fought the floating dock and lost the tab
+            // content after a scene change.
+            ZStack {
+                if sharedModel.multiLCStatus != 2 {
+                    tabPage(LCSourcesView(), tab: .sources)
+                    tabPage(LCTweaksView(), tab: .tweaks)
                 }
-                LCAppListView()
-                    .tag(LCTabIdentifier.apps)
-                    .toolbar(.hidden, for: .tabBar)
-                if DataManager.shared.model.multiLCStatus != 2 {
-                    LCTweaksView()
-                        .tag(LCTabIdentifier.tweaks)
-                        .toolbar(.hidden, for: .tabBar)
-                }
-                LCSettingsView()
-                    .tag(LCTabIdentifier.settings)
-                    .toolbar(.hidden, for: .tabBar)
+                tabPage(LCAppListView(), tab: .apps)
+                tabPage(LCSettingsView(), tab: .settings)
             }
             .downloadAlert(helper: downloadHelper)
             .environmentObject(downloadHelper)
 
-            FloatingDock(items: tabOrder.map(dockItem), selection: dockSelection, style: Self.dockStyle)
-                .padding(.bottom, LCTheme.s1)
-                .accessibilitySortPriority(1)
+            // While guest apps run in the multitask layer, their windows sit in
+            // the same window as this UI; the dock steps aside so it never
+            // floats over a guest app.
+            if !multitaskActive {
+                FloatingDock(items: tabOrder.map(dockItem), selection: dockSelection, style: Self.dockStyle)
+                    .padding(.bottom, LCTheme.s1)
+                    .accessibilitySortPriority(1)
+                    .transition(.opacity)
+            }
         }
         .lcPageBackground()
         .alert("lc.common.error".loc, isPresented: $errorShow){
@@ -134,6 +147,17 @@ struct LCTabView: View {
             checkAndSaveBundleId()
             checkGetTaskAllow()
             checkPrivateContainerBookmark()
+        }
+        .task {
+            // The multitask layer has no SwiftUI state to observe; a light poll
+            // keeps the dock out of its way while guest apps are up.
+            while !Task.isCancelled {
+                let active = MultitaskManager.isMultitasking()
+                if active != multitaskActive {
+                    withAnimation(.easeInOut(duration: 0.2)) { multitaskActive = active }
+                }
+                try? await Task.sleep(for: .milliseconds(400))
+            }
         }
         .onReceive(pub) { out in
             if let scene1 = sceneDelegate.window?.windowScene, let scene2 = out.object as? UIWindowScene, scene1 == scene2 {
